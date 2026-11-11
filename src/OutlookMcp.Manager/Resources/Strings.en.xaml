@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!-- UI texts (English). Keys must exist in every Strings.*.xaml. -->
+  <sys:String x:Key="App.Title">Outlook MCP Manager</sys:String>
+  <sys:String x:Key="Tray.OpenSettings">Open settings</sys:String>
+  <sys:String x:Key="Tray.Exit">Exit</sys:String>
+  <sys:String x:Key="Tray.StatusFormat">{0} clients active</sys:String>
+  <sys:String x:Key="Nav.Overview">Overview</sys:String>
+  <sys:String x:Key="Nav.Accounts">Accounts</sys:String>
+  <sys:String x:Key="Nav.Clients">MCP-Clients</sys:String>
+  <sys:String x:Key="Nav.Tools">Tools &amp; permissions</sys:String>
+  <sys:String x:Key="Nav.Audit">Audit log</sys:String>
+  <sys:String x:Key="Nav.Settings">Settings</sys:String>
+  <sys:String x:Key="Nav.Footer">Per-user install · no admin</sys:String>
+  <sys:String x:Key="Overview.ClientsHeader">Clients</sys:String>
+  <sys:String x:Key="Overview.NoClients">No MCP client connected.</sys:String>
+  <sys:String x:Key="Page.Placeholder">This page follows in milestone 4.</sys:String>
+</ResourceDictionary>
