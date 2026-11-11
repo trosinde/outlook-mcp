@@ -6,6 +6,7 @@ Outlook (klassisch, COM) als MCP-Server für Claude Code, Claude Desktop, OpenCo
 - UI-Vorlage: [`docs/ui/`](docs/ui/)
 - Architektur: [`docs/architecture.md`](docs/architecture.md)
 - Entscheidungen: [`docs/decisions/`](docs/decisions/)
+- OpenSpec: [`openspec/`](openspec/) – Specs und ein Change pro Meilenstein
 
 ## Status
 

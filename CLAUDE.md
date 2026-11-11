@@ -5,11 +5,15 @@
 - `docs/spec.md` (Spezifikation) und `docs/ui/` (UI-Vorlage) sind die einzigen Vorgaben. Es gibt keinen Altcode als Vorlage; das Repo `mcp_outlook` nicht lesen.
 - Abschnitt 2 der Spezifikation (R1–R12) ist Pflicht. Abweichungen nur nach Rückfrage.
 - Offene Punkte selbst entscheiden und als `docs/decisions/NNNN-<titel>.md` festhalten (eine Datei pro Entscheidung).
+- Umgesetztes Verhalten: `openspec/specs/` (nach Archivierung); laufende Meilensteine: `openspec/changes/`.
 - Architektur: `docs/architecture.md`. Kurz: stdio-Server pro Client (`OutlookMcp.exe --stdio`), Named Pipe `OutlookMcp-<SID>` zum Tray-Manager, kein HTTP.
 
-## Arbeitsweise
+## Arbeitsweise (OpenSpec, siehe docs/decisions/0009-openspec.md)
 
-- Feature-Branch, kleine Commits, Merge nur per Pull Request. Pro Meilenstein: Plan → OK → Umsetzung → PR → Stopp.
+- Pro Meilenstein ein OpenSpec-Change: `/opsx:propose` → Proposal mit Specs, Design, Tasks → **OK des Nutzers abwarten** → `/opsx:apply` auf Feature-Branch → Pull Request → Stopp. Nach dem Merge `openspec archive <change>`.
+- `openspec validate <change> --strict` muss vor dem PR grün sein. Erledigte Tasks in `tasks.md` abhaken.
+- Entscheidungen im `design.md` begründen und zusätzlich als `docs/decisions/NNNN-<titel>.md` ablegen.
+- Feature-Branch, kleine Commits, Merge nur per Pull Request.
 - In `OutlookMcp.Core`: erst der Test, dann der Code.
 - Keine API und kein Pfad, die Admin-Rechte brauchen (kein HKLM, kein EventLog, kein Dienst, kein Program Files).
 - Keine Secrets, kein `bin/`, `obj/`, `publish/`, `TestResults/` im Repo.

@@ -12,4 +12,5 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 - `OutlookMcpManager.exe`: Tray-Icon, eine Instanz pro Benutzer, Fenster-Gerüst mit Navigation und Liste verbundener Clients.
 - Einstellungen in `%APPDATA%\OutlookMcp\settings.json` mit Schema-Version und atomarem Schreiben.
 - GitHub-Actions-Workflow: Build, Tests, Coverage-Gate, Publish und ZIP-Artefakt; Linux-Build für R11.
-- Doku: Architektur, Entscheidungen 0001–0008, `CLAUDE.md`.
+- Doku: Architektur, Entscheidungen 0001–0009, `CLAUDE.md`.
+- OpenSpec (Schema `spec-driven`) mit Change `m1-geruest` für Meilenstein 1.

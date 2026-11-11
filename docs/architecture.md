@@ -1,6 +1,6 @@
 # Architektur – Outlook MCP Server v2
 
-Stand: Meilenstein 1 (Gerüst). Verbindlich sind `docs/spec.md` und `docs/ui/`; Abweichungen stehen in `docs/decisions/`.
+Stand: Meilenstein 1 (Gerüst). Verbindlich sind `docs/spec.md` und `docs/ui/`; Abweichungen stehen in `docs/decisions/`. Verhaltensanforderungen als OpenSpec-Specs: `openspec/changes/m1-geruest/specs/` (nach Archivierung `openspec/specs/`).
 
 ## Überblick
 
