@@ -87,12 +87,13 @@ Bibliotheken: `ModelContextProtocol`, `Microsoft.Extensions.Hosting`, `Markdig`,
 
 ## 4. Funktionsumfang
 
-Version 1 liefert diese 23 Tools mit diesen Namen. Über Parameter, wo nicht unten vorgegeben, entscheidet Claude Code und dokumentiert es in `docs/tools.md`.
+Version 1 liefert diese 24 Tools mit diesen Namen. Über Parameter, wo nicht unten vorgegeben, entscheidet Claude Code und dokumentiert es in `docs/tools.md`.
 
 | Tool | Wirkung | Standard-Recht |
 |---|---|---|
 | `outlook_mail_list_accounts` | lesen | erlaubt |
 | `outlook_mail_list` | lesen | erlaubt |
+| `outlook_mail_list_categories` | lesen | erlaubt |
 | `outlook_mail_get` | lesen | erlaubt |
 | `outlook_mail_create_draft` | Entwurf | erlaubt |
 | `outlook_mail_set_category` | ändern | erlaubt |
@@ -114,6 +115,18 @@ Version 1 liefert diese 23 Tools mit diesen Namen. Über Parameter, wo nicht unt
 | `outlook_calendar_decline` | senden | nachfragen |
 | `outlook_calendar_delete` | löschen | nachfragen |
 | `outlook_calendar_delete_safe` | löschen | nachfragen |
+
+**Kategorien (neu gegenüber dem alten Server)**
+
+Zweck: Ein Agent zeigt die Kategorien an, der Nutzer wählt eine, und der Agent holt die neuesten Mails dieser Kategorie aus dem Posteingang, um dafür Antwortentwürfe zu erstellen.
+
+- `outlook_mail_list_categories` liefert die Kategorien der Hauptkategorienliste des Kontos (`Store.Categories`).
+  - Parameter: `account` (optional, Standard: Standardkonto), `include_counts` (optional, Standard `false`).
+  - Rückgabe je Kategorie: `name`, `color`, `shortcut_key` (falls gesetzt). Mit `include_counts=true` zusätzlich die Anzahl der Mails mit dieser Kategorie im Posteingang.
+- `outlook_mail_list` bekommt den Filter `category` (exakter Name, Gross-/Kleinschreibung egal). Gefiltert wird in Outlook per `Restrict` auf `[Categories]`, nicht nachträglich im Server.
+  - Mit `folder=inbox`, `limit=5` und Sortierung nach Empfangsdatum absteigend liefert das «die neuesten 5 Mails dieser Kategorie».
+  - Jeder Treffer enthält seine Kategorien sowie EntryID und StoreID für Folge-Aufrufe.
+- `outlook_mail_create_draft` kann als Antwort auf eine bestehende Mail anlegen (Parameter `reply_to_entry_id`): Empfänger, «AW:»-Betreff und Verlauf kommen aus der Originalmail. Gesendet wird nichts.
 
 **Fachliche Vorgaben für alle Tools**
 
