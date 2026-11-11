@@ -35,31 +35,34 @@ Alle Punkte sind Muss-Vorgaben. Eine Abweichung braucht vorher meine Zustimmung.
 
 ## 3. Architektur
 
-Ein Hintergrundprozess (der Manager mit dem Tray-Icon) besitzt die einzige Outlook-Verbindung. Jeder MCP-Client startet nur eine kleine Konsolen-Brücke, die stdio an den Manager weiterreicht. So gibt es ein zentrales Protokoll, Freigaben per Toast und keine Konflikte zwischen mehreren Clients.
+> **Geändert am 2026-11-11** gemäss Entscheidung [0001](decisions/0001-stdio-und-named-pipe.md) (Modell des AzDO MCP Manager v2). Die ursprüngliche Fassung sah eine Brücke vor, die alles 1:1 an den Manager weiterreicht.
+
+Jeder MCP-Client startet seinen eigenen Serverprozess `OutlookMcp.exe --stdio`. Dieser Prozess erledigt die Tool-Aufrufe selbst, auch den COM-Zugriff auf Outlook. Über eine Named Pipe meldet er sich beim Manager (Tray-App), schickt Protokoll-Ereignisse und holt Freigaben ein. So gibt es ein zentrales Protokoll und Freigaben per Toast, und Lese-Tools funktionieren auch ohne Manager.
 
 ```mermaid
 flowchart LR
-  subgraph Clients
-    CC[Claude Code] --> B1[OutlookMcp.exe<br/>stdio-Brücke]
-    OC[OpenCode] --> B2[OutlookMcp.exe<br/>stdio-Brücke]
-  end
-  B1 -- Named Pipe<br/>ACL eigene SID --> M
-  B2 -- Named Pipe --> M
+  CC[Claude Code] -- stdio --> S1[OutlookMcp.exe --stdio]
+  OC[OpenCode] -- stdio --> S2[OutlookMcp.exe --stdio]
+  S1 -- COM, eigener STA-Thread --> OL[Klassisches Outlook]
+  S2 -- COM --> OL
+  S1 -- "Named Pipe OutlookMcp-&lt;SID&gt;<br/>CurrentUserOnly" --> M
+  S2 -- Named Pipe --> M
   subgraph M[OutlookMcpManager.exe · Tray, WPF]
-    MCP[MCP-Server-Logik] --> POL[Rechte & Freigaben]
-    POL --> STA[STA-Dispatcher]
-    POL --> AUD[(Protokoll audit.db)]
+    UI[Fenster & Tray] --- APR[Freigaben]
+    APR --- AUD[(Protokoll audit.db)]
   end
-  STA -- COM --> OL[Klassisches Outlook]
+  S1 -. liest .-> CFG[(settings.json)]
+  M -. schreibt .-> CFG
 ```
-*(Diagramm «Prozesse und Outlook-Anbindung», aus dem Text der Spezifikation nachgezeichnet.)*
-Jeder Client startet seine eigene Brücke. Rechte, Freigaben, Protokoll und der COM-Zugriff liegen nur im Manager.
 
 **Prozesse**
 
-- `OutlookMcp.exe` (Konsole): wird vom MCP-Client über stdio gestartet und leitet die Nachrichten 1:1 an den Manager weiter. Läuft der Manager nicht, startet die Brücke ihn selbst und wartet höchstens 15 s.
-- `OutlookMcpManager.exe` (WPF, ohne Konsole): Tray, Fenster, MCP-Server-Logik, Outlook-Anbindung, Protokoll. Es läuft höchstens eine Instanz pro Benutzer (Mutex).
-- Die Verbindung zwischen beiden läuft über eine Named Pipe pro Benutzer. Nur der eigene Benutzer darf zugreifen (Pipe-ACL auf die eigene SID).
+- `OutlookMcp.exe` (Konsole): wird vom MCP-Client mit `--stdio` als Unterprozess gestartet. JSON-RPC 2.0, eine Nachricht pro Zeile; auf stdout stehen nur MCP-Nachrichten, Diagnosen gehen nach stderr oder ins Log. Schliesst der Client stdin, beendet sich der Prozess sauber. Jeder Client hat seinen eigenen Prozess.
+- `OutlookMcpManager.exe` (WPF, ohne Konsole): Tray, Fenster, Freigaben, Protokoll. Höchstens eine Instanz pro Benutzer (Mutex).
+- Verbindung über die Named Pipe `OutlookMcp-<User-SID>` mit `PipeOptions.CurrentUserOnly`. Nachrichten als JSON-Zeilen: `hello`, `event`, `approval_request`, `approval_response`, `approval_cancel`.
+- Der Server verbindet sich erst bei Bedarf. Läuft der Manager nicht, startet der Server ihn einmal und wartet höchstens 15 s. Bleibt er unerreichbar, funktionieren lesende Tools weiter; Tools auf «Nachfragen» werden abgelehnt (fail closed). Details: [0002](decisions/0002-verhalten-ohne-manager.md).
+- Server und Manager lesen dieselbe `settings.json`. Änderungen erkennt der Server und schickt `notifications/tools/list_changed`.
+- Protokollversionen: 2024-11-05 bis 2025-11-25 (mit `initialize`) und 2026-07-28 (ohne Handshake, wie aktuelle Claude-Code-Versionen).
 
 **Outlook-Anbindung**
 
@@ -69,16 +72,16 @@ Jeder Client startet seine eigene Brücke. Rechte, Freigaben, Protokoll und der 
 - Ist Outlook nicht offen, zu oder das «neue Outlook», kommt ein klarer Fehlercode an den Client und ein Hinweis im Tray.
 - Outlook-Sicherheitsdialoge (Object Model Guard) werden erkannt und als eigener Fehler gemeldet, nicht als Timeout.
 
-**Solution-Aufbau**
+**Solution-Aufbau** (siehe [0003](decisions/0003-projektstruktur.md))
 
 | Projekt | Ziel | Inhalt |
 |---|---|---|
-| `OutlookMcp.Core` | `net10.0` | Tool-Definitionen, Policies, Modelle, Markdown ↔ HTML. Keine Windows-Abhängigkeit |
+| `OutlookMcp.Core` | `net10.0` | MCP-Hosting, Tool-Definitionen, Policies, Modelle, Pipe-Nachrichten, Markdown ↔ HTML. Keine Windows-Abhängigkeit |
 | `OutlookMcp.Outlook` | `net10.0-windows` | COM-Adapter hinter `IMailStore` / `ICalendarStore`, STA-Dispatcher |
-| `OutlookMcp.Manager` | `net10.0-windows` (WPF) | Tray, Fenster, MCP-Server, Pipe-Server, Freigaben, Protokoll |
-| `OutlookMcp.Stdio` | `net10.0-windows` (Konsole) | stdio ↔ Pipe-Brücke, Autostart des Managers |
+| `OutlookMcp.Server` | `net10.0-windows` (Konsole, `OutlookMcp.exe`) | stdio-Server, Pipe-Client, Start des Managers |
+| `OutlookMcp.Manager` | `net10.0-windows` (WPF, `OutlookMcpManager.exe`) | Tray, Fenster, Pipe-Server, Freigaben, Protokoll |
 | `OutlookMcp.Tests` | `net10.0` | Unit-Tests gegen einen Fake-Outlook-Adapter |
-| `OutlookMcp.IntegrationTests` | `net10.0-windows` | Tests gegen echtes Outlook, nur lokal unter Windows |
+| `OutlookMcp.IntegrationTests` | `net10.0-windows` | Prozesstests der EXE; Tests gegen echtes Outlook nur lokal unter Windows |
 
 Bibliotheken: `ModelContextProtocol`, `Microsoft.Extensions.Hosting`, `Markdig`, `ReverseMarkdown`, `Serilog` (Datei), `H.NotifyIcon.Wpf` für das Tray-Icon, `CommunityToolkit.Mvvm`. Weitere Pakete nur mit Begründung im PR.
 

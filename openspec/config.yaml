@@ -1,0 +1,29 @@
+schema: spec-driven
+
+context: |
+  Language: German
+  All artifacts must be written in German.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projekt: Outlook MCP Server v2 – Neuimplementierung, Windows-Tray-Programm (.NET 10, WPF), ohne Admin-Rechte.
+  Verbindliche Vorgaben: docs/spec.md (Spezifikation) und docs/ui/ (UI-Vorlage, 8 Screens).
+  Rahmenbedingungen R1–R12 in docs/spec.md Abschnitt 2 sind Pflicht; Abweichungen nur nach Rückfrage beim Nutzer.
+  Architektur: docs/architecture.md. Ein stdio-Serverprozess pro MCP-Client (OutlookMcp.exe --stdio),
+  Named Pipe OutlookMcp-<SID> zum Tray-Manager (OutlookMcpManager.exe), kein HTTP.
+  Kein Altcode als Vorlage; das Repo mcp_outlook nicht lesen.
+  Ein Change pro Meilenstein aus docs/spec.md Abschnitt 11 (m1-geruest, m2-…, …). Ablauf: Proposal → OK des Nutzers →
+  Umsetzung auf Feature-Branch → Pull Request → Stopp. Archiviert wird erst nach dem Merge.
+  Entscheidungen, die die Spezifikation offen lässt: kurz in design.md des Change begründen UND als eigene Datei
+  docs/decisions/NNNN-<titel>.md festhalten (Vorgabe der Spezifikation); design.md verweist darauf.
+  In OutlookMcp.Core erst Test, dann Code. Keine Secrets, kein bin/ obj/ publish/ im Repo.
+
+rules:
+  proposal:
+    - Benenne den Meilenstein aus docs/spec.md Abschnitt 11 und die betroffenen Abnahmekriterien aus Abschnitt 9.
+    - Nenne neue NuGet-Pakete mit Version und Begründung.
+  specs:
+    - Tool-Namen (outlook_mail_*, outlook_calendar_*) und Fehlercodes exakt wie in docs/spec.md.
+  design:
+    - Jede Entscheidung mit Verweis auf docs/decisions/NNNN-*.md.
+  tasks:
+    - Jede Aufgabe nennt, wie sie geprüft wird (Testname, Befehl oder sichtbares Verhalten).

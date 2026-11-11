@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>OutlookMcp.IntegrationTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Build order only: the tests start the real OutlookMcp.exe as a child process. -->
+    <ProjectReference Include="..\..\src\OutlookMcp.Server\OutlookMcp.Server.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\OutlookMcp.Core\OutlookMcp.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ServerExe</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)..\..\src\OutlookMcp.Server\bin\$(Configuration)\net10.0-windows\win-x64\OutlookMcp.exe</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+</Project>
