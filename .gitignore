@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+TestResults/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Secrets / local config
+*.pfx
+*.snk
+appsettings.*.local.json
+.env
+secrets.json
