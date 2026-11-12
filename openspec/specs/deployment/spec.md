@@ -61,3 +61,19 @@ Versions SHALL follow SemVer and SHALL come from the Git tag. CHANGELOG.md SHALL
 #### Scenario: Tag
 - **WHEN** the tag v2.0.0 is pushed
 - **THEN** the artifacts carry version 2.0.0
+
+### Requirement: Central build settings
+
+The SDK version SHALL be pinned in global.json; language version, nullable, warnings as errors and analyzers SHALL be set once in Directory.Build.props, and package versions once in Directory.Packages.props.
+
+#### Scenario: Package version
+- **WHEN** a project references a package
+- **THEN** its version comes from Directory.Packages.props only
+
+### Requirement: Specs checked in CI
+
+The pipeline SHALL run openspec validate in strict mode and SHALL fail if a spec or change is invalid.
+
+#### Scenario: Invalid change
+- **WHEN** a pull request contains a requirement without scenario
+- **THEN** the pipeline fails before building
