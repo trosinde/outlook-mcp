@@ -4,7 +4,7 @@ using OutlookMcp.Core.Stores;
 namespace OutlookMcp.Fake;
 
 /// <summary>In-memory adapter. Passes the same contract tests as the COM adapter.</summary>
-public sealed class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapter, IMailStore, ICategoryStore, ICalendarStore
+public sealed partial class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapter, IMailStore, ICategoryStore, ICalendarStore
 {
     private static readonly Dictionary<string, string> WellKnown = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -20,8 +20,7 @@ public sealed class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapter, IMail
 
     public string Name => "fake";
 
-    public AdapterCapabilities Capabilities =>
-        AdapterCapabilities.ReadMail | AdapterCapabilities.ReadCategories | AdapterCapabilities.ReadCalendar | AdapterCapabilities.FreeBusy;
+    public AdapterCapabilities Capabilities => AdapterCapabilities.All;
 
     public IMailStore Mail => this;
 
@@ -124,7 +123,7 @@ public sealed class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapter, IMail
         {
             if (Occurrences(account).FirstOrDefault(o => o.Summary.Id == id) is { Source: not null } hit)
             {
-                return Task.FromResult(new CalendarItem(hit.Summary, hit.Source.Attendees, hit.Source.Body, BodyFormat.Text));
+                return Task.FromResult(new CalendarItem(hit.Summary, hit.Source.Attendees, hit.Source.Body, BodyFormat.Text, hit.Source.UserIsOrganizer));
             }
         }
 
@@ -166,7 +165,7 @@ public sealed class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapter, IMail
     private static string FolderOf(FakeAccount account, string folder)
     {
         var path = WellKnown.TryGetValue(folder, out var known) ? known : folder.Trim('/');
-        return account.Mails.Any(m => Same(m.Folder, path)) || WellKnown.ContainsValue(path)
+        return account.Mails.Any(m => Same(m.Folder, path)) || WellKnown.Values.Any(v => Same(v, path))
             ? path
             : throw OutlookException.NotFound($"Folder '{folder}'");
     }
