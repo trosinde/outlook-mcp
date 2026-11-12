@@ -20,9 +20,12 @@ public sealed class ComContractFixture : IAsyncLifetime
     private dynamic? _application;
     private dynamic? _session;
     private dynamic? _store;
-    private bool _categoryAdded;
+    private string? _categoryId;
 
-    public ContractWorld World { get; private set; } = null!;
+    public ContractWorld? World { get; private set; }
+
+    /// <summary>Set when Outlook refuses programmatic writes; the contract tests are then skipped.</summary>
+    public string? SkipReason { get; private set; }
 
     public ComOutlookAdapter Adapter { get; } = new(new AdapterContext(NullLoggerFactory.Instance, TimeProvider.System));
 
@@ -37,14 +40,24 @@ public sealed class ComContractFixture : IAsyncLifetime
         {
             Seed();
         }
+        catch (UnauthorizedAccessException ex)
+        {
+            // Object Model Guard: Outlook does not trust programmatic writes on this machine right now.
+            SkipReason = "Outlook refused programmatic writes (Object Model Guard): " + ex.Message;
+            await DisposeAsync();
+        }
         catch
         {
-            // xUnit does not dispose a fixture whose initialisation failed: never leave the PST in the profile.
+            // xUnit does not dispose a fixture whose initialisation failed: never leave anything behind.
             await DisposeAsync();
             throw;
         }
     }
 
+    /// <summary>
+    /// Order matters: everything inside the temporary PST first; the test category in the user's
+    /// master list only at the very end, when nothing else can fail any more (decision 0012).
+    /// </summary>
     private void Seed()
     {
         _application = Activator.CreateInstance(Type.GetTypeFromProgID("Outlook.Application")!)!;
@@ -55,17 +68,9 @@ public sealed class ComContractFixture : IAsyncLifetime
         dynamic contract = root.Folders.Add("Contract");
         dynamic mails = contract.Folders.Add("Mails", 6); // mail folder
         dynamic calendar = contract.Folders.Add("Kalender", 9); // calendar folder
-        // For PST files Outlook keeps the master category list in the default mailbox. The test category
-        // therefore lives there for the duration of the tests and is always removed afterwards.
-        _categoryAdded = true;
-        if (!HasCategory(_session, ContractData.Category))
-        {
-            _session.Categories.Add(ContractData.Category, 1); // olCategoryColorRed
-        }
 
         // Unsent mails with a delivery time: lists sort and filter on it (urn:schemas:httpmail:datereceived).
-        // Both properties can only be set before the first save. If Outlook does not trust programmatic access,
-        // it asks or refuses here; the fixture then removes everything again.
+        // Both properties can only be set before the first save.
         var seed = DateTimeOffset.UtcNow;
         seed = seed.AddTicks(-(seed.Ticks % TimeSpan.TicksPerSecond));
         foreach (var (subject, minutesAgo, isRead, category, body) in ContractData.Mails)
@@ -93,27 +98,57 @@ public sealed class ComContractFixture : IAsyncLifetime
             appointment.Save();
         }
 
+        // For PST files Outlook keeps the master category list in the default mailbox: last step, removed by id.
+        if (FindCategoryId(_session, ContractData.Category) is { } existing)
+        {
+            _categoryId = existing; // left over from an earlier aborted run; ours, removed below
+        }
+        else
+        {
+            dynamic added = _session.Categories.Add(ContractData.Category, 1); // olCategoryColorRed
+            _categoryId = (string)added.CategoryID;
+        }
+
         World = new ContractWorld(Adapter, "s1:" + (string)_store.StoreID, "Contract/Mails", "Contract/Kalender", seed, window);
     }
 
     public async ValueTask DisposeAsync()
     {
         await Adapter.DisposeAsync();
-        if (_session is not null && _categoryAdded)
+        var problems = new List<string>();
+
+        if (_session is not null && _categoryId is not null)
         {
-            dynamic session = _session;
-            if ((bool)HasCategory(session, ContractData.Category))
+            try
             {
-                session.Categories.Remove(ContractData.Category);
+                _session.Categories.Remove(_categoryId);
+            }
+            catch (Exception ex) when (ex is COMException or UnauthorizedAccessException)
+            {
+                problems.Add($"test category could not be removed ({ex.Message})");
             }
 
-            _categoryAdded = false;
+            if (FindCategoryId(_session, ContractData.Category) is not null)
+            {
+                problems.Add($"test category '{ContractData.Category}' is still in the master list");
+            }
+            else
+            {
+                _categoryId = null;
+            }
         }
 
         if (_session is not null && _store is not null)
         {
-            _session.RemoveStore(_store.GetRootFolder());
-            _store = null;
+            try
+            {
+                _session.RemoveStore(_store.GetRootFolder());
+                _store = null;
+            }
+            catch (COMException ex)
+            {
+                problems.Add($"temporary PST could not be removed from the profile ({ex.Message})");
+            }
         }
 
         foreach (var com in new object?[] { _store, _session, _application })
@@ -137,20 +172,27 @@ public sealed class ComContractFixture : IAsyncLifetime
                 await Task.Delay(500); // Outlook releases the file shortly after RemoveStore
             }
         }
+
+        if (problems.Count > 0)
+        {
+            // Loud on purpose: the user's Outlook must not keep test data silently.
+            throw new InvalidOperationException("Cleanup incomplete: " + string.Join("; ", problems));
+        }
     }
 
-    private static bool HasCategory(dynamic session, string name)
+    private static string? FindCategoryId(dynamic session, string name)
     {
         dynamic categories = session.Categories;
         for (var i = 1; i <= (int)categories.Count; i++)
         {
-            if (string.Equals((string)categories.Item(i).Name, name, StringComparison.OrdinalIgnoreCase))
+            dynamic category = categories.Item(i);
+            if (string.Equals((string)category.Name, name, StringComparison.OrdinalIgnoreCase))
             {
-                return true;
+                return (string)category.CategoryID;
             }
         }
 
-        return false;
+        return null;
     }
 
     private static dynamic FindStore(dynamic session, string path)
@@ -178,12 +220,14 @@ public sealed class ComContractFixture : IAsyncLifetime
 
 /// <summary>The COM adapter against the shared contract.</summary>
 [Trait("Category", "Outlook")]
-public sealed class ComContractTests(ComContractFixture fixture) : StoreContractTests(fixture.World), IClassFixture<ComContractFixture>
+public sealed class ComContractTests(ComContractFixture fixture)
+    : StoreContractTests(fixture.World, fixture.SkipReason), IClassFixture<ComContractFixture>
 {
     [Fact]
     public async Task Test_store_is_a_visible_data_file()
     {
-        var account = (await fixture.Adapter.Mail.ListAccountsAsync(TestContext.Current.CancellationToken)).Single(a => a.Id == fixture.World.AccountId);
+        var world = fixture.World ?? throw Xunit.Sdk.SkipException.ForSkip(fixture.SkipReason ?? "no world");
+        var account = (await fixture.Adapter.Mail.ListAccountsAsync(TestContext.Current.CancellationToken)).Single(a => a.Id == world.AccountId);
 
         Assert.Equal(AccountKind.DataFile, account.Kind);
         Assert.True(new AccountVisibility().IsMailVisible(account));
