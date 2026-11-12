@@ -29,6 +29,13 @@ Outlook-Tests (`--filter-trait "Category=Outlook"`) nur mit laufendem klassische
 Adapter wählen: `OUTLOOKMCP_ADAPTER=fake` (Tests, Demo) oder `com` (Standard). Coverage lokal: `pwsh tools/coverage-gate.ps1 -Results TestResults`.
 Testinstanzen setzen `OUTLOOKMCP_INSTANCE`, damit ein laufender echter Manager nie berührt wird.
 
+## CI und Release
+- `.github/workflows/build.yml` (Name aus Spezifikation 8): bei PR und Push auf `main`. Jobs: OpenSpec (Linux), Build/Test/Abdeckung/ZIP (Windows), Core-Tests (Linux, R11).
+- `.github/workflows/release.yml`: Tag `vX.Y.Z` → Build, Tests, ZIP, GitHub-Release; Tags mit `-` (z. B. `v0.2.0-rc.1`) als Vorabversion. Tags nur nach Rückfrage beim Owner.
+- Publish lokal wie in CI: `pwsh tools/publish.ps1 -Version 0.2.0` → `publish/OutlookMcp-0.2.0-win-x64.zip`.
+- Dependabot nur für GitHub Actions; NuGet-Updates von Hand (ADR 0006).
+- CI-Status: `gh pr checks <nr> --repo trosinde/outlook-mcp`, Fehler: `gh run view <id> --log-failed`.
+
 ## Struktur
 | Projekt | Inhalt |
 |---|---|

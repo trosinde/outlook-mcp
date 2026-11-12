@@ -18,5 +18,8 @@ Windows-Tray-Programm, das MCP-Clients (Claude Code, Claude Desktop, OpenCode, V
 3. Klassisches Outlook starten, dann Claude Code. `/mcp` zeigt «outlook» mit 8 Tools. Im Infobereich erscheint der Manager (blauer Umschlag mit grünem Punkt).
 4. Rechtsklick auf das Tray-Icon: «Mit Windows starten» an/aus, «Beenden».
 
+## Release
+Ein Tag `vX.Y.Z` erzeugt über `.github/workflows/release.yml` ein GitHub-Release mit dem ZIP (ab Meilenstein 5 zusätzlich mit Installer). Tags mit Bindestrich, z. B. `v0.2.0-rc.1`, werden als Vorabversion veröffentlicht.
+
 ## Entwickeln
 Siehe [`CLAUDE.md`](CLAUDE.md). Kurz: `dotnet build OutlookMcp.slnx` und `dotnet test --solution OutlookMcp.slnx` mit dem .NET-10-SDK unter Windows.
