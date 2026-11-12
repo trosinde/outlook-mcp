@@ -5,26 +5,40 @@ namespace OutlookMcp.Contracts;
 
 /// <summary>
 /// The shared contract (spec section 3): every adapter runs these tests and must pass them.
-/// A derived class supplies the world through a fixture.
+/// A derived class supplies the world through a fixture. A fixture that cannot build its world
+/// (e.g. Outlook refuses programmatic writes) passes a skip reason instead; the tests are then skipped.
 /// </summary>
-public abstract class StoreContractTests(ContractWorld world)
+public abstract class StoreContractTests(ContractWorld? world, string? skipReason = null)
 {
+    private ContractWorld W
+    {
+        get
+        {
+            if (world is null)
+            {
+                Assert.Skip(skipReason ?? "No contract world available.");
+            }
+
+            return world;
+        }
+    }
+
     private static readonly TimeSpan Tolerance = TimeSpan.FromSeconds(25);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private Task<Page<MailSummary>> ListAsync(Func<MailQuery, MailQuery>? change = null)
     {
-        var query = new MailQuery { AccountId = world.AccountId, Folder = world.MailFolder, Limit = 10 };
-        return world.Adapter.Mail.ListAsync(change is null ? query : change(query), Ct);
+        var query = new MailQuery { AccountId = W.AccountId, Folder = W.MailFolder, Limit = 10 };
+        return W.Adapter.Mail.ListAsync(change is null ? query : change(query), Ct);
     }
 
     [Fact]
     public async Task Accounts_include_the_test_account_once()
     {
-        var accounts = await world.Adapter.Mail.ListAccountsAsync(Ct);
+        var accounts = await W.Adapter.Mail.ListAccountsAsync(Ct);
 
-        Assert.Single(accounts, a => a.Id == world.AccountId);
+        Assert.Single(accounts, a => a.Id == W.AccountId);
         Assert.Equal(accounts.Count, accounts.Select(a => a.Id).Distinct().Count());
         Assert.True(accounts.Count(a => a.IsDefault) <= 1);
     }
@@ -37,10 +51,10 @@ public abstract class StoreContractTests(ContractWorld world)
         Assert.Equal(["Contract B1", "Contract A2", "Contract A1"], page.Items.Select(m => m.Subject));
         Assert.False(page.HasMore);
         Assert.All(page.Items, m => Assert.False(string.IsNullOrWhiteSpace(m.Id)));
-        Assert.All(page.Items, m => Assert.Equal(world.AccountId, m.AccountId));
+        Assert.All(page.Items, m => Assert.Equal(W.AccountId, m.AccountId));
         Assert.Equal([ContractData.Category], page.Items[1].Categories);
         var newest = page.Items[0].Received ?? throw new Xunit.Sdk.XunitException("Received missing");
-        Assert.InRange(newest, world.SeedTime.AddMinutes(-1) - Tolerance, world.SeedTime.AddMinutes(-1) + Tolerance);
+        Assert.InRange(newest, W.SeedTime.AddMinutes(-1) - Tolerance, W.SeedTime.AddMinutes(-1) + Tolerance);
     }
 
     [Fact]
@@ -83,7 +97,7 @@ public abstract class StoreContractTests(ContractWorld world)
     [Fact]
     public async Task Date_filter_uses_the_received_time()
     {
-        var page = await ListAsync(q => q with { ReceivedFrom = world.SeedTime.AddMinutes(-2.5) });
+        var page = await ListAsync(q => q with { ReceivedFrom = W.SeedTime.AddMinutes(-2.5) });
 
         Assert.Equal(["Contract B1", "Contract A2"], page.Items.Select(m => m.Subject));
     }
@@ -101,7 +115,7 @@ public abstract class StoreContractTests(ContractWorld world)
     {
         var listed = (await ListAsync()).Items.Single(m => m.Subject == "Contract A2");
 
-        var mail = await world.Adapter.Mail.GetAsync(listed.Id, Ct);
+        var mail = await W.Adapter.Mail.GetAsync(listed.Id, Ct);
 
         Assert.Equal("Contract A2", mail.Summary.Subject);
         Assert.Equal(listed.Id, mail.Summary.Id);
@@ -115,7 +129,7 @@ public abstract class StoreContractTests(ContractWorld world)
     [InlineData("")]
     public async Task Unknown_mail_id_is_not_found(string id)
     {
-        var error = await Assert.ThrowsAsync<OutlookException>(() => world.Adapter.Mail.GetAsync(id, Ct));
+        var error = await Assert.ThrowsAsync<OutlookException>(() => W.Adapter.Mail.GetAsync(id, Ct));
 
         Assert.Equal(ErrorCodes.NotFound, error.Code);
     }
@@ -131,7 +145,7 @@ public abstract class StoreContractTests(ContractWorld world)
     [Fact]
     public async Task Categories_include_master_list_with_color_and_orphans()
     {
-        var categories = await world.Adapter.Categories.ListAsync(world.AccountId, world.MailFolder, includeCounts: true, Ct);
+        var categories = await W.Adapter.Categories.ListAsync(W.AccountId, W.MailFolder, includeCounts: true, Ct);
 
         var master = Assert.Single(categories, c => c.Name == ContractData.Category);
         Assert.Equal(ContractData.CategoryColor, master.Color);
@@ -145,7 +159,7 @@ public abstract class StoreContractTests(ContractWorld world)
     [Fact]
     public async Task Categories_without_counts_carry_no_count()
     {
-        var categories = await world.Adapter.Categories.ListAsync(world.AccountId, world.MailFolder, includeCounts: false, Ct);
+        var categories = await W.Adapter.Categories.ListAsync(W.AccountId, W.MailFolder, includeCounts: false, Ct);
 
         Assert.All(categories, c => Assert.Null(c.InboxCount));
     }
@@ -153,21 +167,21 @@ public abstract class StoreContractTests(ContractWorld world)
     [Fact]
     public async Task Calendar_list_returns_appointments_in_the_window_in_order()
     {
-        var page = await world.Adapter.Calendar.ListAsync(Window(), Ct);
+        var page = await W.Adapter.Calendar.ListAsync(Window(), Ct);
 
         Assert.Equal(["Contract Termin 1", "Contract Termin 2"], page.Items.Select(a => a.Subject));
         var first = page.Items[0];
-        Assert.Equal(world.WindowStart.AddHours(10), first.Start);
-        Assert.Equal(world.WindowStart.AddHours(11), first.End);
+        Assert.Equal(W.WindowStart.AddHours(10), first.Start);
+        Assert.Equal(W.WindowStart.AddHours(11), first.End);
         Assert.Equal(BusyStatus.Busy, first.BusyStatus);
         Assert.Equal(BusyStatus.Tentative, page.Items[1].BusyStatus);
-        Assert.All(page.Items, a => Assert.Equal(world.AccountId, a.AccountId));
+        Assert.All(page.Items, a => Assert.Equal(W.AccountId, a.AccountId));
     }
 
     [Fact]
     public async Task Calendar_list_excludes_appointments_outside_the_window()
     {
-        var page = await world.Adapter.Calendar.ListAsync(Window() with { End = world.WindowStart.AddHours(12) }, Ct);
+        var page = await W.Adapter.Calendar.ListAsync(Window() with { End = W.WindowStart.AddHours(12) }, Ct);
 
         Assert.Equal("Contract Termin 1", Assert.Single(page.Items).Subject);
     }
@@ -175,9 +189,9 @@ public abstract class StoreContractTests(ContractWorld world)
     [Fact]
     public async Task Calendar_get_returns_the_listed_appointment()
     {
-        var listed = (await world.Adapter.Calendar.ListAsync(Window(), Ct)).Items[1];
+        var listed = (await W.Adapter.Calendar.ListAsync(Window(), Ct)).Items[1];
 
-        var item = await world.Adapter.Calendar.GetAsync(listed.Id, Ct);
+        var item = await W.Adapter.Calendar.GetAsync(listed.Id, Ct);
 
         Assert.Equal("Contract Termin 2", item.Summary.Subject);
         Assert.Equal(listed.Start, item.Summary.Start);
@@ -186,7 +200,7 @@ public abstract class StoreContractTests(ContractWorld world)
     [Fact]
     public async Task Unknown_appointment_id_is_not_found()
     {
-        var error = await Assert.ThrowsAsync<OutlookException>(() => world.Adapter.Calendar.GetAsync("does-not-exist", Ct));
+        var error = await Assert.ThrowsAsync<OutlookException>(() => W.Adapter.Calendar.GetAsync("does-not-exist", Ct));
 
         Assert.Equal(ErrorCodes.NotFound, error.Code);
     }
@@ -194,17 +208,17 @@ public abstract class StoreContractTests(ContractWorld world)
     [Fact]
     public async Task Adapter_reports_ready()
     {
-        var status = await world.Adapter.GetStatusAsync(Ct);
+        var status = await W.Adapter.GetStatusAsync(Ct);
 
         Assert.Equal(AdapterState.Ready, status.State);
     }
 
     private CalendarQuery Window() => new()
     {
-        AccountId = world.AccountId,
-        Calendar = world.CalendarFolder,
-        Start = world.WindowStart,
-        End = world.WindowStart.AddDays(5),
+        AccountId = W.AccountId,
+        Calendar = W.CalendarFolder,
+        Start = W.WindowStart,
+        End = W.WindowStart.AddDays(5),
         Limit = 10,
     };
 }

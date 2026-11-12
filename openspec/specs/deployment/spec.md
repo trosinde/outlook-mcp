@@ -77,3 +77,11 @@ The pipeline SHALL run openspec validate in strict mode and SHALL fail if a spec
 #### Scenario: Invalid change
 - **WHEN** a pull request contains a requirement without scenario
 - **THEN** the pipeline fails before building
+
+### Requirement: Coverage gate for Core
+
+The pipeline SHALL fail when the line coverage of OutlookMcp.Core is below 80 %.
+
+#### Scenario: Untested code
+- **WHEN** Core code is added without tests and coverage drops to 75 %
+- **THEN** the pipeline fails
