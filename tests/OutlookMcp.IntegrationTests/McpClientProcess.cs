@@ -1,0 +1,74 @@
+using System.Diagnostics;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace OutlookMcp.IntegrationTests;
+
+/// <summary>Plays an MCP client: starts OutlookMcp.exe and speaks newline-delimited JSON-RPC over its stdio.</summary>
+internal sealed class McpClientProcess : IDisposable
+{
+    private readonly Process _process;
+    private int _nextId;
+
+    public McpClientProcess(AppUnderTest app)
+    {
+        _process = Process.Start(app.StartInfo(AppUnderTest.BridgePath))
+            ?? throw new InvalidOperationException("Bridge did not start.");
+    }
+
+    public Process Process => _process;
+
+    public async Task<JsonNode> RequestAsync(string method, JsonObject? parameters, CancellationToken cancellationToken)
+    {
+        var id = Interlocked.Increment(ref _nextId);
+        var request = new JsonObject { ["jsonrpc"] = "2.0", ["id"] = id, ["method"] = method };
+        if (parameters is not null)
+        {
+            request["params"] = parameters;
+        }
+
+        await _process.StandardInput.WriteLineAsync(request.ToJsonString().AsMemory(), cancellationToken);
+        await _process.StandardInput.FlushAsync(cancellationToken);
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30)); // includes starting the manager (max. 15 s)
+        while (true)
+        {
+            var line = await _process.StandardOutput.ReadLineAsync(timeout.Token)
+                ?? throw new InvalidOperationException("Bridge closed stdout. stderr: " + await _process.StandardError.ReadToEndAsync(cancellationToken));
+            var message = JsonNode.Parse(line)!;
+            if (message["id"]?.GetValue<int>() == id)
+            {
+                return message;
+            }
+        }
+    }
+
+    public async Task<JsonNode> InitializeAsync(CancellationToken cancellationToken)
+    {
+        var result = await RequestAsync("initialize", new JsonObject
+        {
+            ["protocolVersion"] = "2025-06-18",
+            ["capabilities"] = new JsonObject(),
+            ["clientInfo"] = new JsonObject { ["name"] = "integration-test", ["version"] = "1.0" },
+        }, cancellationToken);
+
+        var initialized = new JsonObject { ["jsonrpc"] = "2.0", ["method"] = "notifications/initialized" };
+        await _process.StandardInput.WriteLineAsync(initialized.ToJsonString(JsonSerializerOptions.Default).AsMemory(), cancellationToken);
+        await _process.StandardInput.FlushAsync(cancellationToken);
+        return result;
+    }
+
+    public void CloseInput() => _process.StandardInput.Close();
+
+    public void Dispose()
+    {
+        if (!_process.HasExited)
+        {
+            _process.Kill();
+            _process.WaitForExit(TimeSpan.FromSeconds(10));
+        }
+
+        _process.Dispose();
+    }
+}
