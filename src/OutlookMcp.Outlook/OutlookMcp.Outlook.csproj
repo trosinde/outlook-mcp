@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adapter 1 (COM): implements the Core store interfaces on an STA thread. Filled in milestone 2. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>OutlookMcp.Outlook</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OutlookMcp.Core\OutlookMcp.Core.csproj" />
+  </ItemGroup>
+</Project>

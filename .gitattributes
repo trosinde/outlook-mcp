@@ -1,0 +1,9 @@
+* text=auto
+*.cs      text diff=csharp
+*.xaml    text
+*.csproj  text
+*.props   text
+*.slnx    text
+*.sh      text eol=lf
+*.ico     binary
+*.png     binary

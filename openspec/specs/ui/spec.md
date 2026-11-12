@@ -1,0 +1,87 @@
+# ui Specification
+
+## Purpose
+
+Tray and WPF window (owner spec section 6). The binding template is the "Outlook MCP Manager - UI-Proposal" with 8 screens: Übersicht, Konten, MCP-Clients, Tools & Rechte, Protokoll, Einstellungen, Tray-Menü, Freigabe-Dialog mit Toast. Names and numbers in it are placeholders.
+
+## Requirements
+
+### Requirement: Window follows the UI template
+
+The WPF window SHALL follow the UI template in layout, labels and controls: Windows 11 window, navigation on the left, status at the top. Deviations SHALL need the owner's approval. All configuration SHALL be possible in the window.
+
+#### Scenario: Navigation
+- **WHEN** the window is opened
+- **THEN** the navigation shows Übersicht, Konten, MCP-Clients, Tools & Rechte, Protokoll and Einstellungen
+
+### Requirement: Page Übersicht
+
+The page Übersicht SHALL show the status of server and Outlook, the key figures calls today, errors in 24 hours, open approvals and visible accounts, the active clients and hints such as "neues Outlook erkannt".
+
+#### Scenario: New Outlook
+- **WHEN** the new Outlook is detected
+- **THEN** the overview shows a hint
+
+### Requirement: Page Konten
+
+The page Konten SHALL list the detected mailboxes and calendars with a visibility switch each for mail and calendar, the default sender and an Outlook connection test.
+
+#### Scenario: Hide a calendar
+- **WHEN** the user switches a calendar invisible and saves
+- **THEN** calendar tools no longer return it
+
+### Requirement: Page MCP-Clients
+
+The page MCP-Clients SHALL show the ready configuration for Claude Code, Claude Desktop, OpenCode and VS Code. Eintragen SHALL write the client's user configuration after making a backup copy; the entry SHALL point to the actual folder of OutlookMcp.exe.
+
+#### Scenario: Register Claude Code
+- **WHEN** the user clicks Eintragen for Claude Code
+- **THEN** a backup of the client configuration is written first and Claude Code then lists the allowed tools
+
+### Requirement: Page Tools & Rechte
+
+The page Tools & Rechte SHALL list all tools with the levels allowed, ask and blocked, the read-only switch and the approval timeout.
+
+#### Scenario: Timeout setting
+- **WHEN** the user sets the approval timeout to 60 seconds
+- **THEN** unanswered approvals are denied after 60 seconds
+
+### Requirement: Page Protokoll
+
+The page Protokoll SHALL show a filterable list of all calls, a detail view and an export as CSV.
+
+#### Scenario: Only errors
+- **WHEN** the user filters on errors
+- **THEN** only failed calls are listed
+
+### Requirement: Page Einstellungen
+
+The page Einstellungen SHALL offer start with Windows, audit retention (default 30 days), log level, language DE/EN and version and update.
+
+#### Scenario: Language
+- **WHEN** the user switches to English and reopens the window
+- **THEN** all texts are English
+
+### Requirement: Tray entry point
+
+The tray icon SHALL be the entry point. Double-click SHALL open the window on Übersicht. Closing the window SHALL hide it to the tray; the server SHALL keep running. The tray menu SHALL offer a status line, Einstellungen öffnen (directly on Konten, Tools & Rechte or MCP-Clients), Nur lesen on/off, open approvals, Protokoll, Neu starten and Beenden. The icon SHALL show the state: green = ready, yellow = approval open, red = Outlook unreachable.
+
+#### Scenario: Close window
+- **WHEN** the user closes the window
+- **THEN** the window disappears and clients keep getting answers
+
+### Requirement: Technology of the UI
+
+The UI SHALL use MVVM with CommunityToolkit.Mvvm and the built-in Fluent theme, SHALL follow the Windows light/dark setting, SHALL take all texts from resources in German and English, SHALL be fully usable by keyboard and SHALL keep logic out of code-behind.
+
+#### Scenario: Dark mode
+- **WHEN** Windows is set to dark mode
+- **THEN** the window and dialogs are dark
+
+### Requirement: Moved folder is detected
+
+If the folder of the executables was moved, the overview SHALL say so and SHALL offer to register the clients again.
+
+#### Scenario: ZIP folder moved
+- **WHEN** the ZIP folder was moved after clients were registered
+- **THEN** the overview shows a hint with a button to register the clients again

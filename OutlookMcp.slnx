@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OutlookMcp.Core/OutlookMcp.Core.csproj" />
+    <Project Path="src/OutlookMcp.Outlook/OutlookMcp.Outlook.csproj" />
+    <Project Path="src/OutlookMcp.Manager/OutlookMcp.Manager.csproj" />
+    <Project Path="src/OutlookMcp.Stdio/OutlookMcp.Stdio.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OutlookMcp.Tests/OutlookMcp.Tests.csproj" />
+    <Project Path="tests/OutlookMcp.IntegrationTests/OutlookMcp.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path=".editorconfig" />
+  </Folder>
+</Solution>

@@ -1,0 +1,87 @@
+# mail-tools Specification
+
+## Purpose
+
+The mail tools of version 1 and the rules all tools share (owner spec section 4). Parameters not fixed here are decided during implementation and documented in docs/tools.md.
+
+## Requirements
+
+### Requirement: Mail tool names
+
+The server SHALL offer exactly these mail tools: outlook_mail_list_accounts, outlook_mail_list, outlook_mail_list_categories, outlook_mail_get, outlook_mail_create_draft, outlook_mail_set_category, outlook_mail_set_followup, outlook_mail_clear_followup, outlook_mail_send, outlook_mail_reply, outlook_mail_delete. Names MUST NOT change so existing prompts keep working.
+
+#### Scenario: Default tool list
+- **WHEN** a client lists tools with default settings
+- **THEN** all eleven mail tools appear under their exact names
+
+### Requirement: Default rights of mail tools
+
+Reading tools (list_accounts, list, list_categories, get), create_draft and the marking tools (set_category, set_followup, clear_followup) SHALL default to allowed. send, reply and delete SHALL default to ask.
+
+#### Scenario: Send asks by default
+- **WHEN** outlook_mail_send is called with default settings
+- **THEN** an approval is requested before anything is sent
+
+### Requirement: Dates with time zone
+
+Date values SHALL be ISO 8601 with time zone. A value without time zone SHALL be read as the computer's local time, and the answer SHALL name that time zone.
+
+#### Scenario: Local time
+- **WHEN** a client passes 2026-11-12T09:00 without offset
+- **THEN** the local time zone is applied and named in the answer
+
+### Requirement: Markdown in, HTML stored
+
+Text for mails and appointments SHALL be accepted as Markdown and stored as HTML. When reading, HTML SHALL be returned as Markdown.
+
+#### Scenario: Draft body
+- **WHEN** a draft is created with a Markdown list
+- **THEN** Outlook shows an HTML list and outlook_mail_get returns the list as Markdown
+
+### Requirement: Bounded lists
+
+Lists SHALL be limited to 50 entries by default and 500 at most, and SHALL report whether more results exist.
+
+#### Scenario: More results
+- **WHEN** a folder has 120 matching mails and no limit is given
+- **THEN** 50 are returned and the answer says more exist
+
+### Requirement: Several accounts, own senders only
+
+Several accounts SHALL be supported. The sender SHALL be selectable when sending, but only from the user's own accounts; sending SHALL be possible only from Exchange accounts, PST files are read-only.
+
+#### Scenario: Foreign sender
+- **WHEN** a client asks to send from a shared mailbox of another person
+- **THEN** the call fails and nothing is sent
+
+### Requirement: Fixed error codes
+
+Errors SHALL be returned as MCP errors with a fixed code, at least OUTLOOK_NOT_RUNNING, NEW_OUTLOOK_UNSUPPORTED, NOT_FOUND, DENIED_BY_POLICY, DENIED_BY_USER and SECURITY_PROMPT.
+
+#### Scenario: Unknown id
+- **WHEN** outlook_mail_get is called with an id that no longer exists
+- **THEN** the error code is NOT_FOUND
+
+### Requirement: Category filter on mail list
+
+outlook_mail_list SHALL accept a filter category (exact name, case-insensitive). Filtering SHALL happen in Outlook with Restrict on [Categories], not afterwards in the server. Every hit SHALL include its categories and its id for outlook_mail_get and outlook_mail_create_draft.
+
+#### Scenario: Newest five of a category
+- **WHEN** outlook_mail_list is called with category, folder=inbox, limit=5, sorted by received descending
+- **THEN** exactly the newest five mails with that category are returned
+
+### Requirement: Reply drafts
+
+outlook_mail_create_draft SHALL be able to create a draft as reply to an existing mail (parameter reply_to_id): recipients, "AW:" subject and history SHALL come from the original mail, and nothing SHALL be sent.
+
+#### Scenario: Reply draft
+- **WHEN** create_draft is called with reply_to_id of a received mail
+- **THEN** a draft addressed to the sender with the quoted history exists and no mail left the outbox
+
+### Requirement: Set and remove categories
+
+outlook_mail_set_category SHALL set and remove categories on a mail, and Outlook SHALL show the change immediately.
+
+#### Scenario: Remove category
+- **WHEN** a category is removed from a mail
+- **THEN** Outlook no longer shows it on that mail

@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+TestResults/
+coverage/
+*.binlog
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Claude Code local state
+.claude/worktrees/
+.claude/settings.local.json
+
+# Never commit secrets
+.env
+*.pfx
+*.snk
