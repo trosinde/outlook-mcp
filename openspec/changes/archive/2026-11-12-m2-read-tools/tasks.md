@@ -20,11 +20,11 @@
 
 - [x] 4.1 STA dispatcher with watchdog and security-prompt detection; verify: unit test of dispatcher, local check
 - [x] 4.2 Connection (process check, attach, reconnect); verify: local tests
-- [ ] 4.3 Mail, categories, calendar, availability; verify: contract tests on temporary PST (category Outlook), performance check
+- [x] 4.3 Mail, categories, calendar, availability; verify: contract tests on temporary PST (category Outlook), performance check
 
 ## 5. Pipeline and docs
 
-- [ ] 5.1 Publish adapter into ZIP, coverage gate 80 % for Core; verify: green CI
+- [x] 5.1 Publish adapter into ZIP, coverage gate 80 % for Core; verify: green CI
 - [x] 5.2 Decisions 0008–0012, architecture, CHANGELOG; verify: review
 
 ## Workflow follow-up
