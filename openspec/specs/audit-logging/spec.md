@@ -1,0 +1,43 @@
+# audit-logging Specification
+
+## Purpose
+
+The audit log of every tool call and the technical log (owner spec sections 5 and 7). Data stays local.
+
+## Requirements
+
+### Requirement: Every call is audited
+
+Every tool call SHALL be stored in the audit log with time, client, tool, parameters without mail text, result, whether an approval was needed and who gave it. The audit log SHALL be a SQLite database at %LOCALAPPDATA%\OutlookMcp\audit.db with configurable retention (default 30 days); older entries SHALL be deleted daily.
+
+#### Scenario: Send call
+- **WHEN** outlook_mail_send is approved and executed
+- **THEN** the audit entry shows client, tool, recipients count, result and the approval, but no body text
+
+### Requirement: Technical log without mail content
+
+The technical log SHALL be written with Serilog to %LOCALAPPDATA%\OutlookMcp\logs\, rolling daily and keeping 14 files. It MUST NOT contain mail texts, subjects or recipients, except at log level Debug, which SHALL reset itself to Information after 24 hours.
+
+#### Scenario: Information level
+- **WHEN** tools run at log level Information
+- **THEN** the log files contain no mail content, subject or recipient
+
+#### Scenario: Debug expires
+- **WHEN** Debug was switched on 24 hours ago
+- **THEN** the level is back at Information
+
+### Requirement: No Windows EventLog
+
+The product MUST NOT write to the Windows EventLog, because creating an event source needs administrator rights.
+
+#### Scenario: Start without admin
+- **WHEN** the manager starts for the first time as a standard user
+- **THEN** no event source is created and no elevation is requested
+
+### Requirement: No telemetry
+
+The product MUST NOT send telemetry or use cloud services.
+
+#### Scenario: Offline machine
+- **WHEN** the computer has no internet connection
+- **THEN** all functions except update checks work
