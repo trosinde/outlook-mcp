@@ -1,0 +1,27 @@
+namespace OutlookMcp.Core;
+
+/// <summary>
+/// Fixed, adapter-neutral error codes returned to MCP clients (spec section 4).
+/// Adapters may add codes; they never replace these.
+/// </summary>
+public static class ErrorCodes
+{
+    public const string OutlookNotRunning = "OUTLOOK_NOT_RUNNING";
+    public const string NewOutlookUnsupported = "NEW_OUTLOOK_UNSUPPORTED";
+    public const string NotFound = "NOT_FOUND";
+    public const string DeniedByPolicy = "DENIED_BY_POLICY";
+    public const string DeniedByUser = "DENIED_BY_USER";
+
+    /// <summary>COM adapter: Outlook's Object Model Guard showed a security prompt.</summary>
+    public const string SecurityPrompt = "SECURITY_PROMPT";
+
+    public static IReadOnlyList<string> All { get; } =
+    [
+        OutlookNotRunning,
+        NewOutlookUnsupported,
+        NotFound,
+        DeniedByPolicy,
+        DeniedByUser,
+        SecurityPrompt,
+    ];
+}
