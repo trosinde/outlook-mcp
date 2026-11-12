@@ -34,6 +34,8 @@ internal static class ManagerHost
             sp.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>(),
             sp));
         builder.Services.AddSingleton(new PipeServerSettings(UserScope.PipeName(userSid, instance), userSid));
+        builder.Services.AddSingleton<AdapterHost>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<AdapterHost>());
         builder.Services.AddSingleton<PipeServer>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<PipeServer>());
 

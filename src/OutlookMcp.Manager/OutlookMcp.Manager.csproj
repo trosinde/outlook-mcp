@@ -28,6 +28,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\OutlookMcp.Core\OutlookMcp.Core.csproj" />
+    <!-- Build order only: adapters are loaded at runtime by name, never referenced (spec section 3, decision 0009). -->
+    <ProjectReference Include="..\OutlookMcp.Outlook\OutlookMcp.Outlook.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\OutlookMcp.Fake\OutlookMcp.Fake.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="OutlookMcp.IntegrationTests" />
