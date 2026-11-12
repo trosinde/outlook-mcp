@@ -1,19 +1,35 @@
+using System.Runtime.InteropServices;
 using H.NotifyIcon;
+using Microsoft.Extensions.Logging;
 
 namespace OutlookMcp.Manager.Tray;
 
 /// <summary>Creates the tray icon from <c>TrayResources.xaml</c> and binds it to <see cref="TrayViewModel"/>.</summary>
-internal sealed class TrayIconHost(App app, TrayViewModel viewModel) : IDisposable
+internal sealed partial class TrayIconHost(App app, TrayViewModel viewModel, ILogger<TrayIconHost> logger) : IDisposable
 {
     private TaskbarIcon? _icon;
 
+    /// <summary>
+    /// Shows the icon. Without a taskbar (no shell, Explorer restarting, CI) the server keeps running;
+    /// MCP clients must not lose the server because of the icon.
+    /// </summary>
     public void Show()
     {
-        _icon = (TaskbarIcon)app.FindResource("TrayIcon");
-        _icon.DataContext = viewModel;
-        // No efficiency mode: Windows would throttle the process and slow down MCP answers.
-        _icon.ForceCreate(enablesEfficiencyMode: false);
+        try
+        {
+            _icon = (TaskbarIcon)app.FindResource("TrayIcon");
+            _icon.DataContext = viewModel;
+            // No efficiency mode: Windows would throttle the process and slow down MCP answers.
+            _icon.ForceCreate(enablesEfficiencyMode: false);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or COMException or ExternalException)
+        {
+            LogTrayFailed(logger, ex);
+        }
     }
 
     public void Dispose() => _icon?.Dispose();
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Tray icon could not be created; the server keeps running")]
+    private static partial void LogTrayFailed(ILogger logger, Exception exception);
 }

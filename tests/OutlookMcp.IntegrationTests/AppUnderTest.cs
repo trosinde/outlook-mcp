@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -47,6 +48,28 @@ internal sealed class AppUnderTest : IDisposable
     /// <summary>Managers started from the test folder. Tests in this assembly run one after another.</summary>
     public static Process[] RunningManagers() =>
         [.. Process.GetProcessesByName(Path.GetFileNameWithoutExtension(ProductInfo.ManagerExeName)).Where(IsFromTestFolder)];
+
+    /// <summary>Manager log and process list, appended to failure messages so CI logs show the cause.</summary>
+    public string Diagnostics()
+    {
+        var text = new System.Text.StringBuilder();
+        text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"Managers from test folder: {RunningManagers().Length}");
+        var logs = AppPaths.ForCurrentUser(Instance).LogDirectory;
+        if (System.IO.Directory.Exists(logs))
+        {
+            foreach (var file in System.IO.Directory.GetFiles(logs))
+            {
+                using var reader = new StreamReader(new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                text.AppendLine(CultureInfo.InvariantCulture, $"--- {Path.GetFileName(file)}").AppendLine(reader.ReadToEnd());
+            }
+        }
+        else
+        {
+            text.AppendLine("No manager log (manager never started or crashed before logging).");
+        }
+
+        return text.ToString();
+    }
 
     /// <summary>
     /// Two bridges starting at once may both launch a manager; the late one sees the mutex and exits.

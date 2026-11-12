@@ -104,7 +104,13 @@ internal sealed partial class PipeServer(PipeServerSettings settings, McpSession
         var user = new SecurityIdentifier(settings.UserSid);
         var security = new PipeSecurity();
         security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-        security.SetOwner(user);
+        // The bridge connects with CurrentUserOnly, which compares the pipe owner with the token's default
+        // owner. That is the user normally, but BUILTIN\Administrators in an elevated process (e.g. CI runners).
+        using (var identity = WindowsIdentity.GetCurrent())
+        {
+            security.SetOwner(identity.Owner ?? user);
+        }
+
         security.AddAccessRule(new PipeAccessRule(user, PipeAccessRights.FullControl, AccessControlType.Allow));
         security.AddAccessRule(new PipeAccessRule(
             new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny));

@@ -8,10 +8,12 @@ namespace OutlookMcp.IntegrationTests;
 internal sealed class McpClientProcess : IDisposable
 {
     private readonly Process _process;
+    private readonly AppUnderTest _app;
     private int _nextId;
 
     public McpClientProcess(AppUnderTest app)
     {
+        _app = app;
         _process = Process.Start(app.StartInfo(AppUnderTest.BridgePath))
             ?? throw new InvalidOperationException("Bridge did not start.");
     }
@@ -34,8 +36,22 @@ internal sealed class McpClientProcess : IDisposable
         timeout.CancelAfter(TimeSpan.FromSeconds(30)); // includes starting the manager (max. 15 s)
         while (true)
         {
-            var line = await _process.StandardOutput.ReadLineAsync(timeout.Token)
-                ?? throw new InvalidOperationException("Bridge closed stdout. stderr: " + await _process.StandardError.ReadToEndAsync(cancellationToken));
+            string? line;
+            try
+            {
+                line = await _process.StandardOutput.ReadLineAsync(timeout.Token);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new TimeoutException($"No answer to '{method}' within 30 s.{_app.Diagnostics()}");
+            }
+
+            if (line is null)
+            {
+                var stderr = await _process.StandardError.ReadToEndAsync(cancellationToken);
+                throw new InvalidOperationException($"Bridge closed stdout (exit {(_process.HasExited ? _process.ExitCode : -1)}). stderr: {stderr}{_app.Diagnostics()}");
+            }
+
             var message = JsonNode.Parse(line)!;
             if (message["id"]?.GetValue<int>() == id)
             {
