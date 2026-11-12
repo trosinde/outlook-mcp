@@ -20,7 +20,7 @@
 
 - [x] 4.1 STA dispatcher with watchdog and security-prompt detection; verify: unit test of dispatcher, local check
 - [x] 4.2 Connection (process check, attach, reconnect); verify: local tests
-- [x] 4.3 Mail, categories, calendar, availability; verify: contract tests on temporary PST (category Outlook), performance check
+- [ ] 4.3 Mail, categories, calendar, availability; verify: contract tests on temporary PST (category Outlook), performance check — NOT verified against real Outlook: on the owner\'s machine Outlook refuses programmatic writes, so the COM contract is skipped (ADR 0012); the three read-only mailbox tests pass
 
 ## 5. Pipeline and docs
 
