@@ -25,7 +25,9 @@
     <Copyright>© Thorsten Rosin</Copyright>
     <NeutralLanguage>de</NeutralLanguage>
 
-    <!-- Both executables land in one folder, exactly like the shipped layout. -->
+    <!-- Both executables land in one folder, exactly like the shipped layout. Configuration is not set yet
+         when a single project is built (only the solution passes it), so default it here. -->
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
     <AppOutDir>$(RepoRoot)artifacts\app\$(Configuration)\</AppOutDir>
   </PropertyGroup>
 </Project>
