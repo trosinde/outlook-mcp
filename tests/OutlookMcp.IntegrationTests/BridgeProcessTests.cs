@@ -11,7 +11,7 @@ public sealed class BridgeProcessTests : IDisposable
     private readonly AppUnderTest _app = new();
 
     [Fact]
-    public async Task Bridge_starts_the_manager_and_offers_the_reading_tools()
+    public async Task Bridge_starts_the_manager_and_offers_all_tools()
     {
         var ct = TestContext.Current.CancellationToken;
         Assert.Empty(AppUnderTest.RunningManagers());
@@ -24,7 +24,7 @@ public sealed class BridgeProcessTests : IDisposable
         Assert.True(init["result"]?["capabilities"]?["tools"]?["listChanged"]?.GetValue<bool>());
         var names = (tools["result"]?["tools"]?.AsArray() ?? throw new InvalidOperationException(tools.ToJsonString()))
             .Select(t => t?["name"]?.GetValue<string>()).Order().ToList();
-        Assert.Equal(OutlookMcp.Core.Tools.ToolCatalog.ReadToolNames.Order(), names);
+        Assert.Equal(OutlookMcp.Core.Tools.ToolCatalog.AllToolNames.Order(), names);
         Assert.Single(AppUnderTest.RunningManagers());
     }
 

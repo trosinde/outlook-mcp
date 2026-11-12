@@ -2,7 +2,10 @@ using System.IO.Pipes;
 using System.Text.Json;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
+using OutlookMcp.Core.Audit;
+using OutlookMcp.Core.Configuration;
 using OutlookMcp.Core.Hosting;
+using OutlookMcp.Core.Policy;
 using OutlookMcp.Core.Stores;
 using OutlookMcp.Core.Tools;
 using OutlookMcp.Fake;
@@ -12,6 +15,8 @@ namespace OutlookMcp.Tests;
 /// <summary>Real MCP client and server over in-memory pipes, with the fake adapter behind the tools.</summary>
 internal sealed class ToolHarness : IAsyncDisposable
 {
+    public const string ClientName = "Test Client";
+
     public static readonly DateTimeOffset Now = new(2026, 11, 12, 8, 0, 0, TimeSpan.Zero);
 
     /// <summary>Fixed UTC+1 without daylight saving, so expected times are easy to read.</summary>
@@ -28,16 +33,37 @@ internal sealed class ToolHarness : IAsyncDisposable
     {
         var time = new ManualTime();
         time.Advance(Now - time.GetUtcNow());
+        Time = time;
         World = world ?? FakeWorld.CreateDemo(time);
         Adapter = new FakeOutlookAdapter(World);
         IOutlookAdapter adapter = capabilities is { } c ? new LimitedAdapter(Adapter, c) : Adapter;
-        Environment = new ToolEnvironment(adapter, Zone, time, new AccountVisibility());
-        ToolCatalog.Publish(Registry, ToolCatalog.Create(Environment));
+        Environment = new ToolEnvironment(adapter, Zone, time, new SettingsAccountVisibility(() => Settings));
+        Policy = new PolicyEngine(() => Settings);
+        Gate = new ToolGate(Environment, Policy, Approvals, Audit, () => Settings);
+        Tools = ToolCatalog.Create(Environment, Gate);
+        ToolCatalog.Publish(Registry, Tools, Policy);
         _serverInput = new AnonymousPipeClientStream(PipeDirection.In, _clientToServer.ClientSafePipeHandle);
         _clientInput = new AnonymousPipeClientStream(PipeDirection.In, _serverToClient.ClientSafePipeHandle);
     }
 
     public FakeWorld World { get; }
+
+    public ManualTime Time { get; }
+
+    /// <summary>Settings the policy reads; change them and call <see cref="Republish"/>.</summary>
+    public AppSettings Settings { get; set; } = new();
+
+    public FakeApprovals Approvals { get; } = new();
+
+    public MemoryAudit Audit { get; } = new();
+
+    public PolicyEngine Policy { get; }
+
+    public ToolGate Gate { get; }
+
+    public IReadOnlyList<ModelContextProtocol.Server.McpServerTool> Tools { get; }
+
+    public void Republish() => ToolCatalog.Publish(Registry, Tools, Policy);
 
     public FakeOutlookAdapter Adapter { get; }
 
@@ -50,7 +76,10 @@ internal sealed class ToolHarness : IAsyncDisposable
     public async Task<McpClient> ConnectAsync()
     {
         _server = new McpSession(Registry).RunAsync(_serverInput, _serverToClient, _stop.Token);
-        Client = await McpClient.CreateAsync(new StreamClientTransport(_clientToServer, _clientInput), cancellationToken: TestContext.Current.CancellationToken);
+        Client = await McpClient.CreateAsync(
+            new StreamClientTransport(_clientToServer, _clientInput),
+            new McpClientOptions { ClientInfo = new Implementation { Name = ClientName, Version = "1.0" } },
+            cancellationToken: TestContext.Current.CancellationToken);
         return Client;
     }
 
@@ -119,8 +148,44 @@ internal sealed class ToolHarness : IAsyncDisposable
 
         public ICalendarStore Calendar => inner.Calendar;
 
+        public IMailWriter MailWriter => inner.MailWriter;
+
+        public ICalendarWriter CalendarWriter => inner.CalendarWriter;
+
         public Task<AdapterStatus> GetStatusAsync(CancellationToken cancellationToken) => inner.GetStatusAsync(cancellationToken);
 
         public ValueTask DisposeAsync() => inner.DisposeAsync();
+    }
+}
+
+/// <summary>Answers approvals as the test says and records what was asked.</summary>
+internal sealed class FakeApprovals : IApprovalService
+{
+    public ApprovalAnswer Answer { get; set; } = ApprovalAnswer.Approved;
+
+    public List<ApprovalRequest> Requests { get; } = [];
+
+    public Task<ApprovalAnswer> RequestAsync(ApprovalRequest request, CancellationToken cancellationToken)
+    {
+        Requests.Add(request);
+        return Task.FromResult(Answer);
+    }
+}
+
+internal sealed class MemoryAudit : IAuditLog
+{
+    public List<AuditEntry> Entries { get; } = [];
+
+    public bool Fail { get; set; }
+
+    public Task WriteAsync(AuditEntry entry, CancellationToken cancellationToken)
+    {
+        if (Fail)
+        {
+            throw new IOException("audit broken");
+        }
+
+        Entries.Add(entry);
+        return Task.CompletedTask;
     }
 }
