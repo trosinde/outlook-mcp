@@ -1,0 +1,76 @@
+namespace OutlookMcp.Core.Stores;
+
+/// <summary>Mail access of one adapter. Failures are reported as <see cref="OutlookException"/>.</summary>
+public interface IMailStore
+{
+    Task<IReadOnlyList<MailAccount>> ListAccountsAsync(CancellationToken cancellationToken);
+
+    Task<Page<MailSummary>> ListAsync(MailQuery query, CancellationToken cancellationToken);
+
+    Task<MailMessage> GetAsync(string id, CancellationToken cancellationToken);
+}
+
+public interface ICategoryStore
+{
+    /// <summary>
+    /// Master list of the account plus categories found only on mails of <paramref name="folder"/>
+    /// (default inbox); counts refer to the same folder.
+    /// </summary>
+    Task<IReadOnlyList<Category>> ListAsync(string? accountId, string? folder, bool includeCounts, CancellationToken cancellationToken);
+}
+
+public interface ICalendarStore
+{
+    Task<Page<CalendarItemSummary>> ListAsync(CalendarQuery query, CancellationToken cancellationToken);
+
+    Task<CalendarItem> GetAsync(string id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<AttendeeAvailability>> GetAvailabilityAsync(AvailabilityQuery query, CancellationToken cancellationToken);
+}
+
+public enum AdapterState
+{
+    Ready,
+    NotSignedIn,
+    Unreachable,
+}
+
+/// <param name="ErrorCode">Code from <see cref="ErrorCodes"/> when not ready.</param>
+public sealed record AdapterStatus(AdapterState State, string? ErrorCode = null, string? Message = null)
+{
+    public static AdapterStatus Ready { get; } = new(AdapterState.Ready);
+}
+
+[Flags]
+public enum AdapterCapabilities
+{
+    None = 0,
+    ReadMail = 1,
+    ReadCategories = 2,
+    ReadCalendar = 4,
+    FreeBusy = 8,
+}
+
+/// <summary>One exchangeable Outlook connection (strategy, spec section 3).</summary>
+public interface IOutlookAdapter : IAsyncDisposable
+{
+    string Name { get; }
+
+    AdapterCapabilities Capabilities { get; }
+
+    IMailStore Mail { get; }
+
+    ICategoryStore Categories { get; }
+
+    ICalendarStore Calendar { get; }
+
+    Task<AdapterStatus> GetStatusAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>Entry point an adapter assembly exposes; the manager finds it by reflection (decision 0009).</summary>
+public interface IOutlookAdapterFactory
+{
+    IOutlookAdapter Create(AdapterContext context);
+}
+
+public sealed record AdapterContext(Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory, TimeProvider Time);

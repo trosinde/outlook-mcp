@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="ReverseMarkdown" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="OutlookMcp.Tests" />

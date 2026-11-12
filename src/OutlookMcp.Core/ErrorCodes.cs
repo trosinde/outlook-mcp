@@ -12,8 +12,14 @@ public static class ErrorCodes
     public const string DeniedByPolicy = "DENIED_BY_POLICY";
     public const string DeniedByUser = "DENIED_BY_USER";
 
+    /// <summary>A parameter is missing, malformed or out of range.</summary>
+    public const string InvalidArgument = "INVALID_ARGUMENT";
+
     /// <summary>COM adapter: Outlook's Object Model Guard showed a security prompt.</summary>
     public const string SecurityPrompt = "SECURITY_PROMPT";
+
+    /// <summary>COM adapter: Outlook did not answer in time (for example a modal dialog is open).</summary>
+    public const string OutlookBusy = "OUTLOOK_BUSY";
 
     public static IReadOnlyList<string> All { get; } =
     [
@@ -22,6 +28,8 @@ public static class ErrorCodes
         NotFound,
         DeniedByPolicy,
         DeniedByUser,
+        InvalidArgument,
         SecurityPrompt,
+        OutlookBusy,
     ];
 }

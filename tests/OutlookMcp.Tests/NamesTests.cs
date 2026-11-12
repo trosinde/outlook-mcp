@@ -77,3 +77,25 @@ public class NamesTests
         Assert.Contains(ErrorCodes.DeniedByUser, ErrorCodes.All);
     }
 }
+
+public class AdapterSelectionTests
+{
+    [Theory]
+    [InlineData(null, "com", false)]
+    [InlineData("", "com", false)]
+    [InlineData("FAKE", "fake", false)]
+    [InlineData(" com ", "com", false)]
+    [InlineData("..\\evil", "com", true)]
+    [InlineData("web", "com", true)]
+    public void Only_known_adapters_are_chosen(string? requested, string expected, bool unknown)
+    {
+        Assert.Equal((expected, unknown), OutlookMcp.Core.Stores.AdapterSelection.Choose(requested));
+    }
+
+    [Fact]
+    public void Known_adapters_map_to_their_own_assemblies()
+    {
+        Assert.Equal("OutlookMcp.Outlook.dll", OutlookMcp.Core.Stores.AdapterSelection.Assemblies["com"]);
+        Assert.Equal("OutlookMcp.Fake.dll", OutlookMcp.Core.Stores.AdapterSelection.Assemblies["fake"]);
+    }
+}

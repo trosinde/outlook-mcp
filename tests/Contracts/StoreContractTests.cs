@@ -1,0 +1,210 @@
+using OutlookMcp.Core;
+using OutlookMcp.Core.Stores;
+
+namespace OutlookMcp.Contracts;
+
+/// <summary>
+/// The shared contract (spec section 3): every adapter runs these tests and must pass them.
+/// A derived class supplies the world through a fixture.
+/// </summary>
+public abstract class StoreContractTests(ContractWorld world)
+{
+    private static readonly TimeSpan Tolerance = TimeSpan.FromSeconds(25);
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private Task<Page<MailSummary>> ListAsync(Func<MailQuery, MailQuery>? change = null)
+    {
+        var query = new MailQuery { AccountId = world.AccountId, Folder = world.MailFolder, Limit = 10 };
+        return world.Adapter.Mail.ListAsync(change is null ? query : change(query), Ct);
+    }
+
+    [Fact]
+    public async Task Accounts_include_the_test_account_once()
+    {
+        var accounts = await world.Adapter.Mail.ListAccountsAsync(Ct);
+
+        Assert.Single(accounts, a => a.Id == world.AccountId);
+        Assert.Equal(accounts.Count, accounts.Select(a => a.Id).Distinct().Count());
+        Assert.True(accounts.Count(a => a.IsDefault) <= 1);
+    }
+
+    [Fact]
+    public async Task Mail_list_is_newest_first_with_ids_and_categories()
+    {
+        var page = await ListAsync();
+
+        Assert.Equal(["Contract B1", "Contract A2", "Contract A1"], page.Items.Select(m => m.Subject));
+        Assert.False(page.HasMore);
+        Assert.All(page.Items, m => Assert.False(string.IsNullOrWhiteSpace(m.Id)));
+        Assert.All(page.Items, m => Assert.Equal(world.AccountId, m.AccountId));
+        Assert.Equal([ContractData.Category], page.Items[1].Categories);
+        var newest = page.Items[0].Received ?? throw new Xunit.Sdk.XunitException("Received missing");
+        Assert.InRange(newest, world.SeedTime.AddMinutes(-1) - Tolerance, world.SeedTime.AddMinutes(-1) + Tolerance);
+    }
+
+    [Fact]
+    public async Task Mail_list_can_be_sorted_oldest_first()
+    {
+        var page = await ListAsync(q => q with { Sort = MailSort.ReceivedAscending });
+
+        Assert.Equal(["Contract A1", "Contract A2", "Contract B1"], page.Items.Select(m => m.Subject));
+    }
+
+    [Fact]
+    public async Task Limit_and_offset_page_through_the_list()
+    {
+        var first = await ListAsync(q => q with { Limit = 2 });
+        var rest = await ListAsync(q => q with { Limit = 2, Offset = 2 });
+
+        Assert.Equal(2, first.Items.Count);
+        Assert.True(first.HasMore);
+        Assert.Equal("Contract A1", Assert.Single(rest.Items).Subject);
+        Assert.False(rest.HasMore);
+    }
+
+    [Fact]
+    public async Task Category_filter_ignores_case_and_returns_newest_first()
+    {
+        var page = await ListAsync(q => q with { Category = ContractData.Category.ToUpperInvariant() });
+
+        Assert.Equal(["Contract A2", "Contract A1"], page.Items.Select(m => m.Subject));
+    }
+
+    [Fact]
+    public async Task Unread_filter_returns_only_unread_mails()
+    {
+        var page = await ListAsync(q => q with { UnreadOnly = true });
+
+        Assert.Equal("Contract B1", Assert.Single(page.Items).Subject);
+        Assert.False(page.Items[0].IsRead);
+    }
+
+    [Fact]
+    public async Task Date_filter_uses_the_received_time()
+    {
+        var page = await ListAsync(q => q with { ReceivedFrom = world.SeedTime.AddMinutes(-2.5) });
+
+        Assert.Equal(["Contract B1", "Contract A2"], page.Items.Select(m => m.Subject));
+    }
+
+    [Fact]
+    public async Task Subject_filter_matches_parts_of_the_subject()
+    {
+        var page = await ListAsync(q => q with { SubjectContains = "b1" });
+
+        Assert.Equal("Contract B1", Assert.Single(page.Items).Subject);
+    }
+
+    [Fact]
+    public async Task Get_returns_the_listed_mail_with_body()
+    {
+        var listed = (await ListAsync()).Items.Single(m => m.Subject == "Contract A2");
+
+        var mail = await world.Adapter.Mail.GetAsync(listed.Id, Ct);
+
+        Assert.Equal("Contract A2", mail.Summary.Subject);
+        Assert.Equal(listed.Id, mail.Summary.Id);
+        Assert.Contains("Hallo A2", mail.Body, StringComparison.Ordinal);
+        Assert.Equal([ContractData.Category], mail.Summary.Categories);
+    }
+
+    [Theory]
+    [InlineData("does-not-exist")]
+    [InlineData("o1:00:00")]
+    [InlineData("")]
+    public async Task Unknown_mail_id_is_not_found(string id)
+    {
+        var error = await Assert.ThrowsAsync<OutlookException>(() => world.Adapter.Mail.GetAsync(id, Ct));
+
+        Assert.Equal(ErrorCodes.NotFound, error.Code);
+    }
+
+    [Fact]
+    public async Task Unknown_folder_is_not_found()
+    {
+        var error = await Assert.ThrowsAsync<OutlookException>(() => ListAsync(q => q with { Folder = "Gibt/Es/Nicht" }));
+
+        Assert.Equal(ErrorCodes.NotFound, error.Code);
+    }
+
+    [Fact]
+    public async Task Categories_include_master_list_with_color_and_orphans()
+    {
+        var categories = await world.Adapter.Categories.ListAsync(world.AccountId, world.MailFolder, includeCounts: true, Ct);
+
+        var master = Assert.Single(categories, c => c.Name == ContractData.Category);
+        Assert.Equal(ContractData.CategoryColor, master.Color);
+        Assert.True(master.InMasterList);
+        Assert.Equal(2, master.InboxCount);
+        var orphan = Assert.Single(categories, c => string.Equals(c.Name, ContractData.OrphanCategory, StringComparison.OrdinalIgnoreCase));
+        Assert.False(orphan.InMasterList);
+        Assert.Equal(1, orphan.InboxCount);
+    }
+
+    [Fact]
+    public async Task Categories_without_counts_carry_no_count()
+    {
+        var categories = await world.Adapter.Categories.ListAsync(world.AccountId, world.MailFolder, includeCounts: false, Ct);
+
+        Assert.All(categories, c => Assert.Null(c.InboxCount));
+    }
+
+    [Fact]
+    public async Task Calendar_list_returns_appointments_in_the_window_in_order()
+    {
+        var page = await world.Adapter.Calendar.ListAsync(Window(), Ct);
+
+        Assert.Equal(["Contract Termin 1", "Contract Termin 2"], page.Items.Select(a => a.Subject));
+        var first = page.Items[0];
+        Assert.Equal(world.WindowStart.AddHours(10), first.Start);
+        Assert.Equal(world.WindowStart.AddHours(11), first.End);
+        Assert.Equal(BusyStatus.Busy, first.BusyStatus);
+        Assert.Equal(BusyStatus.Tentative, page.Items[1].BusyStatus);
+        Assert.All(page.Items, a => Assert.Equal(world.AccountId, a.AccountId));
+    }
+
+    [Fact]
+    public async Task Calendar_list_excludes_appointments_outside_the_window()
+    {
+        var page = await world.Adapter.Calendar.ListAsync(Window() with { End = world.WindowStart.AddHours(12) }, Ct);
+
+        Assert.Equal("Contract Termin 1", Assert.Single(page.Items).Subject);
+    }
+
+    [Fact]
+    public async Task Calendar_get_returns_the_listed_appointment()
+    {
+        var listed = (await world.Adapter.Calendar.ListAsync(Window(), Ct)).Items[1];
+
+        var item = await world.Adapter.Calendar.GetAsync(listed.Id, Ct);
+
+        Assert.Equal("Contract Termin 2", item.Summary.Subject);
+        Assert.Equal(listed.Start, item.Summary.Start);
+    }
+
+    [Fact]
+    public async Task Unknown_appointment_id_is_not_found()
+    {
+        var error = await Assert.ThrowsAsync<OutlookException>(() => world.Adapter.Calendar.GetAsync("does-not-exist", Ct));
+
+        Assert.Equal(ErrorCodes.NotFound, error.Code);
+    }
+
+    [Fact]
+    public async Task Adapter_reports_ready()
+    {
+        var status = await world.Adapter.GetStatusAsync(Ct);
+
+        Assert.Equal(AdapterState.Ready, status.State);
+    }
+
+    private CalendarQuery Window() => new()
+    {
+        AccountId = world.AccountId,
+        Calendar = world.CalendarFolder,
+        Start = world.WindowStart,
+        End = world.WindowStart.AddDays(5),
+        Limit = 10,
+    };
+}

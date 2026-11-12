@@ -10,9 +10,14 @@
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Shared adapter contract, also compiled into the integration tests for the COM adapter. -->
+    <Compile Include="..\Contracts\*.cs" Link="Contracts\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\OutlookMcp.Core\OutlookMcp.Core.csproj" />
+    <ProjectReference Include="..\..\src\OutlookMcp.Fake\OutlookMcp.Fake.csproj" />
   </ItemGroup>
 </Project>
