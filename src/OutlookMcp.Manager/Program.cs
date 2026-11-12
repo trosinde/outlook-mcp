@@ -35,7 +35,7 @@ internal static class Program
             app.DispatcherUnhandledException += (_, e) => Log.Fatal(e.Exception, "Unhandled exception on the UI thread");
             AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
 
-            using var host = ManagerHost.Build(app, sid, instance);
+            using var host = ManagerHost.Build(app, sid, instance, paths);
             host.Start();
             using var tray = host.Services.GetRequiredService<TrayIconHost>();
             tray.Show();
