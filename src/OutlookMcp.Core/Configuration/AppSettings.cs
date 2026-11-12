@@ -1,0 +1,64 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using OutlookMcp.Core.Policy;
+
+namespace OutlookMcp.Core.Configuration;
+
+/// <summary>
+/// Content of %APPDATA%\OutlookMcp\settings.json (spec section 7, decision 0016).
+/// Unknown keys are kept in <see cref="Extra"/> so a newer version's values survive a save.
+/// </summary>
+public sealed class AppSettings
+{
+    public const int CurrentSchemaVersion = 1;
+    public const int DefaultApprovalTimeoutSeconds = 120;
+    public const int DefaultAuditRetentionDays = 30;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+
+    public RightsSettings Rights { get; set; } = new();
+
+    /// <summary>"Nur lesen": blocks every changing tool (spec section 5).</summary>
+    public bool ReadOnly { get; set; }
+
+    public int ApprovalTimeoutSeconds { get; set; } = DefaultApprovalTimeoutSeconds;
+
+    /// <summary>Visibility switches per account id; accounts not listed follow the default rule.</summary>
+    public Dictionary<string, AccountSettings> Accounts { get; set; } = [];
+
+    public string Adapter { get; set; } = "com";
+
+    public int AuditRetentionDays { get; set; } = DefaultAuditRetentionDays;
+
+    /// <summary>information, warning or debug. Debug falls back to information after 24 h (spec section 7).</summary>
+    public string LogLevel { get; set; } = "information";
+
+    public DateTimeOffset? DebugUntil { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+
+    public TimeSpan ApprovalTimeout => TimeSpan.FromSeconds(Math.Clamp(ApprovalTimeoutSeconds, 10, 3600));
+}
+
+public sealed class RightsSettings
+{
+    /// <summary>Level per group; missing groups use the spec default.</summary>
+    public Dictionary<ToolGroup, RightLevel> Groups { get; set; } = [];
+
+    /// <summary>Optional level per tool, overriding its group.</summary>
+    public Dictionary<string, RightLevel> Tools { get; set; } = [];
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+public sealed class AccountSettings
+{
+    public bool? Mail { get; set; }
+
+    public bool? Calendar { get; set; }
+
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+}
