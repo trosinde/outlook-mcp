@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/OutlookMcp.Core/OutlookMcp.Core.csproj" />
     <Project Path="src/OutlookMcp.Outlook/OutlookMcp.Outlook.csproj" />
+    <Project Path="src/OutlookMcp.Fake/OutlookMcp.Fake.csproj" />
     <Project Path="src/OutlookMcp.Manager/OutlookMcp.Manager.csproj" />
     <Project Path="src/OutlookMcp.Stdio/OutlookMcp.Stdio.csproj" />
   </Folder>

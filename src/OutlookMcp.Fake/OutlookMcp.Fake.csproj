@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- In-memory adapter for unit and CI process tests (decision 0009). Not shipped. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OutlookMcp.Fake</RootNamespace>
+    <!-- Built next to the manager so it can be loaded by name, like the COM adapter. -->
+    <OutDir Condition="'$(SelfContained)' != 'true'">$(AppOutDir)</OutDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OutlookMcp.Core\OutlookMcp.Core.csproj" />
+  </ItemGroup>
+</Project>
