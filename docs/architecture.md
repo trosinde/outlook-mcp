@@ -1,6 +1,6 @@
 # Architektur
 
-Stand Meilenstein 2. Grundlage: Spezifikation Abschnitt 3.
+Stand Meilenstein 3. Grundlage: Spezifikation Abschnitte 3 und 5.
 
 ## Prozesse
 
@@ -68,6 +68,30 @@ flowchart TD
 
 Manager und Core kennen den Adapter nicht direkt (Spezifikation Abschnitt 3). Der `AdapterHost` lädt `OutlookMcp.<Name>.dll` aus dem eigenen Ordner, sucht die `IOutlookAdapterFactory` und veröffentlicht nur die Tools, deren Fähigkeit der Adapter meldet (Entscheidung 0009).
 
+## Prüfstelle für jeden Aufruf
+
+```mermaid
+flowchart LR
+    C[tools/call] --> G[GatedTool → ToolGate]
+    G --> P{Recht}
+    P -- gesperrt --> D1[DENIED_BY_POLICY]
+    P -- nachfragen --> A[Dialog + Toast]
+    A -- abgelehnt / 120 s --> D2[DENIED_BY_USER]
+    A -- freigegeben --> X[Tool → Store]
+    P -- erlaubt / Sitzung --> X
+    X --> R[Ergebnis]
+    D1 --> L[(audit.db)]
+    D2 --> L
+    R --> L
+```
+
+Gesperrte und (bei «Nur lesen») ändernde Tools stehen gar nicht erst in `tools/list`. Jede Änderung der Einstellungen veröffentlicht die Liste neu, die Clients bekommen `list_changed` (Entscheidung 0013).
+
+| Was | Ort |
+|---|---|
+| Einstellungen | `%APPDATA%\OutlookMcp\settings.json` (Entscheidung 0016) |
+| Protokoll | `%LOCALAPPDATA%\OutlookMcp\audit.db` (Entscheidung 0015) |
+
 ## Outlook-Anbindung (COM)
 
 ```mermaid
@@ -94,8 +118,9 @@ Verbindung verloren → einmal neu verbinden; ist Outlook weg, `OUTLOOK_NOT_RUNN
 
 | Was | Ort |
 |---|---|
-| Einstellungen (ab M3) | `%APPDATA%\OutlookMcp\settings.json` |
-| Protokoll (ab M3) | `%LOCALAPPDATA%\OutlookMcp\audit.db` |
+| Einstellungen | `%APPDATA%\OutlookMcp\settings.json` |
+| Protokoll | `%LOCALAPPDATA%\OutlookMcp\audit.db` |
+| Toast-Registrierung | `HKCU\Software\Classes\AppUserModelId\<Pfad>`, `HKCU\Software\Classes\CLSID\{…}` |
 | Technisches Log | `%LOCALAPPDATA%\OutlookMcp\logs\manager-JJJJMMTT.log`, 14 Dateien |
 | Autostart | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, Wert `OutlookMcpManager` |
 

@@ -2,28 +2,28 @@
 
 ## 1. Core: settings, policy, gate
 
-- [ ] 1.1 settings.json model, migration, atomic save; tests first; verify: unit tests incl. interrupted write
-- [ ] 1.2 Policy: groups, overrides, read-only, session exceptions, update-with-attendees; tests first; verify: unit tests
-- [ ] 1.3 ToolGate with approval interface and audit interface; tools/list filtered, list_changed on change; tests first; verify: tests with fake approval
-- [ ] 1.4 Markdown → HTML with raw HTML disabled; tests first; verify: unit tests
+- [x] 1.1 settings.json model, migration, atomic save; tests first; verify: unit tests incl. interrupted write
+- [x] 1.2 Policy: groups, overrides, read-only, session exceptions, update-with-attendees; tests first; verify: unit tests
+- [x] 1.3 ToolGate with approval interface and audit interface; tools/list filtered, list_changed on change; tests first; verify: tests with fake approval
+- [x] 1.4 Markdown → HTML with raw HTML disabled; tests first; verify: unit tests
 
 ## 2. Tools and stores
 
-- [ ] 2.1 Write store interfaces and fake implementation; contract tests for writes; verify: fake contract green
-- [ ] 2.2 The 16 tools with parameters in docs/tools.md; verify: tool tests through MCP client
+- [x] 2.1 Write store interfaces and fake implementation; contract tests for writes; verify: fake contract green
+- [x] 2.2 The 16 tools with parameters in docs/tools.md; verify: tool tests through MCP client
 - [ ] 2.3 COM write operations; verify: COM contract (skipped while Outlook refuses writes), manual send test only with owner's consent
 
 ## 3. Manager
 
-- [ ] 3.1 Audit store in SQLite with retention cleanup; verify: integration test
-- [ ] 3.2 Approval dialog after template screen 8 (DE/EN), countdown, session checkbox; verify: process test with automated answer, manual check
+- [x] 3.1 Audit store in SQLite with retention cleanup; verify: integration test
+- [x] 3.2 Approval dialog after template screen 8 (DE/EN), countdown, session checkbox; verify: process test with automated answer, manual check
 - [ ] 3.3 Toast with Freigeben/Ablehnen; verify: manual check
-- [ ] 3.4 Tray: yellow icon while pending, «Nur lesen», «Offene Freigaben (n)»; verify: view-model tests, manual check
-- [ ] 3.5 Log level Debug resets after 24 h; verify: unit test
+- [x] 3.4 Tray: yellow icon while pending, «Nur lesen», «Offene Freigaben (n)»; verify: view-model tests, manual check
+- [x] 3.5 Log level Debug resets after 24 h; verify: unit test
 
 ## 4. Docs and pipeline
 
-- [ ] 4.1 Decisions 0013–0017, architecture, CHANGELOG, tools.md; verify: review
+- [x] 4.1 Decisions 0013–0017, architecture, CHANGELOG, tools.md; verify: review
 - [ ] 4.2 Green CI, coverage gate; verify: PR checks
 
 ## Workflow follow-up
