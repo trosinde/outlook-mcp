@@ -1,6 +1,6 @@
 # Architektur
 
-Stand Meilenstein 1. Grundlage: Spezifikation Abschnitt 3.
+Stand Meilenstein 2. Grundlage: Spezifikation Abschnitt 3.
 
 ## Prozesse
 
@@ -17,10 +17,12 @@ flowchart LR
     subgraph M[OutlookMcpManager.exe · eine Instanz pro Benutzer]
         PS[PipeServer] --> S[McpSession je Verbindung]
         S --> TR[ToolRegistry · gemeinsam]
+        TR --> AH[AdapterHost]
+        AH -- lädt nach Name --> A[OutlookMcp.Outlook.dll · COM]
         T[Tray]
         L[Serilog-Datei-Log]
     end
-    M -. ab M2 .-> O[(Outlook klassisch · COM)]
+    A -- STA-Thread --> O[(Outlook klassisch)]
 ```
 
 - **OutlookMcp.exe** (Konsole): kopiert Bytes zwischen stdio und Pipe, liest das Protokoll nicht (Entscheidung 0002). Läuft kein Manager, startet sie `OutlookMcpManager.exe` aus dem eigenen Ordner und wartet höchstens 15 s (`ManagerConnector`). Meldungen nur auf stderr.
@@ -53,15 +55,40 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     Core[OutlookMcp.Core · net10.0]
-    Outlook[OutlookMcp.Outlook · COM, ab M2] --> Core
+    Outlook[OutlookMcp.Outlook · COM] --> Core
+    Fake[OutlookMcp.Fake · nur Tests] --> Core
     Manager[OutlookMcp.Manager · WPF] --> Core
+    Manager -. lädt zur Laufzeit .-> Outlook
+    Manager -. lädt zur Laufzeit, nur Tests .-> Fake
     Stdio[OutlookMcp.Stdio · Konsole] --> Core
     Tests[OutlookMcp.Tests · net10.0] --> Core
     IT[OutlookMcp.IntegrationTests · Windows] --> Manager
     IT -. baut .-> Stdio
 ```
 
-Manager und Core kennen den Adapter nicht direkt (Spezifikation Abschnitt 3); wie der COM-Adapter in M2 geladen wird, entscheidet der M2-Change.
+Manager und Core kennen den Adapter nicht direkt (Spezifikation Abschnitt 3). Der `AdapterHost` lädt `OutlookMcp.<Name>.dll` aus dem eigenen Ordner, sucht die `IOutlookAdapterFactory` und veröffentlicht nur die Tools, deren Fähigkeit der Adapter meldet (Entscheidung 0009).
+
+## Outlook-Anbindung (COM)
+
+```mermaid
+sequenceDiagram
+    participant T as Tool (Core)
+    participant C as OutlookConnection
+    participant S as STA-Thread
+    participant O as Outlook
+    T->>C: RunAsync(Arbeit)
+    C->>S: Dispatcher.InvokeAsync
+    S->>S: läuft OUTLOOK? sonst OUTLOOK_NOT_RUNNING / NEW_OUTLOOK_UNSUPPORTED
+    S->>O: Table / Restrict / GetItemFromID
+    loop alle 250 ms bis Antwort
+        C->>C: Sicherheitsdialog sichtbar? → SECURITY_PROMPT
+        C->>C: > 30 s? → OUTLOOK_BUSY
+    end
+    O-->>S: Daten
+    S-->>T: neutrale Modelle (keine COM-Typen)
+```
+
+Verbindung verloren → einmal neu verbinden; ist Outlook weg, `OUTLOOK_NOT_RUNNING`, sonst geht es ohne Neustart weiter (Entscheidung 0010).
 
 ## Orte
 

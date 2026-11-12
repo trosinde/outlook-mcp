@@ -1,5 +1,5 @@
 # Spec section 8: build, test and publish on a Windows runner without manual steps.
-# Milestone 1 ships the ZIP; the Velopack installer and GitHub releases follow in milestone 5.
+# The ZIP ships manager, bridge and COM adapter; the Velopack installer and GitHub releases follow in milestone 5.
 name: build
 
 on:
@@ -61,11 +61,16 @@ jobs:
           --coverage --coverage-output-format cobertura
           --results-directory TestResults
 
+      - name: Coverage gate (Core >= 80 %)
+        shell: pwsh
+        run: ./tools/coverage-gate.ps1 -Results TestResults -Package OutlookMcp.Core -Minimum 80
+
       - name: Publish self-contained (win-x64)
         shell: pwsh
         run: |
           $v = "${{ steps.version.outputs.value }}"
-          foreach ($p in "src/OutlookMcp.Manager", "src/OutlookMcp.Stdio") {
+          # Manager, bridge and the COM adapter (loaded by name at runtime). The fake adapter is not shipped.
+          foreach ($p in "src/OutlookMcp.Manager", "src/OutlookMcp.Stdio", "src/OutlookMcp.Outlook") {
             dotnet publish $p -c Release -r win-x64 --self-contained -p:Version=$v -o publish/OutlookMcp
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }

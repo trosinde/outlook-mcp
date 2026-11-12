@@ -38,6 +38,8 @@ internal sealed class AppUnderTest : IDisposable
         }
 
         info.Environment[InstanceName.EnvironmentVariable] = Instance;
+        // CI has no Outlook: process tests use the fake adapter, loaded by name like the COM adapter.
+        info.Environment[OutlookMcp.Core.Stores.AdapterSelection.EnvironmentVariable] = "fake";
         // The test executables are framework-dependent; point them at the runtime running the tests.
         var runtimeRoot = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
         info.Environment["DOTNET_ROOT"] = runtimeRoot;

@@ -1,0 +1,50 @@
+using OutlookMcp.Core.Stores;
+
+namespace OutlookMcp.Core.Tools;
+
+/// <summary>What every tool needs: the active adapter, the local time zone and the visibility rules.</summary>
+public sealed class ToolEnvironment(IOutlookAdapter adapter, TimeZoneInfo zone, TimeProvider time, AccountVisibility visibility)
+{
+    public IOutlookAdapter Adapter { get; } = adapter;
+
+    public TimeZoneInfo Zone { get; } = zone;
+
+    public TimeProvider Time { get; } = time;
+
+    public AccountVisibility Visibility { get; } = visibility;
+
+    public DateTimeOffset Now => TimeZoneInfo.ConvertTime(Time.GetUtcNow(), Zone);
+
+    public DateTimeOffset Local(DateTimeOffset value) => TimeZoneInfo.ConvertTime(value, Zone);
+
+    /// <summary>Resolves an account by id, address or name; null = default account. Hidden accounts are not found.</summary>
+    public async Task<MailAccount> ResolveAccountAsync(string? account, bool calendar, CancellationToken cancellationToken)
+    {
+        var accounts = (await Adapter.Mail.ListAccountsAsync(cancellationToken).ConfigureAwait(false))
+            .Where(a => calendar ? Visibility.IsCalendarVisible(a) : Visibility.IsMailVisible(a))
+            .ToList();
+
+        if (string.IsNullOrWhiteSpace(account))
+        {
+            return accounts.FirstOrDefault(a => a.IsDefault) ?? accounts.FirstOrDefault()
+                ?? throw OutlookException.NotFound("Visible account");
+        }
+
+        var key = account.Trim();
+        return accounts.FirstOrDefault(a => a.Id == key)
+            ?? accounts.FirstOrDefault(a => string.Equals(a.EmailAddress, key, StringComparison.OrdinalIgnoreCase))
+            ?? accounts.FirstOrDefault(a => string.Equals(a.DisplayName, key, StringComparison.OrdinalIgnoreCase))
+            ?? throw OutlookException.NotFound($"Account '{key}'");
+    }
+
+    public async Task EnsureVisibleAsync(string accountId, bool calendar, CancellationToken cancellationToken)
+    {
+        var accounts = await Adapter.Mail.ListAccountsAsync(cancellationToken).ConfigureAwait(false);
+        var owner = accounts.FirstOrDefault(a => a.Id == accountId);
+        var visible = owner is not null && (calendar ? Visibility.IsCalendarVisible(owner) : Visibility.IsMailVisible(owner));
+        if (!visible)
+        {
+            throw OutlookException.NotFound(calendar ? "Appointment" : "Mail");
+        }
+    }
+}

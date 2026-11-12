@@ -13,7 +13,7 @@
 - Für alles in Core zuerst der Test, dann die Umsetzung.
 - Offene Punkte der Spezifikation entscheiden und in `docs/decisions/NNNN-<titel>.md` festhalten.
 - Keine Secrets, kein `bin/`, `obj/`, `publish/`, `artifacts/` im Repo.
-- PRs: git push über den Alias `github-outlook-mcp`; `gh` ist nicht installiert, der Owner legt den PR über den Link an.
+- PRs: git push über den Alias `github-outlook-mcp`, PR und CI-Logs mit `gh` (in WSL angemeldet als trosinde).
 
 ## Bauen und testen
 Windows-SDK (baut auch WPF und COM, wie im Projekt mailclassifier):
@@ -25,17 +25,21 @@ WSL nur für Core (R11): `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 ~/.dotnet/dotn
 **Nicht beide Toolchains im selben Klon mischen** – sie überschreiben gegenseitig `obj/`. Nach einem WSL-Build unter Windows neu bauen.
 
 Tests: xUnit v3 auf Microsoft Testing Platform. Kategorie `Process` läuft in CI, `Outlook` (echtes Outlook) nur lokal: `--filter-not-trait "Category=Outlook"`.
+Outlook-Tests (`--filter-trait "Category=Outlook"`) nur mit laufendem klassischem Outlook und nur nach erfolgreichem Build starten. Sie legen eine temporäre PST und die Kategorie «MCP Test Rot» an und entfernen beides wieder; danach prüfen, dass nichts übrig ist (Entscheidung 0012). Fragt Outlook nach Zugriff, muss der Owner «Zulassen» klicken – vorher Bescheid geben.
+Adapter wählen: `OUTLOOKMCP_ADAPTER=fake` (Tests, Demo) oder `com` (Standard). Coverage lokal: `pwsh tools/coverage-gate.ps1 -Results TestResults`.
 Testinstanzen setzen `OUTLOOKMCP_INSTANCE`, damit ein laufender echter Manager nie berührt wird.
 
 ## Struktur
 | Projekt | Inhalt |
 |---|---|
 | `src/OutlookMcp.Core` | net10.0, keine Windows- und COM-Abhängigkeit: Namen, Pfade, Fehlercodes, MCP-Session, Brücken-Logik, Autostart-Logik, später Store-Schnittstellen und Tools |
-| `src/OutlookMcp.Outlook` | COM-Adapter (ab M2) |
+| `src/OutlookMcp.Outlook` | COM-Adapter: late binding, STA-Dispatcher, Wachhund |
+| `src/OutlookMcp.Fake` | Fake-Adapter im Speicher, nur Tests, wird nicht ausgeliefert |
 | `src/OutlookMcp.Manager` | `OutlookMcpManager.exe`: WPF-Tray, Pipe-Server, Host |
 | `src/OutlookMcp.Stdio` | `OutlookMcp.exe`: stdio ↔ Pipe |
 | `tests/OutlookMcp.Tests` | Unit-Tests für Core |
-| `tests/OutlookMcp.IntegrationTests` | Prozess-, Registry- und (ab M2) Outlook-Tests, nur Windows |
+| `tests/OutlookMcp.IntegrationTests` | Prozess-, Registry- und Outlook-Tests, nur Windows |
+| `tests/Contracts` | Vertragstests für jeden Adapter, in beide Testprojekte eingebunden |
 
 Beide EXEs landen in `artifacts/app/<Configuration>/`, wie im ausgelieferten Ordner.
 

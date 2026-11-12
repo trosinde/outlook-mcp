@@ -5,6 +5,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 ## [Unreleased]
 
 ### Added
+- Meilenstein 2 (Core und Lese-Tools): `outlook_mail_list_accounts`, `outlook_mail_list` (mit Filter `category`), `outlook_mail_list_categories`, `outlook_mail_get`, `outlook_calendar_list`, `outlook_calendar_get`, `outlook_calendar_check_availability`, `outlook_calendar_suggest_alternative`. Parameter in `docs/tools.md`.
+- Austauschbare Outlook-Anbindung: Schnittstellen in Core, COM-Adapter (late binding, eigener STA-Thread, Wachhund für Sicherheitsdialoge), Fake-Adapter, gemeinsame Vertragstests.
+- Der Manager lädt den Adapter zur Laufzeit nach Namen (`OUTLOOKMCP_ADAPTER`, Standard `com`).
+- Pipeline: COM-Adapter im ZIP, Abdeckungsschwelle 80 % für Core.
 - Meilenstein 1 (Gerüst): Solution mit sechs Projekten, zentrale Build-Einstellungen, OpenSpec mit übertragener Spezifikation.
 - `OutlookMcp.exe` leitet stdio an den Manager weiter und startet ihn bei Bedarf (max. 15 s).
 - `OutlookMcpManager.exe` mit Tray-Icon, einer Instanz pro Benutzer, Pipe nur für den eigenen Benutzer, leerem MCP-Server und Datei-Log.

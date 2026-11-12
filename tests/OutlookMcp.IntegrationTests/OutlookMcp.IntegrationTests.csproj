@@ -15,6 +15,9 @@
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Contracts\*.cs" Link="Contracts\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
     <!-- UseWPF drops System.IO from the implicit usings. -->
     <Using Include="System.IO" />
@@ -26,6 +29,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\OutlookMcp.Core\OutlookMcp.Core.csproj" />
     <ProjectReference Include="..\..\src\OutlookMcp.Manager\OutlookMcp.Manager.csproj" />
+    <ProjectReference Include="..\..\src\OutlookMcp.Outlook\OutlookMcp.Outlook.csproj" />
     <!-- Built so that OutlookMcp.exe sits next to the manager; not referenced as an assembly. -->
     <ProjectReference Include="..\..\src\OutlookMcp.Stdio\OutlookMcp.Stdio.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
