@@ -15,18 +15,23 @@ public sealed class ComOutlookAdapter : IOutlookAdapter
         _connection = new OutlookConnection(context.LoggerFactory.CreateLogger("OutlookMcp.Outlook"), context.Time);
         _mail = new ComMailStore(_connection);
         Calendar = new ComCalendarStore(_connection);
+        MailWriter = new ComMailWriter(_connection);
+        CalendarWriter = new ComCalendarWriter(_connection);
     }
 
     public string Name => "com";
 
-    public AdapterCapabilities Capabilities =>
-        AdapterCapabilities.ReadMail | AdapterCapabilities.ReadCategories | AdapterCapabilities.ReadCalendar | AdapterCapabilities.FreeBusy;
+    public AdapterCapabilities Capabilities => AdapterCapabilities.All;
 
     public IMailStore Mail => _mail;
 
     public ICategoryStore Categories => _mail;
 
     public ICalendarStore Calendar { get; }
+
+    public IMailWriter MailWriter { get; }
+
+    public ICalendarWriter CalendarWriter { get; }
 
     public async Task<AdapterStatus> GetStatusAsync(CancellationToken cancellationToken)
     {
