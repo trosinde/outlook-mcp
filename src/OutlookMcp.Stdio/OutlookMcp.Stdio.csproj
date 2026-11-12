@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- OutlookMcp.exe: started by the MCP client over stdio, relays to the manager (spec section 3). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>OutlookMcp</AssemblyName>
+    <RootNamespace>OutlookMcp.Stdio</RootNamespace>
+    <ApplicationIcon>..\OutlookMcp.Manager\Assets\app.ico</ApplicationIcon>
+    <!-- Only the normal build uses the shared folder; a self-contained publish must not mix runtime files into it. -->
+    <OutDir Condition="'$(SelfContained)' != 'true'">$(AppOutDir)</OutDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OutlookMcp.Core\OutlookMcp.Core.csproj" />
+  </ItemGroup>
+</Project>
