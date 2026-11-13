@@ -26,7 +26,10 @@ WSL nur für Core (R11): `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 ~/.dotnet/dotn
 
 Tests: xUnit v3 auf Microsoft Testing Platform. Kategorie `Process` läuft in CI, `Outlook` (echtes Outlook) nur lokal: `--filter-not-trait "Category=Outlook"`.
 Outlook-Tests (`--filter-trait "Category=Outlook"`) nur mit laufendem klassischem Outlook und nur nach erfolgreichem Build starten. Sie legen eine temporäre PST und die Kategorie «MCP Test Rot» an und entfernen beides wieder; danach prüfen, dass nichts übrig ist (Entscheidung 0012). Fragt Outlook nach Zugriff, muss der Owner «Zulassen» klicken – vorher Bescheid geben.
-Adapter wählen: `OUTLOOKMCP_ADAPTER=fake` (Tests, Demo) oder `com` (Standard). Coverage lokal: `pwsh tools/coverage-gate.ps1 -Results TestResults`.
+Adapter wählen: `OUTLOOKMCP_ADAPTER=fake` (Tests, Demo) oder `com` (Standard).
+Freigaben in Prozesstests: `OUTLOOKMCP_TEST_APPROVAL=deny|timeout` (nur mit `OUTLOOKMCP_INSTANCE`, kann nie freigeben). Die Dialogtests (`ApprovalDialogTests`) bedienen den echten Dialog per UI Automation; dabei erscheint kurz ein Toast.
+Der Toast registriert die EXE unter HKCU (`Software\Classes\AppUserModelId`, `CLSID`); die Tests entfernen ihre Einträge wieder (Entscheidung 0014).
+**Nie Senden oder Schreiben gegen das echte Postfach des Owners testen ohne seine ausdrückliche Zustimmung und eine von ihm genannte Adresse.** Coverage lokal: `pwsh tools/coverage-gate.ps1 -Results TestResults`.
 Testinstanzen setzen `OUTLOOKMCP_INSTANCE`, damit ein laufender echter Manager nie berührt wird.
 
 ## CI und Release

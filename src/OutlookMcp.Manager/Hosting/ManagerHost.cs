@@ -1,7 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OutlookMcp.Core;
+using OutlookMcp.Core.Audit;
 using OutlookMcp.Core.Autostart;
+using OutlookMcp.Core.Configuration;
+using OutlookMcp.Core.Policy;
+using OutlookMcp.Core.Tools;
+using OutlookMcp.Manager.Approvals;
 using OutlookMcp.Core.Hosting;
 using OutlookMcp.Manager.Platform;
 using OutlookMcp.Manager.Tray;
@@ -12,7 +17,7 @@ namespace OutlookMcp.Manager.Hosting;
 /// <summary>Composition root of the manager.</summary>
 internal static class ManagerHost
 {
-    public static IHost Build(App app, string userSid, string? instance)
+    public static IHost Build(App app, string userSid, string? instance, AppPaths paths)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
@@ -27,6 +32,18 @@ internal static class ManagerHost
         builder.Services.AddSingleton<IAppShutdown, AppShutdown>();
         builder.Services.AddSingleton(new ManagerEnvironment(
             Environment.ProcessPath ?? throw new InvalidOperationException("Process path unknown.")));
+
+        var settings = new SettingsStore(paths.SettingsFile, TimeProvider.System);
+        settings.Load();
+        builder.Services.AddSingleton(settings);
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton(new PolicyEngine(() => settings.Current));
+        builder.Services.AddSingleton(new SqliteAuditLog(paths.AuditDatabase));
+        builder.Services.AddSingleton<IAuditLog>(sp => sp.GetRequiredService<SqliteAuditLog>());
+        builder.Services.AddSingleton<ToastNotifier>();
+        builder.Services.AddSingleton<ApprovalService>();
+        builder.Services.AddSingleton<IApprovalService>(sp => sp.GetRequiredService<ApprovalService>());
+        builder.Services.AddHostedService<Maintenance>();
 
         builder.Services.AddSingleton<ToolRegistry>();
         builder.Services.AddSingleton(sp => new McpSession(

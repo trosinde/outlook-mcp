@@ -10,6 +10,9 @@ public sealed class FakeWorld
     /// <summary>Free/busy of other people by address.</summary>
     public Dictionary<string, List<BusySlot>> FreeBusy { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Everything the fake "sent": mails, replies, invitations, cancellations, declines.</summary>
+    public List<string> Outbox { get; } = [];
+
     /// <summary>When set, every call fails with this code, e.g. to simulate a closed Outlook.</summary>
     public string? FailWith { get; set; }
 
@@ -49,6 +52,12 @@ public sealed class FakeWorld
         var today = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
         main.Appointments.Add(new FakeAppointment { Subject = "Teamrunde", Start = today.AddDays(1).AddHours(9), End = today.AddDays(1).AddHours(10), IsMeeting = true, Organizer = "Test", WeeklyOccurrences = 3, Attendees = [new Attendee("Kollege", "kollege@example.com", AttendeeType.Required, AttendeeResponse.Accepted)] });
         main.Appointments.Add(new FakeAppointment { Subject = "Fokuszeit", Start = today.AddDays(2).AddHours(13), End = today.AddDays(2).AddHours(15), Status = BusyStatus.Busy });
+        main.Appointments.Add(new FakeAppointment
+        {
+            Subject = "Einladung Kunde", Start = today.AddDays(3).AddHours(14), End = today.AddDays(3).AddHours(15), IsMeeting = true,
+            UserIsOrganizer = false, Organizer = "Kunde 1",
+            Attendees = [new Attendee("Kunde 1", "kunde1@example.com", AttendeeType.Required, AttendeeResponse.Organizer)],
+        });
 
         world.FreeBusy["kollege@example.com"] = [new BusySlot(today.AddDays(1).AddHours(10), today.AddDays(1).AddHours(12), BusyStatus.Busy)];
 
@@ -77,7 +86,7 @@ public sealed class FakeMail
     public string Id { get; init; } = "m-" + Guid.NewGuid().ToString("N");
 
     /// <summary>Folder path below the top folder, e.g. "Inbox" or "Inbox/Projekte".</summary>
-    public string Folder { get; init; } = FakeAccount.Inbox;
+    public string Folder { get; set; } = FakeAccount.Inbox;
 
     public string? Subject { get; init; }
 
@@ -89,15 +98,17 @@ public sealed class FakeMail
 
     public DateTimeOffset? Received { get; init; }
 
-    public bool IsRead { get; init; }
+    public bool IsRead { get; set; }
 
-    public IReadOnlyList<string> Categories { get; init; } = [];
+    public IReadOnlyList<string> Categories { get; set; } = [];
 
-    public string Body { get; init; } = string.Empty;
+    public string Body { get; set; } = string.Empty;
 
-    public BodyFormat BodyFormat { get; init; } = BodyFormat.Text;
+    public BodyFormat BodyFormat { get; set; } = BodyFormat.Text;
 
     public IReadOnlyList<MailAttachment> Attachments { get; init; } = [];
+
+    public FollowUp? FollowUp { get; set; }
 }
 
 public sealed class FakeAppointment
@@ -106,28 +117,31 @@ public sealed class FakeAppointment
 
     public string Calendar { get; init; } = "Calendar";
 
-    public string? Subject { get; init; }
+    public string? Subject { get; set; }
 
-    public DateTimeOffset Start { get; init; }
+    public DateTimeOffset Start { get; set; }
 
-    public DateTimeOffset End { get; init; }
+    public DateTimeOffset End { get; set; }
 
     public bool AllDay { get; init; }
 
-    public string? Location { get; init; }
+    public string? Location { get; set; }
 
     public string? Organizer { get; init; }
 
     public bool IsMeeting { get; init; }
 
+    /// <summary>False for invitations from someone else.</summary>
+    public bool UserIsOrganizer { get; init; } = true;
+
     /// <summary>1 = single appointment; more = weekly series with that many occurrences.</summary>
     public int WeeklyOccurrences { get; init; } = 1;
 
-    public BusyStatus Status { get; init; } = BusyStatus.Busy;
+    public BusyStatus Status { get; set; } = BusyStatus.Busy;
 
-    public IReadOnlyList<string> Categories { get; init; } = [];
+    public IReadOnlyList<string> Categories { get; set; } = [];
 
-    public IReadOnlyList<Attendee> Attendees { get; init; } = [];
+    public IReadOnlyList<Attendee> Attendees { get; set; } = [];
 
-    public string Body { get; init; } = string.Empty;
+    public string Body { get; set; } = string.Empty;
 }

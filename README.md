@@ -2,7 +2,7 @@
 
 Windows-Tray-Programm, das MCP-Clients (Claude Code, Claude Desktop, OpenCode, VS Code) kontrollierten Zugriff auf das klassische Outlook gibt. Läuft ohne Admin-Rechte, Daten bleiben lokal.
 
-**Stand: Meilenstein 2.** Die 8 lesenden Tools für Mail, Kategorien und Kalender sind da (`docs/tools.md`). Schreiben, Senden, Rechte und Freigaben folgen in Meilenstein 3.
+**Stand: Meilenstein 3.** Alle 24 Tools (`docs/tools.md`) mit Rechten, Freigabe per Dialog und Toast, «Nur lesen» und Protokoll. Das Fenster mit allen Seiten folgt in Meilenstein 4.
 
 ## Vorgaben
 - Spezifikation: https://claude.ai/artifact/ScMNFcYpcK3xncHtR9NWV9

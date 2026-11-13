@@ -22,6 +22,18 @@ internal sealed class AppUnderTest : IDisposable
 
     public string Instance { get; } = "it-" + Guid.NewGuid().ToString("N")[..8];
 
+    /// <summary>Extra environment for the bridge and therefore the manager it starts.</summary>
+    public Dictionary<string, string> Environment { get; } = [];
+
+    public AppPaths Paths => AppPaths.ForCurrentUser(Instance);
+
+    /// <summary>Writes settings.json for this instance before the manager starts.</summary>
+    public void WriteSettings(string json)
+    {
+        System.IO.Directory.CreateDirectory(Paths.SettingsDirectory);
+        File.WriteAllText(Paths.SettingsFile, json);
+    }
+
     public ProcessStartInfo StartInfo(string path, params string[] arguments)
     {
         var info = new ProcessStartInfo(path)
@@ -44,6 +56,11 @@ internal sealed class AppUnderTest : IDisposable
         var runtimeRoot = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
         info.Environment["DOTNET_ROOT"] = runtimeRoot;
         info.Environment["DOTNET_ROOT_X64"] = runtimeRoot;
+        foreach (var (key, value) in Environment)
+        {
+            info.Environment[key] = value;
+        }
+
         return info;
     }
 
@@ -91,18 +108,75 @@ internal sealed class AppUnderTest : IDisposable
 
     public void Dispose()
     {
-        foreach (var manager in RunningManagers())
+        // A bridge that is still closing may start a manager once more; repeat until none is left.
+        for (var round = 0; round < 10; round++)
         {
-            using (manager)
+            var managers = RunningManagers();
+            if (managers.Length == 0)
             {
-                manager.Kill(entireProcessTree: true);
-                manager.WaitForExit(TimeSpan.FromSeconds(10));
+                break;
+            }
+
+            foreach (var manager in managers)
+            {
+                using (manager)
+                {
+                    try
+                    {
+                        manager.Kill(entireProcessTree: true);
+                        manager.WaitForExit(TimeSpan.FromSeconds(10));
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // already gone
+                    }
+                }
+            }
+
+            Thread.Sleep(300);
+        }
+
+        RemoveToastRegistration();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        TryDelete(Paths.SettingsDirectory);
+        TryDelete(Paths.DataDirectory);
+    }
+
+    /// <summary>
+    /// The toast library registers the exe it runs from under HKCU. Remove exactly the entries of the test exe,
+    /// nothing else (decision 0014).
+    /// </summary>
+    private static void RemoveToastRegistration()
+    {
+        using var classes = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Classes", writable: true);
+        if (classes is null)
+        {
+            return;
+        }
+
+        var aumid = ManagerPath.Replace('\\', '/');
+        using (var aumids = classes.OpenSubKey("AppUserModelId", writable: true))
+        {
+            if (aumids?.GetSubKeyNames().FirstOrDefault(n => string.Equals(n, aumid, StringComparison.OrdinalIgnoreCase)) is { } key)
+            {
+                aumids.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
             }
         }
 
-        var paths = AppPaths.ForCurrentUser(Instance);
-        TryDelete(paths.SettingsDirectory);
-        TryDelete(paths.DataDirectory);
+        using var clsids = classes.OpenSubKey("CLSID", writable: true);
+        if (clsids is null)
+        {
+            return;
+        }
+
+        foreach (var clsid in clsids.GetSubKeyNames())
+        {
+            using var server = clsids.OpenSubKey(clsid + @"\LocalServer32");
+            if (server?.GetValue(null) is string command && command.Contains(ManagerPath, StringComparison.OrdinalIgnoreCase))
+            {
+                clsids.DeleteSubKeyTree(clsid, throwOnMissingSubKey: false);
+            }
+        }
     }
 
     private static bool IsFromTestFolder(Process process)

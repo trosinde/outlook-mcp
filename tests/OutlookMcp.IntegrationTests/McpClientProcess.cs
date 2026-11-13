@@ -33,7 +33,7 @@ internal sealed class McpClientProcess : IDisposable
         await _process.StandardInput.FlushAsync(cancellationToken);
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(30)); // includes starting the manager (max. 15 s)
+        timeout.CancelAfter(TimeSpan.FromSeconds(45)); // includes starting the manager (max. 15 s) and short approval timeouts
         while (true)
         {
             string? line;
@@ -76,6 +76,14 @@ internal sealed class McpClientProcess : IDisposable
     }
 
     public void CloseInput() => _process.StandardInput.Close();
+
+    /// <summary>tools/call; returns (result node, text content parsed as JSON).</summary>
+    public async Task<(JsonNode Result, JsonNode Payload)> CallToolAsync(string name, JsonObject arguments, CancellationToken cancellationToken)
+    {
+        var answer = await RequestAsync("tools/call", new JsonObject { ["name"] = name, ["arguments"] = arguments }, cancellationToken);
+        var result = answer["result"] ?? throw new InvalidOperationException(answer.ToJsonString());
+        return (result, JsonNode.Parse(result["content"]![0]!["text"]!.GetValue<string>())!);
+    }
 
     public void Dispose()
     {

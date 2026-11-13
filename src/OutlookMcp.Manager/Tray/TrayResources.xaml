@@ -3,22 +3,51 @@
                     xmlns:tb="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
                     xmlns:core="clr-namespace:OutlookMcp.Core;assembly=OutlookMcp.Core"
                     xmlns:res="clr-namespace:OutlookMcp.Manager.Resources">
-  <!-- Milestone 1: status line, "Mit Windows starten", "Beenden". The full menu of the UI template follows in milestone 4. -->
+  <!-- UI template screen 7. Entries that open the window follow in milestone 4. -->
   <tb:TaskbarIcon x:Key="TrayIcon"
                   x:Shared="False"
-                  IconSource="pack://application:,,,/OutlookMcpManager;component/Assets/tray-ready.ico"
                   ToolTipText="{Binding ToolTip}"
                   MenuActivation="LeftOrRightClick">
+    <tb:TaskbarIcon.Style>
+      <Style TargetType="tb:TaskbarIcon">
+        <Setter Property="IconSource" Value="pack://application:,,,/OutlookMcpManager;component/Assets/tray-ready.ico" />
+        <Style.Triggers>
+          <!-- Yellow while an approval is open (spec section 6). -->
+          <DataTrigger Binding="{Binding HasPendingApprovals}" Value="True">
+            <Setter Property="IconSource" Value="pack://application:,,,/OutlookMcpManager;component/Assets/tray-attention.ico" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </tb:TaskbarIcon.Style>
     <tb:TaskbarIcon.ContextMenu>
-      <ContextMenu MinWidth="280">
+      <ContextMenu MinWidth="300">
         <MenuItem Focusable="False" StaysOpenOnClick="True" IsTabStop="False">
           <MenuItem.Header>
             <StackPanel Margin="0,2">
               <TextBlock FontWeight="SemiBold" Text="{x:Static core:ProductInfo.DisplayName}" />
               <TextBlock FontSize="12" Text="{Binding StatusText}" />
+              <TextBlock FontSize="12" Text="{x:Static res:Strings.TraySettingsBroken}" TextWrapping="Wrap" MaxWidth="260">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding SettingsWereBroken}" Value="True">
+                        <Setter Property="Visibility" Value="Visible" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
             </StackPanel>
           </MenuItem.Header>
         </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.TrayReadOnly}"
+                  IsChecked="{Binding IsReadOnly, Mode=OneWay}"
+                  Command="{Binding ToggleReadOnlyCommand}" />
+        <MenuItem Header="{Binding PendingText}"
+                  Command="{Binding ShowApprovalsCommand}"
+                  IsEnabled="{Binding HasPendingApprovals}" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.TrayAutostart}"
                   IsChecked="{Binding IsAutostartEnabled, Mode=OneWay}"

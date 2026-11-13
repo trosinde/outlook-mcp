@@ -9,14 +9,17 @@ public sealed class MailToolTests : IAsyncDisposable
     private readonly ToolHarness _h = new();
 
     [Fact]
-    public async Task All_eight_reading_tools_are_offered()
+    public async Task All_24_tools_are_offered_and_reading_ones_are_marked_read_only()
     {
         var client = await _h.ConnectAsync();
 
         var tools = await client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal(ToolCatalog.ReadToolNames.Order(), tools.Select(t => t.Name).Order());
-        Assert.All(tools, t => Assert.True(t.ProtocolTool.Annotations?.ReadOnlyHint));
+        Assert.Equal(ToolCatalog.AllToolNames.Order(), tools.Select(t => t.Name).Order());
+        Assert.Equal(24, tools.Count);
+        Assert.All(tools.Where(t => ToolCatalog.ReadToolNames.Contains(t.Name)), t => Assert.True(t.ProtocolTool.Annotations?.ReadOnlyHint));
+        Assert.All(tools.Where(t => t.Name is "outlook_mail_send" or "outlook_mail_delete" or "outlook_calendar_cancel"),
+            t => Assert.True(t.ProtocolTool.Annotations?.DestructiveHint));
     }
 
     [Fact]

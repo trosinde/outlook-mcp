@@ -49,6 +49,13 @@ public enum AdapterCapabilities
     ReadCategories = 2,
     ReadCalendar = 4,
     FreeBusy = 8,
+    WriteMail = 16,
+    SendMail = 32,
+    WriteCalendar = 64,
+    SendCalendar = 128,
+
+    AllRead = ReadMail | ReadCategories | ReadCalendar | FreeBusy,
+    All = AllRead | WriteMail | SendMail | WriteCalendar | SendCalendar,
 }
 
 /// <summary>One exchangeable Outlook connection (strategy, spec section 3).</summary>
@@ -63,6 +70,10 @@ public interface IOutlookAdapter : IAsyncDisposable
     ICategoryStore Categories { get; }
 
     ICalendarStore Calendar { get; }
+
+    IMailWriter MailWriter { get; }
+
+    ICalendarWriter CalendarWriter { get; }
 
     Task<AdapterStatus> GetStatusAsync(CancellationToken cancellationToken);
 }

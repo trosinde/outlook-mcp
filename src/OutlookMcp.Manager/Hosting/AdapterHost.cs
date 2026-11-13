@@ -2,25 +2,38 @@ using System.IO;
 using System.Runtime.Loader;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Server;
+using OutlookMcp.Core.Audit;
+using OutlookMcp.Core.Configuration;
 using OutlookMcp.Core.Hosting;
+using OutlookMcp.Core.Policy;
 using OutlookMcp.Core.Stores;
 using OutlookMcp.Core.Tools;
 
 namespace OutlookMcp.Manager.Hosting;
 
 /// <summary>
-/// Loads the adapter by name from the manager's folder and publishes the tools it supports (decision 0009).
-/// The manager has no compile-time reference to any adapter (spec section 3).
+/// Loads the adapter by name from the manager's folder and publishes the tools it supports and the rights allow
+/// (decision 0009). Every tool is wrapped by the gate. Rights changes re-publish, so clients get list_changed.
 /// </summary>
-internal sealed partial class AdapterHost(ToolRegistry registry, ILoggerFactory loggerFactory, ILogger<AdapterHost> logger) : IHostedService, IAsyncDisposable
+internal sealed partial class AdapterHost(
+    ToolRegistry registry,
+    SettingsStore settings,
+    PolicyEngine policy,
+    IApprovalService approvals,
+    IAuditLog audit,
+    ILoggerFactory loggerFactory,
+    ILogger<AdapterHost> logger) : IHostedService, IAsyncDisposable
 {
     private IOutlookAdapter? _adapter;
+    private IReadOnlyList<McpServerTool> _tools = [];
 
     public IOutlookAdapter? Adapter => _adapter;
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        var (name, unknown) = AdapterSelection.Choose(Environment.GetEnvironmentVariable(AdapterSelection.EnvironmentVariable));
+        var requested = Environment.GetEnvironmentVariable(AdapterSelection.EnvironmentVariable) ?? settings.Current.Adapter;
+        var (name, unknown) = AdapterSelection.Choose(requested);
         if (unknown)
         {
             LogUnknownAdapter(logger, name);
@@ -29,10 +42,12 @@ internal sealed partial class AdapterHost(ToolRegistry registry, ILoggerFactory 
         try
         {
             _adapter = Load(name, AppContext.BaseDirectory, new AdapterContext(loggerFactory, TimeProvider.System));
-            var env = new ToolEnvironment(_adapter, TimeZoneInfo.Local, TimeProvider.System, new AccountVisibility());
-            var tools = ToolCatalog.Create(env);
-            ToolCatalog.Publish(registry, tools);
-            LogAdapterLoaded(logger, _adapter.Name, tools.Count);
+            var env = new ToolEnvironment(_adapter, TimeZoneInfo.Local, TimeProvider.System, new SettingsAccountVisibility(() => settings.Current));
+            var gate = new ToolGate(env, policy, approvals, audit, () => settings.Current, loggerFactory.CreateLogger<ToolGate>());
+            _tools = ToolCatalog.Create(env, gate);
+            Publish();
+            settings.Changed += (_, _) => Publish();
+            LogAdapterLoaded(logger, _adapter.Name, _tools.Count);
         }
         catch (Exception ex) when (ex is FileNotFoundException or BadImageFormatException or InvalidOperationException or FileLoadException)
         {
@@ -53,6 +68,13 @@ internal sealed partial class AdapterHost(ToolRegistry registry, ILoggerFactory 
         }
     }
 
+    /// <summary>Only offered tools (not blocked, not hidden by read-only) reach the clients (spec section 5).</summary>
+    private void Publish()
+    {
+        ToolCatalog.Publish(registry, _tools, policy);
+        LogPublished(logger, registry.Tools.Count, settings.Current.ReadOnly);
+    }
+
     internal static IOutlookAdapter Load(string name, string directory, AdapterContext context)
     {
         var path = Path.Combine(directory, AdapterSelection.Assemblies[name]);
@@ -71,8 +93,11 @@ internal sealed partial class AdapterHost(ToolRegistry registry, ILoggerFactory 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Unknown adapter requested; using {Adapter}")]
     private static partial void LogUnknownAdapter(ILogger logger, string adapter);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Adapter {Adapter} loaded, {Count} tools offered")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Adapter {Adapter} loaded, {Count} tools available")]
     private static partial void LogAdapterLoaded(ILogger logger, string adapter, int count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Count} tools offered (read-only: {ReadOnly})")]
+    private static partial void LogPublished(ILogger logger, int count, bool readOnly);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Adapter {Adapter} could not be loaded; no tools offered")]
     private static partial void LogAdapterFailed(ILogger logger, Exception exception, string adapter);

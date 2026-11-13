@@ -46,22 +46,13 @@ internal sealed class ComCalendarStore(OutlookConnection outlook) : ICalendarSto
     public Task<CalendarItem> GetAsync(string id, CancellationToken cancellationToken) =>
         outlook.RunAsync(session =>
         {
-            if (!OutlookIds.TryParseItem(id, out var storeId, out var entryId, out var occurrence))
+            if (!OutlookIds.TryParseItem(id, out var storeId, out _, out _))
             {
                 throw OutlookException.NotFound("Appointment");
             }
 
             using var scope = new ComScope();
-            dynamic item = ComMailStore.Item(session, scope, entryId, storeId, "Appointment");
-            if ((int)item.Class != 26) // olAppointment
-            {
-                throw OutlookException.NotFound("Appointment");
-            }
-
-            if (occurrence is { } startUtc)
-            {
-                item = Occurrence(item, scope, entryId, startUtc) ?? throw OutlookException.NotFound("Appointment");
-            }
+            dynamic item = Open(session, scope, id);
 
             var attendees = new List<Attendee>();
             dynamic recipients = scope.Track(item.Recipients);
@@ -83,7 +74,7 @@ internal sealed class ComCalendarStore(OutlookConnection outlook) : ICalendarSto
                     }));
             }
 
-            return new CalendarItem(Summary(item, storeId), attendees, (string)item.Body, BodyFormat.Text);
+            return new CalendarItem(Summary(item, storeId), attendees, (string)item.Body, BodyFormat.Text, IsOrganizer(item));
         }, cancellationToken);
 
     public Task<IReadOnlyList<AttendeeAvailability>> GetAvailabilityAsync(AvailabilityQuery query, CancellationToken cancellationToken)
@@ -120,6 +111,31 @@ internal sealed class ComCalendarStore(OutlookConnection outlook) : ICalendarSto
             return result;
         }, cancellationToken);
     }
+
+    /// <summary>Opens an appointment or, for occurrence ids, that occurrence of the series.</summary>
+    internal static dynamic Open(dynamic session, ComScope scope, string id)
+    {
+        if (!OutlookIds.TryParseItem(id, out var storeId, out var entryId, out var occurrence))
+        {
+            throw OutlookException.NotFound("Appointment");
+        }
+
+        dynamic item = ComMailStore.Item(session, scope, entryId, storeId, "Appointment");
+        if ((int)item.Class != 26) // olAppointment
+        {
+            throw OutlookException.NotFound("Appointment");
+        }
+
+        return occurrence is { } startUtc
+            ? Occurrence(item, scope, entryId, startUtc) ?? throw OutlookException.NotFound("Appointment")
+            : item;
+    }
+
+    /// <summary>olNonMeeting 0, olMeeting 1, olMeetingCanceled 5 are the user's own; 3 and 7 were received.</summary>
+    internal static bool IsOrganizer(dynamic item) => (int)item.MeetingStatus is 0 or 1 or 5;
+
+    internal static string StoreOf(string id) =>
+        OutlookIds.TryParseItem(id, out var storeId, out _, out _) ? storeId : throw OutlookException.NotFound("Appointment");
 
     internal static List<BusySlot> Slots(string freeBusy, DateTime firstDayLocal, int minutes, DateTimeOffset from, DateTimeOffset to)
     {
@@ -186,7 +202,7 @@ internal sealed class ComCalendarStore(OutlookConnection outlook) : ICalendarSto
         }
     }
 
-    private static dynamic? Occurrence(dynamic master, ComScope scope, string entryId, DateTime startUtc)
+    internal static dynamic? Occurrence(dynamic master, ComScope scope, string entryId, DateTime startUtc)
     {
         dynamic folder = scope.Track(master.Parent);
         var start = new DateTimeOffset(startUtc);
