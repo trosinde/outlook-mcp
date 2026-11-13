@@ -53,3 +53,11 @@ outlook_calendar_suggest_alternative SHALL return up to max_suggestions free slo
 #### Scenario: Busy morning
 - **WHEN** all attendees are busy until 11:00 and a 30-minute slot is requested from 08:00
 - **THEN** the first suggestion starts at 11:00
+
+### Requirement: Safe delete
+
+outlook_calendar_delete_safe SHALL delete only appointments that have no attendees other than the user. For a meeting with other attendees it MUST NOT delete anything and SHALL fail with INVALID_ARGUMENT, naming outlook_calendar_cancel (organizer) or outlook_calendar_decline (attendee) instead.
+
+#### Scenario: Meeting with attendees
+- **WHEN** outlook_calendar_delete_safe is called for a meeting with two attendees
+- **THEN** nothing is deleted and the error names outlook_calendar_cancel
