@@ -15,8 +15,8 @@ Version 0.2.0-rc.1 kept audit log and technical log in `%LOCALAPPDATA%\OutlookMc
 
 ## settings.json
 
-The Manager creates the file on its first start. Exit the Manager before you edit the file; the changes apply on the
-next start. Unknown keys are kept. If the file is damaged, the Manager starts with defaults, keeps the damaged file as
+The Manager creates the file on its first start. Everything in it can be set in the [main window](manager.md#main-window);
+there is no need to edit the file. If you do, exit the Manager first; the changes apply on the next start. Unknown keys are kept. If the file is damaged, the Manager starts with defaults, keeps the damaged file as
 `settings.json.broken-<time>` and says so in the tray menu.
 
 | Key | Default | Meaning |
@@ -25,7 +25,10 @@ next start. Unknown keys are kept. If the file is damaged, the Manager starts wi
 | `approval_timeout_seconds` | `120` | How long an approval waits (10 to 3600) |
 | `audit_retention_days` | `30` | Audit entries older than this are deleted |
 | `log_level` | `information` | `information`, `warning` or `debug`. Debug falls back to information after 24 hours. |
+| `rights.groups` | see [Tools](tools.md) | Level per group (page **Tools & permissions**) |
 | `rights.tools` | – | Level per tool, overriding its group: `allowed`, `ask` or `blocked` |
+| `accounts` | – | Visibility per account id: `{ "mail": false, "calendar": true }` (page **Accounts**) |
+| `default_account` | – | Account id used when a tool gets no account; otherwise Outlook's default account |
 | `vacation_decline` | mode `off` | The vacation helper, see [Vacation decline](vacation-decline.md) |
 
 Example: never offer sending, always ask before creating appointments:

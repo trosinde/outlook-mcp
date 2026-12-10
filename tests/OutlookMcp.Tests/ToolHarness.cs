@@ -71,11 +71,16 @@ internal sealed class ToolHarness : IAsyncDisposable
 
     public ToolRegistry Registry { get; } = new();
 
+    /// <summary>The server side; lists the connected clients.</summary>
+    public McpSession Session => _session ??= new McpSession(Registry);
+
+    private McpSession? _session;
+
     public McpClient? Client { get; private set; }
 
     public async Task<McpClient> ConnectAsync()
     {
-        _server = new McpSession(Registry).RunAsync(_serverInput, _serverToClient, _stop.Token);
+        _server = Session.RunAsync(_serverInput, _serverToClient, _stop.Token);
         Client = await McpClient.CreateAsync(
             new StreamClientTransport(_clientToServer, _clientInput),
             new McpClientOptions { ClientInfo = new Implementation { Name = ClientName, Version = "1.0" } },

@@ -32,3 +32,7 @@ installiert, gestartet und erreichbar ist.
 - Prüft nur Konten, die keine Datendatei (PST) sind: aus einer PST kann Outlook keine Antwort senden.
 - Fehler, die «Outlook gerade nicht da» bedeuten (nicht gestartet, neues Outlook, Sicherheitsabfrage, beschäftigt),
   brechen den Lauf ab und zählen nicht als Fehlversuch; andere Fehler zählen, nach drei gilt der Termin als erledigt.
+
+## Nachtrag Hauptfenster (2026-12-10, Change `add-main-window`)
+- Die Seite ist jetzt eine Seite des Hauptfensters (`Vacation/VacationDeclineView.xaml`); das eigene Fenster entfällt.
+- «Recent declines» öffnet die Seite Log, gefiltert auf den Helfer (siehe 0022).

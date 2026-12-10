@@ -26,6 +26,9 @@ public sealed class AppSettings
     /// <summary>Visibility switches per account id; accounts not listed follow the default rule.</summary>
     public Dictionary<string, AccountSettings> Accounts { get; set; } = [];
 
+    /// <summary>Account id used when a tool gets no account (Accounts page); null = Outlook's default account.</summary>
+    public string? DefaultAccount { get; set; }
+
     public string Adapter { get; set; } = "com";
 
     public int AuditRetentionDays { get; set; } = DefaultAuditRetentionDays;

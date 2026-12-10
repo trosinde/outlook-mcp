@@ -11,12 +11,13 @@ using OutlookMcp.Manager.Approvals;
 using OutlookMcp.Manager.Hosting;
 using OutlookMcp.Manager.Platform;
 using OutlookMcp.Manager.Resources;
+using OutlookMcp.Manager.Shell;
 using OutlookMcp.Manager.Vacation;
 
 namespace OutlookMcp.Manager.Tray;
 
 /// <summary>
-/// State and commands of the tray menu (UI template screen 7; window entries follow in milestone 4).
+/// State and commands of the tray menu (UI template screen 7); window entries open the main window.
 /// Shows the Outlook health (red/yellow/green) and the vacation helper (ui spec).
 /// </summary>
 internal sealed partial class TrayViewModel : ObservableObject
@@ -30,6 +31,7 @@ internal sealed partial class TrayViewModel : ObservableObject
     private readonly ManagerEnvironment _environment;
     private readonly OutlookHealthMonitor _health;
     private readonly VacationDeclineService _vacation;
+    private readonly IWindowService _window;
     private readonly ILogger<TrayViewModel> _logger;
 
     public TrayViewModel(
@@ -42,8 +44,10 @@ internal sealed partial class TrayViewModel : ObservableObject
         ManagerEnvironment environment,
         OutlookHealthMonitor health,
         VacationDeclineService vacation,
+        IWindowService window,
         ILogger<TrayViewModel> logger)
     {
+        _window = window;
         _autostart = autostart;
         _server = server;
         _approvals = approvals;
@@ -173,9 +177,37 @@ internal sealed partial class TrayViewModel : ObservableObject
         }
     }
 
-    /// <summary>"Vacation decline…" and "Recent declines": the page lists the last declines from the log.</summary>
+    /// <summary>Row "Vacation decline": its page in the window.</summary>
     [RelayCommand]
-    private void OpenVacation() => _ui.Post(() => VacationDeclineWindow.ShowSingle(() => new VacationDeclineViewModel(_settings, _vacation, _ui, _logger)));
+    private void OpenVacation() => _window.Show(PageKey.Vacation);
+
+    /// <summary>"Recent declines": Log filtered on the vacation helper (ui spec).</summary>
+    [RelayCommand]
+    private void RecentDeclines() => _window.ShowVacationLog();
+
+    /// <summary>"Open manager" and double-click on the icon: the window on Overview.</summary>
+    [RelayCommand]
+    private void OpenManager() => _window.Show(PageKey.Overview);
+
+    [RelayCommand]
+    private void OpenPage(PageKey page) => _window.Show(page);
+
+    /// <summary>Starts a new manager that waits for this one, then exits (ui spec: Restart).</summary>
+    [RelayCommand]
+    private void Restart()
+    {
+        try
+        {
+            using var _ = System.Diagnostics.Process.Start(_environment.ExecutablePath, ProductInfo.RestartSwitch);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            LogRestartFailed(_logger, ex);
+            return;
+        }
+
+        _shutdown.Request();
+    }
 
     [RelayCommand]
     private void Exit() => _shutdown.Request();
@@ -231,6 +263,9 @@ internal sealed partial class TrayViewModel : ObservableObject
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Autostart could not be changed")]
     private static partial void LogAutostartFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Restart failed; the manager keeps running")]
+    private static partial void LogRestartFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Settings could not be saved")]
     private static partial void LogSettingsFailed(ILogger logger, Exception exception);

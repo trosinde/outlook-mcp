@@ -164,7 +164,7 @@ public sealed partial class ToolGate(
         }
 
         var start = text is { Length: > TextStartLength } ? text[..TextStartLength] + " …" : text;
-        return new ApprovalRequest(Guid.NewGuid(), tool, client, account, to, cc, subject, start, expires);
+        return new ApprovalRequest(Guid.NewGuid(), tool, client, account, to, cc, subject, start, expires, text);
     }
 
     private async Task<string?> AccountNameAsync(string accountId, CancellationToken cancellationToken) =>

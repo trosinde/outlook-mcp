@@ -73,6 +73,12 @@ flowchart TD
     IT -. builds .-> Stdio
 ```
 
+Inside the Manager: `Shell/` holds the main window, navigation and the window service; `Pages/` one view model and
+one view per page (Overview, Accounts, MCP clients, Tools & permissions, Log, Settings); `Vacation/` the vacation page;
+`Tray/` icon and menu; `Approvals/` dialog, pop-up and toast; `Hosting/` pipe server, adapter, health check, update.
+Texts come from `Resources/Strings.resx`, in XAML via `{res:Text Key}`. Logic that needs no WPF lives in Core and is
+tested there: `Clients/` (client configuration with backup), `Audit/AuditQuery` (log filter, figures, CSV).
+
 Manager and Core do not reference the adapter. `AdapterHost` loads `OutlookMcp.<Name>.dll` from its own folder, finds
 the `IOutlookAdapterFactory` and publishes only the tools whose capability the adapter reports (decision 0009).
 
@@ -203,6 +209,6 @@ command `/setup-repository` does all of this step by step in a local session wit
 ## Screenshots for the manual
 
 `tools/Screenshots` (not in the solution, Windows only) renders the real Manager views with placeholder data from the
-fake adapter to `docs/manual/images/*.png`: page and pop-up of the vacation helper, the approval dialog and the tray
-menu. The workflow `screenshots.yml` runs it on every pull request that changes the Manager and uploads the images as
+fake adapter to `docs/manual/images/*.png`: every page of the main window (`page-*.png`, `vacation-page.png`), the
+pop-up of the vacation helper, the approval dialog and the tray menu, plus the README pictures in `docs/assets`. The workflow `screenshots.yml` runs it on every pull request that changes the Manager and uploads the images as
 artifact `screenshots`; commit them when the UI changed. Locally: `dotnet run -c Release --project tools/Screenshots -- .`

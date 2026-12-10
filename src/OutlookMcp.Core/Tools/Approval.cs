@@ -1,6 +1,7 @@
 namespace OutlookMcp.Core.Tools;
 
 /// <summary>What the approval dialog and toast show (spec section 5: tool, client, account, recipients, subject, text start).</summary>
+/// <param name="FullText">Whole text for "View in window"; only shown on screen, never written to any log.</param>
 public sealed record ApprovalRequest(
     Guid Id,
     string Tool,
@@ -10,7 +11,8 @@ public sealed record ApprovalRequest(
     IReadOnlyList<string> Cc,
     string? Subject,
     string? TextStart,
-    DateTimeOffset ExpiresAt);
+    DateTimeOffset ExpiresAt,
+    string? FullText = null);
 
 public enum ApprovalAnswer
 {

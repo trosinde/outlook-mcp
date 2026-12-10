@@ -9,26 +9,26 @@ change to it comes in as an OpenSpec change and is copied here again.
 
 | Artboard | Content | English page / element | Planned WPF view | State |
 |---|---|---|---|---|
-| `Main.dc.html` | 1 · Übersicht | Overview | `Views/OverviewView.xaml` | M4 |
-| `Konten.dc.html` | 2 · Konten | Accounts | `Views/AccountsView.xaml` | M4 |
-| `Clients.dc.html` | 3 · MCP-Clients | MCP clients | `Views/ClientsView.xaml` | M4 |
-| `Tools.dc.html` | 4 · Tools & Rechte | Tools & permissions | `Views/PermissionsView.xaml` | M4 (logic done in M3) |
-| `Protokoll.dc.html` | 5 · Protokoll | Log | `Views/LogView.xaml` | M4 |
-| `Einstellungen.dc.html` | 6 · Einstellungen | Settings | `Views/SettingsView.xaml` | M4 |
-| `Tray.dc.html` | 7 · Tray-Menü | Tray menu and icon | `Tray/TrayIconHost.cs` | partly (M1/M3) |
-| `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3) except the first lines of the mail text and "View in window" (M4) |
-| `Erststart.dc.html` | 9 · Erster Start | MCP clients page on first start (welcome banner, "Register Claude Code") | `Views/ClientsView.xaml` | M4 |
-| `Zustaende.dc.html` | 10 · Übersicht: Störung und Hinweise | Overview with "Outlook not reachable", "New Outlook detected", "Program folder moved → Register clients again" | `Views/OverviewView.xaml` | M4 |
-| `Ferien.dc.html` | 11 · Ferien-Absage | Page "Vacation decline" (mode, rules, template, periods, candidates) | `Vacation/VacationDeclineWindow.xaml` (own window until the M4 main window) | done (`add-vacation-decline`); navigation frame M4 |
+| `Main.dc.html` | 1 · Übersicht | Overview | `Pages/OverviewView.xaml` | done (`add-main-window`) |
+| `Konten.dc.html` | 2 · Konten | Accounts | `Pages/AccountsView.xaml` | done (`add-main-window`) |
+| `Clients.dc.html` | 3 · MCP-Clients | MCP clients | `Pages/ClientsView.xaml` (banner, no wizard) | done (`add-main-window`) |
+| `Tools.dc.html` | 4 · Tools & Rechte | Tools & permissions | `Pages/PermissionsView.xaml` | done (`add-main-window`) |
+| `Protokoll.dc.html` | 5 · Protokoll | Log | `Pages/LogView.xaml` | done (`add-main-window`) |
+| `Einstellungen.dc.html` | 6 · Einstellungen | Settings | `Pages/SettingsView.xaml` | done (`add-main-window`) |
+| `Tray.dc.html` | 7 · Tray-Menü | Tray menu and icon | `Tray/TrayMenuWindow.xaml` | done |
+| `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3; "View in window" with the whole text in `add-main-window`) |
+| `Erststart.dc.html` | 9 · Erster Start | MCP clients page on first start (welcome banner, "Register Claude Code") | `Pages/ClientsView.xaml` (banner, no wizard) | done (`add-main-window`) |
+| `Zustaende.dc.html` | 10 · Übersicht: Störung und Hinweise | Overview with "Outlook not reachable", "New Outlook detected", "Program folder moved → Register clients again" | `Pages/OverviewView.xaml` | done (`add-main-window`) |
+| `Ferien.dc.html` | 11 · Ferien-Absage | Page "Vacation decline" (mode, rules, template, periods, candidates) | `Vacation/VacationDeclineView.xaml` (page of the main window) | done |
 | `FerienFreigabe.dc.html` | 12 · Ferien-Absage: Freigabe | Approval pop-up with editable decline text, toast | `Approvals/VacationApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (`add-vacation-decline`) |
 
 Frame of artboards 1–6 (title, navigation on the left, footer "User installation · no admin", "v… · Updates: …"):
-`MainWindow.xaml`.
+`Shell/MainWindow.xaml` (done).
 
 ## Allowed / Ask / Blocked
 
-The three levels are implemented and tested since milestone 3; only the page to change them is missing (M4). Until
-then they are set in `settings.json` (manual, chapter "Settings, data and privacy").
+The three levels are implemented and tested since milestone 3; the page **Tools & permissions** changes them
+(`add-main-window`).
 
 | Level (artboard) | Effect | Where in the code |
 |---|---|---|

@@ -5,6 +5,7 @@
         xmlns:core="clr-namespace:OutlookMcp.Core;assembly=OutlookMcp.Core"
         xmlns:tray="clr-namespace:OutlookMcp.Manager.Tray"
         xmlns:res="clr-namespace:OutlookMcp.Manager.Resources"
+        xmlns:shell="clr-namespace:OutlookMcp.Manager.Shell"
         Title="{x:Static core:ProductInfo.DisplayName}" Width="320" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         ShowInTaskbar="False" Topmost="True" ShowActivated="True"
@@ -159,6 +160,20 @@
       <Border Style="{StaticResource Sep}" />
 
       <!-- Actions -->
+      <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding OpenManagerCommand}" AutomationProperties.AutomationId="TrayOpenManager">
+        <TextBlock Text="{res:Text TrayOpenManager}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </Button>
+      <!-- Straight to a page (ui spec: settings directly on Accounts, Tools & permissions or MCP clients; Log). -->
+      <WrapPanel Margin="20,0,8,4">
+        <Button Style="{StaticResource Mi}" Height="28" FontSize="12" Click="OnItem" Command="{Binding OpenPageCommand}"
+                CommandParameter="{x:Static shell:PageKey.Accounts}" Content="{res:Text NavAccounts}" AutomationProperties.AutomationId="TrayPageAccounts" />
+        <Button Style="{StaticResource Mi}" Height="28" FontSize="12" Click="OnItem" Command="{Binding OpenPageCommand}"
+                CommandParameter="{x:Static shell:PageKey.Permissions}" Content="{res:Text NavPermissions}" AutomationProperties.AutomationId="TrayPagePermissions" />
+        <Button Style="{StaticResource Mi}" Height="28" FontSize="12" Click="OnItem" Command="{Binding OpenPageCommand}"
+                CommandParameter="{x:Static shell:PageKey.Clients}" Content="{res:Text NavClients}" AutomationProperties.AutomationId="TrayPageClients" />
+        <Button Style="{StaticResource Mi}" Height="28" FontSize="12" Click="OnItem" Command="{Binding OpenPageCommand}"
+                CommandParameter="{x:Static shell:PageKey.Log}" Content="{res:Text NavLog}" AutomationProperties.AutomationId="TrayPageLog" />
+      </WrapPanel>
       <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding ShowApprovalsCommand}" IsEnabled="{Binding HasPendingApprovals}">
         <DockPanel>
           <ContentPresenter DockPanel.Dock="Right" Content="{Binding PendingPill}"
@@ -178,7 +193,7 @@
           <TextBlock Text="{x:Static res:Strings.TrayVacationOn}" VerticalAlignment="Center" />
         </DockPanel>
       </Button>
-      <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding OpenVacationCommand}">
+      <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding RecentDeclinesCommand}" AutomationProperties.AutomationId="TrayRecentDeclines">
         <TextBlock Text="{x:Static res:Strings.TrayVacationRecent}" VerticalAlignment="Center" />
       </Button>
       <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding ToggleAutostartCommand}">
@@ -188,6 +203,9 @@
         </DockPanel>
       </Button>
       <Border Style="{StaticResource Sep}" />
+      <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding RestartCommand}" AutomationProperties.AutomationId="TrayRestart">
+        <TextBlock Text="{res:Text TrayRestart}" VerticalAlignment="Center" />
+      </Button>
       <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding ExitCommand}">
         <TextBlock Text="{x:Static res:Strings.TrayExit}" VerticalAlignment="Center" />
       </Button>

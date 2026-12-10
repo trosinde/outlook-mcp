@@ -9,7 +9,9 @@ using OutlookMcp.Core.Configuration;
 using OutlookMcp.Core.Tools;
 using OutlookMcp.Core.Vacation;
 using OutlookMcp.Manager.Approvals;
+using OutlookMcp.Manager.Pages;
 using OutlookMcp.Manager.Platform;
+using OutlookMcp.Manager.Shell;
 using OutlookMcp.Manager.Tray;
 using OutlookMcp.Manager.Vacation;
 
@@ -40,6 +42,11 @@ internal static class Program
         Environment.SetEnvironmentVariable("OUTLOOKMCP_INSTANCE", "screenshots");
 
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown, ThemeMode = ThemeMode.Light };
+        // The shared page styles of the Manager (App.xaml merges the same dictionary).
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/OutlookMcpManager;component/Shell/PageResources.xaml", UriKind.Absolute),
+        });
         var exit = 0;
         app.Startup += async (_, _) =>
         {
@@ -69,14 +76,46 @@ internal static class Program
         var candidate = scan.Candidates.OrderBy(c => c.Start).FirstOrDefault(c => c.Subject == "Review Architektur")
             ?? throw new InvalidOperationException("Candidate missing.");
 
-        // Page "Vacation decline": shown in mode Ask (not saved, so no pop-ups open).
-        var page = new VacationDeclineViewModel(fx.Settings, fx.Vacation, ui, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance) { Mode = VacationMode.Ask };
-        VacationDeclineWindow.ShowSingle(() => page);
-        var pageWindow = VacationDeclineWindow.Current!;
-        await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates, "page data");
-        await SettleAsync();
-        var pageShot = await RenderDetachedAsync(pageWindow, 1080, 830, Path.Combine(images, "vacation-page.png"));
-        pageWindow.Close();
+        // Main window with every page (artboards 1–6, 9 and 11). Vacation page in mode Ask (not saved, so no pop-ups open).
+        var main = fx.Main();
+        var window = new MainWindow { DataContext = main };
+        var shots = new Dictionary<PageKey, RenderTargetBitmap>();
+        foreach (var (key, file) in new[]
+        {
+            (PageKey.Overview, "page-overview.png"),
+            (PageKey.Accounts, "page-accounts.png"),
+            (PageKey.Clients, "page-clients.png"),
+            (PageKey.Permissions, "page-permissions.png"),
+            (PageKey.Log, "page-log.png"),
+            (PageKey.Vacation, "vacation-page.png"),
+            (PageKey.Settings, "page-settings.png"),
+        })
+        {
+            main.Navigate(key);
+            switch (main.Page)
+            {
+                case VacationDeclineViewModel page:
+                    page.Mode = VacationMode.Ask;
+                    await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates, "vacation page data");
+                    break;
+                case AccountsViewModel accounts:
+                    await Fixture.WaitAsync(() => accounts.IsLoaded, "accounts");
+                    break;
+                case LogViewModel log:
+                    await Fixture.WaitAsync(() => log.Rows.Count > 0, "log rows");
+                    break;
+                case PermissionsViewModel permissions:
+                    permissions.Groups[2].IsExpanded = true;
+                    break;
+            }
+
+            await SettleAsync();
+            shots[key] = await RenderDetachedAsync(window, 1120, key == PageKey.Vacation ? 830 : 760, Path.Combine(images, file));
+        }
+
+        window.AllowClose = true;
+        window.Close();
+        var pageShot = shots[PageKey.Vacation];
 
         // Pop-up of mode Ask (artboard 12).
         var vacation = fx.Settings.Current.VacationDecline;
@@ -108,6 +147,8 @@ internal static class Program
             (Framed(popupShot, "Vacation decline"), 1100, 360)), Path.Combine(assets, "hero.png"));
         Save(Compose(560, 460, (Framed(dialogShot, "Approval required"), 40, 40)), Path.Combine(assets, "feature-approval.png"));
         Save(Compose(1140, 890, (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30)), Path.Combine(assets, "feature-vacation.png"));
+        Save(Compose(1180, 820, (Framed(shots[PageKey.Clients], "Outlook MCP Manager – MCP clients"), 30, 30)), Path.Combine(assets, "feature-clients.png"));
+        Save(Compose(1180, 820, (Framed(shots[PageKey.Permissions], "Outlook MCP Manager – Tools & permissions"), 30, 30)), Path.Combine(assets, "feature-permissions.png"));
         Save(Compose(620, 560, (Framed(popupShot, "Vacation decline"), 30, 30)), Path.Combine(assets, "feature-ask.png"));
         Save(Compose(360, 440, (Shadowed(trayShot), 30, 30)), Path.Combine(assets, "feature-tray.png"));
     }

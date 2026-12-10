@@ -44,6 +44,18 @@ Before each decline in mode **Ask**, a pop-up shows the invitation and lets you 
 
 <img src="docs/assets/feature-ask.png" width="480" alt="Pop-up Decline the invitation in your vacation: invitation Review Architektur from Max Muster on 16.12., editable decline text, buttons Reject and Send decline">
 
+### One window for everything
+
+**Open manager** in the tray opens the window with all settings – no JSON to edit:
+
+- **Overview** – Outlook state, connected clients, calls and errors today, open approvals, hints what to do
+- **Accounts** – which mailboxes and calendars the AI may see, and the default sender
+- **MCP clients** – register Claude Code, Claude Desktop or VS Code with one click (with a backup of the client's
+  file), or copy a ready prompt for OpenCode
+- **Tools & permissions** – Allowed, Ask or Blocked per group and per tool, Read only, approval timeout
+- **Log** – every call with filters, details and CSV export
+- **Settings** – start with Windows, retention, log level, version and update
+
 ### Always in sight
 
 The tray icon shows the state of Outlook at a glance – green when ready, yellow when an approval is waiting for you, red
@@ -74,7 +86,8 @@ More examples:
    [newest release](https://github.com/trosinde/outlook-mcp/releases/latest) and start it with a double-click. No
    admin prompt appears; the Manager then starts in the notification area of the taskbar.
 2. **Start classic Outlook** – the new Outlook has no interface for other programs.
-3. **Connect your assistant** – for example Claude Code:
+3. **Connect your assistant** – on the first start the Manager opens the page **MCP clients**: click **Register**
+   for Claude Code, Claude Desktop or VS Code. Or by hand, for example Claude Code:
 
    ```powershell
    claude mcp add outlook --scope user -- "%LOCALAPPDATA%\OutlookMcp\current\OutlookMcp.exe"
@@ -96,6 +109,8 @@ It also works without installing: extract `OutlookMcp-<version>-portable.zip` in
 - **Security and data** – [Data and privacy](docs/manual/data-and-privacy.md) · [SECURITY.md](SECURITY.md)
 - **Problems** – [Troubleshooting](docs/manual/troubleshooting.md)
 - **Development** – build, tests and release: [docs/developer.md](docs/developer.md)
+- **Concept** (German) – goals, parts, permissions, window and data in one place:
+  [docs/konzept/outlook-mcp-konzept.md](docs/konzept/outlook-mcp-konzept.md)
 
 ## Roadmap
 
@@ -103,13 +118,11 @@ Done:
 
 - **MCP server** – 24 tools for mails, categories, calendar and free/busy of classic Outlook
 - **Permissions and approvals** – “Allowed”, “Ask”, “Blocked” per tool, approval by dialog and toast, Read only
-- **Tray manager** – Outlook state, approvals, autostart and audit log without JSON
+- **Tray manager** – Outlook state in colour, approvals, autostart, restart
 - **Vacation decline** – invitations in your vacation declined after rules, with your text
 - **Windows packages** – signed per-user setup without admin rights, portable ZIP, manual as PDF
-
-In progress:
-
-- **Settings window** – overview, accounts, MCP clients with one-click setup, tools and permissions, log
+- **Manager window** – overview, accounts, MCP clients with one-click setup, tools and permissions, log, settings,
+  update from the window
 
 Every change is first described in [`openspec/changes/`](openspec/changes) and then implemented – see the
 [developer guide](docs/developer.md).

@@ -1,0 +1,61 @@
+<Window x:Class="OutlookMcp.Manager.Shell.MainWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:OutlookMcp.Manager.Resources"
+        xmlns:pages="clr-namespace:OutlookMcp.Manager.Pages"
+        xmlns:vac="clr-namespace:OutlookMcp.Manager.Vacation"
+        Title="{x:Static res:Strings.AppTitle}"
+        Width="1120" Height="760" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+  <!-- Artboards 1–6 and 11: navigation on the left, page on the right, footer with install type, version and update. -->
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type pages:OverviewViewModel}"><pages:OverviewView /></DataTemplate>
+    <DataTemplate DataType="{x:Type pages:AccountsViewModel}"><pages:AccountsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type pages:ClientsViewModel}"><pages:ClientsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type pages:PermissionsViewModel}"><pages:PermissionsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type pages:LogViewModel}"><pages:LogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vac:VacationDeclineViewModel}"><vac:VacationDeclineView /></DataTemplate>
+    <DataTemplate DataType="{x:Type pages:SettingsViewModel}"><pages:SettingsView /></DataTemplate>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="232" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <DockPanel Grid.Column="0" Margin="8,8,8,12">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,8,12,16">
+        <Image Source="/Assets/app.ico" Width="20" Height="20" Margin="0,0,10,0" />
+        <TextBlock Text="{x:Static res:Strings.AppTitle}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom" Margin="12,10">
+        <TextBlock Text="{Binding FooterInstall}" FontSize="12" Opacity="0.7" />
+        <TextBlock Text="{Binding FooterVersion}" FontSize="12" Opacity="0.7" Margin="0,3,0,0" TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="FooterVersion" />
+        <Button Content="{res:Text FooterInstallUpdate}" Command="{Binding InstallUpdateCommand}" Margin="0,6,0,0"
+                HorizontalAlignment="Left" Visibility="{Binding Updates.CanApply, Converter={StaticResource Visible}}" />
+      </StackPanel>
+      <ListBox ItemsSource="{Binding NavItems}" SelectedItem="{Binding Current, Mode=TwoWay}" BorderThickness="0"
+               Background="Transparent" AutomationProperties.AutomationId="Navigation" AutomationProperties.Name="Navigation"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal" Margin="4,6" AutomationProperties.Name="{Binding Title}">
+              <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Width="16"
+                         Margin="0,0,12,0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <Border Grid.Column="1" BorderThickness="1,1,0,0" CornerRadius="8,0,0,0"
+            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            Background="{DynamicResource LayerFillColorDefaultBrush}">
+      <ContentControl Content="{Binding Page}" Focusable="False" />
+    </Border>
+  </Grid>
+</Window>

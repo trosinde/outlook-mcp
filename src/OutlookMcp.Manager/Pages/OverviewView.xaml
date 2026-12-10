@@ -1,0 +1,82 @@
+<UserControl x:Class="OutlookMcp.Manager.Pages.OverviewView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="clr-namespace:OutlookMcp.Manager.Resources">
+  <!-- Artboard 1 "Übersicht" and artboard 10 (hints). -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,20,28,24">
+      <TextBlock Text="{res:Text NavOverview}" Style="{StaticResource PageTitle}" />
+      <TextBlock Text="{res:Text OverviewIntro}" Style="{StaticResource Hint}" />
+
+      <ItemsControl ItemsSource="{Binding Hints}" Margin="0,12,0,0" AutomationProperties.AutomationId="Hints">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8" Background="{Binding Tone, Converter={StaticResource ToneBackground}}">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{Binding ActionText}" Command="{Binding Action}" Margin="12,0,0,0"
+                        Visibility="{Binding HasAction, Converter={StaticResource Visible}}" VerticalAlignment="Center" />
+                <Ellipse Width="10" Height="10" Margin="0,0,10,0" VerticalAlignment="Center" Fill="{Binding Tone, Converter={StaticResource ToneBrush}}" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{res:Text OverviewStatus}" Style="{StaticResource Section}" />
+      <UniformGrid Columns="2">
+        <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+          <StackPanel>
+            <TextBlock Text="{res:Text TrayOutlookRow}" FontWeight="SemiBold" />
+            <ContentPresenter Content="{Binding OutlookPill}" ContentTemplate="{StaticResource PillTemplate}" Margin="0,6,0,4" AutomationProperties.AutomationId="OutlookPill" />
+            <TextBlock Text="{Binding OutlookText}" Style="{StaticResource Hint}" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="8,0,0,0">
+          <StackPanel>
+            <TextBlock Text="{res:Text OverviewServer}" FontWeight="SemiBold" />
+            <ContentPresenter Content="{Binding ServerPill}" ContentTemplate="{StaticResource PillTemplate}" Margin="0,6,0,4" />
+            <TextBlock Style="{StaticResource Hint}">
+              <Run Text="{res:Text OverviewActiveClients}" /> <Run Text="{Binding ActiveClients, Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Text="{Binding ConnectedClients}" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.AutomationId="ConnectedClients" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <TextBlock Text="{res:Text OverviewFigures}" Style="{StaticResource Section}" />
+      <UniformGrid Columns="4">
+        <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+          <StackPanel>
+            <TextBlock Text="{Binding CallsToday}" Style="{StaticResource Figure}" AutomationProperties.AutomationId="CallsToday" />
+            <TextBlock Text="{res:Text OverviewCallsToday}" Style="{StaticResource Hint}" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="4,0">
+          <StackPanel>
+            <TextBlock Text="{Binding Errors24Hours}" Style="{StaticResource Figure}" />
+            <TextBlock Text="{res:Text OverviewErrors}" Style="{StaticResource Hint}" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="4,0">
+          <StackPanel>
+            <TextBlock Text="{Binding PendingApprovals}" Style="{StaticResource Figure}" />
+            <TextBlock Text="{res:Text OverviewPending}" Style="{StaticResource Hint}" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="8,0,0,0">
+          <StackPanel>
+            <TextBlock Text="{Binding VisibleAccounts}" Style="{StaticResource Figure}" />
+            <TextBlock Text="{res:Text OverviewAccounts}" Style="{StaticResource Hint}" />
+          </StackPanel>
+        </Border>
+      </UniformGrid>
+
+      <TextBlock Text="{res:Text OverviewClientsToday}" Style="{StaticResource Section}" />
+      <Border Style="{StaticResource Card}">
+        <TextBlock Text="{Binding ClientsToday}" TextWrapping="Wrap" />
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

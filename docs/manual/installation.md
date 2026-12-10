@@ -44,12 +44,15 @@ The hash must match the line in `SHA256SUMS.txt`.
 2. Start `OutlookMcpManager.exe` once.
 3. Register the server in your MCP client with the path of that folder.
 
-If you move the folder later, register the client again and switch **Start with Windows** off and on, so both point
-to the new folder.
+If you move the folder later, the overview says so and **Register again** updates the clients. Switch **Start with
+Windows** off and on, so it points to the new folder too.
 
 ## Register in MCP clients
 
 The client always starts `OutlookMcp.exe`. It starts the Manager by itself if it is not running.
+
+The easy way: open the Manager (tray icon → **Open manager**), page **MCP clients**, and click **Register** on your
+client. On the first start the window opens there by itself. The manual way:
 
 **Claude Code** (path of the setup; for the portable zip use your folder):
 

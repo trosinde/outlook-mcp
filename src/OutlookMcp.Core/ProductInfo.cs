@@ -32,4 +32,7 @@ public static class ProductInfo
 
     /// <summary>Command-line switch the bridge passes when it starts the manager.</summary>
     public const string FromBridgeSwitch = "--from-bridge";
+
+    /// <summary>Tray "Restart": the new manager waits until the old one has exited.</summary>
+    public const string RestartSwitch = "--restart";
 }

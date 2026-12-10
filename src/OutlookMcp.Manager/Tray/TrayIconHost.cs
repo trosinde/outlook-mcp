@@ -24,6 +24,12 @@ internal sealed partial class TrayIconHost(App app, TrayViewModel viewModel, ILo
             // Left or right click opens the menu at the cursor (like the other MCP servers).
             _icon.TrayLeftMouseUp += (_, _) => _menu.ShowAtCursor();
             _icon.TrayRightMouseUp += (_, _) => _menu.ShowAtCursor();
+            // Double-click opens the window on Overview (ui spec: tray entry point).
+            _icon.TrayMouseDoubleClick += (_, _) =>
+            {
+                _menu.Hide();
+                viewModel.OpenManagerCommand.Execute(null);
+            };
             // No efficiency mode: Windows would throttle the process and slow down MCP answers.
             _icon.ForceCreate(enablesEfficiencyMode: false);
         }

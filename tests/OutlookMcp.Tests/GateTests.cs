@@ -38,6 +38,21 @@ public sealed class GateTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Long_text_is_shortened_in_the_dialog_and_kept_whole_for_view_in_window()
+    {
+        var body = string.Concat(Enumerable.Repeat("Zeile mit Text. ", 40));
+        var args = Mail();
+        args["body"] = body;
+
+        await _h.OkAsync("outlook_mail_send", args);
+
+        var request = Assert.Single(_h.Approvals.Requests);
+        Assert.EndsWith(" …", request.TextStart, StringComparison.Ordinal);
+        Assert.True(request.TextStart!.Length < body.Length);
+        Assert.Equal(body.Trim(), request.FullText?.Trim());
+    }
+
+    [Fact]
     public async Task Rejected_send_is_denied_by_user_and_nothing_is_sent()
     {
         _h.Approvals.Answer = ApprovalAnswer.Denied;
