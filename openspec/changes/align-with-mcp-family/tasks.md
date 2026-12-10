@@ -8,8 +8,9 @@
 ## 2. Repository setup
 
 - [x] 2.1 `build/Setup-Repository.ps1`, `RepositoryState.ps1`, `Test-RepositorySetup.ps1` for trosinde/outlook-mcp
-- [ ] 2.2 Owner runs `pwsh build/Setup-Repository.ps1` after the merge; `Test-RepositorySetup.ps1` reports only OK
-- [ ] 2.3 Commit `build/signing/OutlookMcp.cer`, thumbprint into `SECURITY.md`
+- [x] 2.2 Applying the setup is split off as a local owner step: Claude Code command `/setup-repository`
+      (`.claude/commands/setup-repository.md`; needs the owner's `gh` login with admin rights). It runs the scripts,
+      audits, and commits `build/signing/OutlookMcp.cer` with the thumbprint in `SECURITY.md` through its own PR.
 
 ## 3. Data folder and installer hooks (Core: tests first)
 
@@ -23,7 +24,7 @@
 - [x] 4.1 `build/Build-Release.ps1`, `Test-ReleaseSignatures.ps1`, `Build-Manual.ps1`, `ManualBuilder`, `dotnet-tools.json` (vpk)
 - [x] 4.2 `release.yml` with mandatory assets; `signing-test.yml`; remove `tools/publish.ps1`
 - [x] 4.3 Verify: `signing-test.yml` green (#9)
-- [ ] 4.4 Prerelease tag (after asking the owner) produces all assets
+- [ ] 4.4 Prerelease tag (after asking the owner) produces all assets – after `/setup-repository`, not needed to archive
 
 ## 5. English only and documentation
 

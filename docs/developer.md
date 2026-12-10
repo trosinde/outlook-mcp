@@ -197,4 +197,5 @@ pwsh build/Setup-Repository.ps1             # apply and audit
 pwsh build/Test-RepositorySetup.ps1         # audit only
 ```
 
-After the first run commit `build/signing/OutlookMcp.cer` and put its thumbprint into `SECURITY.md`.
+After the first run commit `build/signing/OutlookMcp.cer` and put its thumbprint into `SECURITY.md`. The Claude Code
+command `/setup-repository` does all of this step by step in a local session with the owner's `gh` login.

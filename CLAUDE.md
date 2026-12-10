@@ -70,7 +70,8 @@ Specs: `npx @fission-ai/openspec@1.17.0 validate --all --strict`. Licences: `pyt
   scripts change.
 - Local release build: `pwsh build/Build-Release.ps1 -Version 2.0.0-rc.1` → `artifacts/release/`.
 - Repository settings, ruleset and signing secrets: `pwsh build/Setup-Repository.ps1` (audit:
-  `build/Test-RepositorySetup.ps1`).
+  `build/Test-RepositorySetup.ps1`), or the command `/setup-repository` – local sessions with the owner's `gh` only;
+  cloud sessions cannot set rulesets or secrets.
 - Dependabot only for GitHub Actions; NuGet updates by hand (decision 0006).
 - CI status: `gh pr checks <nr> --repo trosinde/outlook-mcp`, failures: `gh run view <id> --log-failed`.
 
