@@ -110,6 +110,8 @@ internal static class Program
             }
 
             await SettleAsync();
+            ReplacePaths(window, fx.PlaceholderPaths);
+            await SettleAsync();
             shots[key] = await RenderDetachedAsync(window, 1120, key == PageKey.Vacation ? 900 : 760, Path.Combine(images, file));
         }
 
@@ -259,6 +261,42 @@ internal static class Program
         host.Child = null;
         window.Content = content;
         return shot;
+    }
+
+    /// <summary>Shows placeholder paths instead of the temporary folder of this run (texts only, nothing is written).</summary>
+    private static void ReplacePaths(DependencyObject root, IReadOnlyList<(string From, string To)> paths)
+    {
+        static string Swap(string text, IReadOnlyList<(string From, string To)> paths)
+        {
+            foreach (var (from, to) in paths)
+            {
+                text = text.Replace(from, to, StringComparison.OrdinalIgnoreCase);
+            }
+
+            return text;
+        }
+
+        var stack = new Stack<DependencyObject>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            var node = stack.Pop();
+            switch (node)
+            {
+                case TextBlock { Text: { Length: > 0 } text } block when Swap(text, paths) is var swapped && swapped != text:
+                    block.Text = swapped;
+                    break;
+                case TextBox { Text: { Length: > 0 } text } box when Swap(text, paths) is var swapped && swapped != text:
+                    box.Text = swapped;
+                    break;
+            }
+
+            var count = node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetChildrenCount(node) : 0;
+            for (var i = 0; i < count; i++)
+            {
+                stack.Push(VisualTreeHelper.GetChild(node, i));
+            }
+        }
     }
 
     private static async Task SettleAsync()
