@@ -1,3 +1,7 @@
+## 0. Approval
+
+- [x] 0.1 Owner approved the change on 2026-12-10, incl. mode Off by default, decline only what starts in the vacation, weekend-separated periods merged, German default template. Implementation starts after `align-with-mcp-family` is merged and archived.
+
 ## 1. Core (tests first)
 
 - [ ] 1.1 `VacationRule` matcher (category, tag, all-day, out of office) with tests

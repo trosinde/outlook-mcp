@@ -1,6 +1,6 @@
 # 0021 – Ferien-Absage als Hintergrundhelfer im Manager
 
-Datum: 2026-12-10 · Status: vorgeschlagen (Change `add-vacation-decline`)
+Datum: 2026-12-10 · Status: angenommen (Change `add-vacation-decline`, Owner-Freigabe 2026-12-10; umgesetzt nach `align-with-mcp-family`)
 
 ## Kontext
 Der Owner will Einladungen anderer während seiner Ferien automatisch absagen lassen, mit einem höflichen Text, der
