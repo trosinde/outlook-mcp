@@ -73,3 +73,11 @@ settings.json SHALL hold a section vacation_decline with mode, rules, look_ahead
 #### Scenario: Old settings file
 - **WHEN** the manager starts with a settings file without vacation_decline
 - **THEN** the helper is Off and the page shows the default rule and template
+
+### Requirement: Default sender
+
+settings.json SHALL have default_account, set on the Accounts page. A tool called without account SHALL use this account when it is visible, otherwise the Outlook default account.
+
+#### Scenario: Own default
+- **WHEN** default_account names a visible Exchange account and outlook_mail_send is called without account
+- **THEN** the mail is sent from that account
