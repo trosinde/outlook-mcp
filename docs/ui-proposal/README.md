@@ -1,0 +1,64 @@
+# UI proposal → WPF views
+
+Source: design canvas "Outlook MCP Manager – UI-Proposal" (https://claude.ai/artifact/8196XXjEWe5UGdDEyyFxtT),
+copied unchanged on 2026-12-10 (artboards as `*.dc.html`, layout in `canvas.json`). Names, addresses and numbers in
+square brackets are placeholders. The artboards keep their **German** texts; since decision 0018 the application is
+English only, so the English labels below are authoritative. The canvas stays the source of truth (CLAUDE.md); a
+change to it comes in as an OpenSpec change and is copied here again.
+
+| Artboard | Content | English page / element | Planned WPF view | State |
+|---|---|---|---|---|
+| `Main.dc.html` | 1 · Übersicht | Overview | `Views/OverviewView.xaml` | M4 |
+| `Konten.dc.html` | 2 · Konten | Accounts | `Views/AccountsView.xaml` | M4 |
+| `Clients.dc.html` | 3 · MCP-Clients | MCP clients | `Views/ClientsView.xaml` | M4 |
+| `Tools.dc.html` | 4 · Tools & Rechte | Tools & permissions | `Views/PermissionsView.xaml` | M4 (logic done in M3) |
+| `Protokoll.dc.html` | 5 · Protokoll | Log | `Views/LogView.xaml` | M4 |
+| `Einstellungen.dc.html` | 6 · Einstellungen | Settings | `Views/SettingsView.xaml` | M4 |
+| `Tray.dc.html` | 7 · Tray-Menü | Tray menu and icon | `Tray/TrayIconHost.cs` | partly (M1/M3) |
+| `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3) except "View in window" (needs the window, M4) |
+
+Frame of artboards 1–6 (title, navigation on the left, footer "User installation · no admin", "v… · Updates: …"):
+`MainWindow.xaml`.
+
+## Allowed / Ask / Blocked
+
+The three levels are implemented and tested since milestone 3; only the page to change them is missing (M4). Until
+then they are set in `settings.json` (manual, chapter "Settings, data and privacy").
+
+| Level (artboard) | Effect | Where in the code |
+|---|---|---|
+| Allowed (Erlaubt) | runs at once | `Policy/PolicyEngine.cs`, `Tools/ToolGate.cs` |
+| Ask (Nachfragen) | dialog and toast; no answer within the timeout (default 120 s) → `DENIED_BY_USER` | `ToolGate`, `Approvals/ApprovalService.cs` |
+| Blocked (Gesperrt) | not offered in `tools/list`; a call anyway → `DENIED_BY_POLICY` | `PolicyEngine.IsOffered` |
+
+Plus: Read only blocks every changing tool; "Always allow for this session" per tool until restart;
+`outlook_calendar_update` asks whenever attendees are affected, even when set to Allowed (Blocked stays blocked). Tests: `GateTests`, `PolicyTests`,
+`ApprovalProcessTests`, `ApprovalDialogTests`.
+
+## Completeness check (2026-12-10)
+
+Checked against `openspec/specs/` and the decisions. ✓ = covered by an artboard, ✗ = missing or outdated.
+
+| Requirement | Artboard | Result |
+|---|---|---|
+| Navigation with six pages (ui) | 1–6 | ✓ |
+| Overview: status, calls today, errors 24 h, open approvals, visible accounts, active clients (ui) | 1 | ✓ |
+| Overview: hint "new Outlook detected" (ui, scenario) | 1 | ✗ only the antivirus hint is drawn |
+| Overview: moved folder → hint with "register clients again" (ui) | – | ✗ no artboard |
+| Overview: error state "Outlook not reachable" / settings reset (tray: red) | – | ✗ only the ready state is drawn |
+| Accounts: mail and calendar visibility, default sender, connection test, shared mailboxes hidden (ui, permissions) | 2 | ✓ |
+| MCP clients: Claude Code, Claude Desktop, OpenCode, VS Code; register with backup; restore (ui) | 3 | ✓ |
+| First start: settings created, MCP clients page offers Claude Code (deployment) | 3 | ~ page exists, no first-start state drawn |
+| Tools & permissions: three levels per group, read only, timeout, session exceptions (ui, permissions) | 4 | ✓ |
+| Tools & permissions: override **per tool** in every group (permissions) | 4 | ✗ only `send` and `reply` are drawn as overrides |
+| Tools & permissions: timeout range 10–3600 s (configuration) | 4 | ~ only 60/120/300 s offered |
+| Log: filter, details, CSV export, link to the open approval (ui, audit-logging) | 5 | ✓ |
+| Log: details show subject in plain text | 5 | ~ matches the code (subject is stored), recipients only counted |
+| Settings: start with Windows, retention, log level, version and update (ui) | 6 | ✓ |
+| Settings: language DE/EN | 6 | ✗ outdated: dropped by decision 0018 |
+| Settings: data folder `%LOCALAPPDATA%\OutlookMcp` | 6 | ✗ outdated: `%LOCALAPPDATA%\OutlookMcpData` (decision 0020) |
+| Uninstall "remove everything" (former deployment text) | – | ✗ no artboard; change `align-with-mcp-family` drops it, the manual says which folders to delete |
+| Tray: status line, open settings on a page, read only, open approvals, log, autostart, restart, exit; green/yellow/red (ui) | 7 | ✓ drawn; code has status, read only, approvals, autostart, exit – the rest is M4 |
+| Approval: dialog and toast for the same request, session allow, countdown, "view in window" (permissions) | 8 | ✓ drawn; code has all but "view in window" |
+
+Open for the owner: fill the ✗ rows in the canvas before milestone 4, or decide them in the M4 change.
