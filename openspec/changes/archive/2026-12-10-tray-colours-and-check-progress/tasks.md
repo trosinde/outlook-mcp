@@ -13,5 +13,5 @@
 ## 3. Docs and close
 
 - [x] 3.1 Manual (Manager, vacation decline), CHANGELOG
-- [ ] 3.2 CI green; owner checks the menu and Check now on his computer
-- [ ] 3.3 After the merge: `openspec archive tray-colours-and-check-progress`
+- [x] 3.2 CI green; owner checks the menu and Check now on his computer
+- [x] 3.3 After the merge: `openspec archive tray-colours-and-check-progress`
