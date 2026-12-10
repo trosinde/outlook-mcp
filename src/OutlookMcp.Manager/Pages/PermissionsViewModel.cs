@@ -25,7 +25,7 @@ internal sealed partial class ToolRow(PermissionsViewModel page, ToolInfo tool) 
 {
     public string Name => tool.Name;
 
-    public IReadOnlyList<LevelChoice> Choices => LevelChoice.ForTool;
+    public IReadOnlyList<LevelChoice> Choices { get; } = LevelChoice.ForTool;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Differs))]
@@ -76,7 +76,7 @@ internal sealed partial class GroupRow : ObservableObject
 
     public IReadOnlyList<ToolRow> Tools { get; }
 
-    public IReadOnlyList<LevelChoice> Choices => LevelChoice.ForGroup;
+    public IReadOnlyList<LevelChoice> Choices { get; } = LevelChoice.ForGroup;
 
     [ObservableProperty]
     public partial LevelChoice Choice { get; set; } = LevelChoice.ForGroup[0];

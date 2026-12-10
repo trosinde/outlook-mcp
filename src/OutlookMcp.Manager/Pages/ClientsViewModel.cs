@@ -104,7 +104,7 @@ internal sealed partial class ClientsViewModel : ObservableObject, IPage
 
     public string ExePath => _setup.ExePath;
 
-    public IReadOnlyList<string> TryIt => ClientSetupService.TryIt;
+    public IReadOnlyList<string> TryIt { get; } = ClientSetupService.TryIt;
 
     [ObservableProperty]
     public partial bool ShowWelcome { get; private set; }

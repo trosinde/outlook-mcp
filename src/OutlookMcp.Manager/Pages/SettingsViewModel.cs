@@ -51,7 +51,7 @@ internal sealed partial class SettingsViewModel : ObservableObject, IPage
         new("debug", Strings.Text("LogLevelDebug")),
     ];
 
-    public string Version => McpSession.ServerVersion;
+    public string Version { get; } = McpSession.ServerVersion;
 
     public string UpdateText => Updates.StatusText;
 
