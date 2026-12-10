@@ -34,6 +34,8 @@ internal sealed partial class VacationDeclineService(
     private readonly Channel<bool> _trigger = Channel.CreateBounded<bool>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite });
     private readonly SemaphoreSlim _running = new(1, 1);
     private string _lastSnapshot = string.Empty;
+    private volatile bool _manualRequested;
+    private long _lastProgressTicks;
 
     /// <summary>Raised on a background thread after every run and when the schedule changes.</summary>
     public event EventHandler? Changed;
@@ -48,10 +50,26 @@ internal sealed partial class VacationDeclineService(
 
     public bool IsScanning { get; private set; }
 
+    /// <summary>Progress of the run in progress (null when idle); shown on the page while "Check now" runs.</summary>
+    public VacationProgress? Progress { get; private set; }
+
+    /// <summary>True when the last run was started by "Check now" (the page then reports its result).</summary>
+    public bool LastRunWasManual { get; private set; }
+
     public TimeZoneInfo Zone { get; } = TimeZoneInfo.Local;
 
-    /// <summary>Starts a run now (page "Check now", settings saved). Ignored while a run is in progress.</summary>
+    /// <summary>Starts a run now (settings saved). Ignored while a run is in progress.</summary>
     public void TriggerNow() => _trigger.Writer.TryWrite(true);
+
+    /// <summary>
+    /// Page "Check now": runs at once and reports progress. In mode Off it scans and lists periods and candidates,
+    /// but declines nothing.
+    /// </summary>
+    public void CheckNow()
+    {
+        _manualRequested = true;
+        TriggerNow();
+    }
 
     /// <summary>Tray switch: on restores the last mode (Report only the first time), off remembers it.</summary>
     public void SetEnabled(bool enabled) => settings.Update(s =>
@@ -122,18 +140,34 @@ internal sealed partial class VacationDeclineService(
 
     private async Task RunOnceAsync(CancellationToken cancellationToken)
     {
-        if (Runner() is not { } runner || !await _running.WaitAsync(0, cancellationToken).ConfigureAwait(false))
+        var manual = _manualRequested;
+        _manualRequested = false;
+        if (Runner() is not { } runner)
+        {
+            // Adapter not loaded yet: say so instead of doing nothing (the page waits for an answer).
+            var current = settings.Current;
+            LastResult = new VacationRunResult(
+                VacationRunStatus.Skipped, current.VacationDecline.EffectiveMode(current.ReadOnly), null, AdapterState.Unreachable);
+            LastRunWasManual = manual;
+            Changed?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        if (!await _running.WaitAsync(0, cancellationToken).ConfigureAwait(false))
         {
             return;
         }
 
         IsScanning = true;
+        LastRunWasManual = manual;
+        Progress = new VacationProgress(VacationScanPhase.Reading, 0, null, 0, 0);
         Changed?.Invoke(this, EventArgs.Empty);
         try
         {
-            var result = await runner.RunAsync(settings.Current, cancellationToken).ConfigureAwait(false);
+            var progress = new Relay(OnProgress);
+            var result = await runner.RunAsync(settings.Current, cancellationToken, progress, scanWhenOff: manual).ConfigureAwait(false);
             LastResult = result;
-            if (result.Status != VacationRunStatus.Off)
+            if (result.Status != VacationRunStatus.Off || result.Scan is not null)
             {
                 LastScan = time.GetUtcNow();
             }
@@ -148,7 +182,21 @@ internal sealed partial class VacationDeclineService(
         finally
         {
             IsScanning = false;
+            Progress = null;
             _running.Release();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Keeps the latest progress; tells the UI at most every 100 ms, on a new phase and at the end of a phase.</summary>
+    private void OnProgress(VacationProgress value)
+    {
+        var previous = Progress;
+        Progress = value;
+        var now = Environment.TickCount64;
+        if (previous?.Phase != value.Phase || value.Done == value.Total || now - Interlocked.Read(ref _lastProgressTicks) >= 100)
+        {
+            Interlocked.Exchange(ref _lastProgressTicks, now);
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -216,4 +264,9 @@ internal sealed partial class VacationDeclineService(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Vacation helper run failed")]
     private static partial void LogRunFailed(ILogger logger, Exception exception);
+
+    private sealed class Relay(Action<VacationProgress> report) : IProgress<VacationProgress>
+    {
+        public void Report(VacationProgress value) => report(value);
+    }
 }

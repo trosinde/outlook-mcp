@@ -1,17 +1,16 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Documents;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using H.NotifyIcon;
 using OutlookMcp.Core.Configuration;
 using OutlookMcp.Core.Tools;
 using OutlookMcp.Core.Vacation;
 using OutlookMcp.Manager.Approvals;
 using OutlookMcp.Manager.Platform;
+using OutlookMcp.Manager.Tray;
 using OutlookMcp.Manager.Vacation;
 
 namespace OutlookMcp.Screenshots;
@@ -96,23 +95,12 @@ internal static class Program
         var dialogShot = await RenderDetachedAsync(dialog, 480, null, Path.Combine(images, "approval.png"));
         dialog.CloseQuietly();
 
-        // Tray menu: the real ContextMenu of TrayResources.xaml, shown inside a plain host instead of the popup.
+        // Tray menu: the real TrayMenuWindow with placeholder data.
         var tray = fx.Tray();
+        var menuWindow = new TrayMenuWindow { DataContext = tray };
         await SettleAsync();
-        var resources = new ResourceDictionary { Source = new Uri("pack://application:,,,/OutlookMcpManager;component/Tray/TrayResources.xaml", UriKind.Absolute) };
-        var icon = (TaskbarIcon)resources["TrayIcon"];
-        var menu = icon.ContextMenu ?? throw new InvalidOperationException("Tray menu missing.");
-        icon.ContextMenu = null;
-        menu.DataContext = tray;
-        menu.Placement = PlacementMode.AbsolutePoint;
-        menu.HorizontalOffset = 40;
-        menu.VerticalOffset = 40;
-        menu.IsOpen = true;
-        await SettleAsync();
-        var trayShot = Render(menu);
-        Save(trayShot, Path.Combine(images, "tray.png"));
-        menu.IsOpen = false;
-        icon.Dispose();
+        var trayShot = await RenderDetachedAsync(menuWindow, 340, null, Path.Combine(images, "tray.png"));
+        menuWindow.Close();
 
         // README pictures (docs/assets): the same views on a light background, as in the other MCP servers.
         Save(Compose(1700, 930,

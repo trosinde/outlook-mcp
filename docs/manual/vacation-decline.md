@@ -58,6 +58,13 @@ right after you save the page, and when you click **Check now**. A check is skip
 new Outlook runs or Outlook shows its security prompt; the next check runs normally once Outlook is back. The helper
 never starts Outlook.
 
+**Check now** shows what happens: a progress bar with the number of appointments read and how many of them match a
+vacation rule, then the invitations in your vacation being checked (n of m) and handled. At the end a line says what
+it found, for example “Checked at 19:41: 214 appointments read, 2 match a vacation rule, 1 vacation period,
+3 invitations of others in them”, followed by what was declined or reported. If no appointment matches a rule, it
+says so – check the category or tag of your vacation entries. In mode **Off**, **Check now** still lists the periods
+and invitations it finds, but declines nothing. If Outlook is not ready, the line says why.
+
 ## Decline template
 
 The text comes from a template with placeholders. Click a placeholder below the text box to insert it at the cursor.

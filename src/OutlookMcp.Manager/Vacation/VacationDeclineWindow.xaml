@@ -30,6 +30,7 @@
   <Grid Margin="24,16,24,16">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
@@ -44,13 +45,40 @@
         <TextBlock Text="{x:Static res:Strings.VacationTitle}" FontSize="24" FontWeight="SemiBold" />
         <TextBlock Text="{x:Static res:Strings.VacationIntro}" Style="{StaticResource Hint}" />
       </StackPanel>
-      <Button Grid.Column="1" AutomationProperties.AutomationId="CheckNowButton" Content="{x:Static res:Strings.VacationCheckNow}"
+      <Button Grid.Column="1" AutomationProperties.AutomationId="CheckNowButton" Content="{Binding CheckButtonText}"
               Command="{Binding CheckNowCommand}" MinWidth="110" Margin="0,0,8,0" VerticalAlignment="Center" />
       <Button Grid.Column="2" AutomationProperties.AutomationId="SaveButton" Content="{x:Static res:Strings.VacationSave}"
               Command="{Binding SaveCommand}" MinWidth="110" VerticalAlignment="Center" Style="{DynamicResource AccentButtonStyle}" />
     </Grid>
 
-    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+    <!-- Feedback for "Check now": progress while the calendar is read and invitations are checked, then the result. -->
+    <StackPanel Grid.Row="1" Margin="0,0,0,12">
+      <StackPanel Visibility="{Binding IsChecking, Converter={StaticResource Visible}}">
+        <ProgressBar AutomationProperties.AutomationId="CheckProgress" AutomationProperties.Name="{Binding ProgressText}"
+                     Height="6" IsIndeterminate="{Binding IsProgressIndeterminate}"
+                     Value="{Binding ProgressValue, Mode=OneWay}" Maximum="{Binding ProgressMaximum, Mode=OneWay}" />
+        <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Hint}" Margin="0,6,0,0" AutomationProperties.AutomationId="ProgressText" />
+      </StackPanel>
+      <Border Padding="12,8" CornerRadius="4" BorderThickness="1" AutomationProperties.AutomationId="CheckResult"
+              BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Setter Property="Visibility" Value="Visible" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding ResultText}" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsChecking}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" />
+      </Border>
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="3*" />

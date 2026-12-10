@@ -61,6 +61,25 @@ internal static class Strings
 
     public static string VacationStatusRunning => Get(nameof(VacationStatusRunning));
 
+    public static string VacationResultOff => Get(nameof(VacationResultOff));
+
+    public static string VacationResultNoRules => Get(nameof(VacationResultNoRules));
+
+    public static string VacationCheckingButton => Get(nameof(VacationCheckingButton));
+
+    public static string VacationProgress(OutlookMcp.Core.Vacation.VacationProgress p) => p.Phase switch
+    {
+        OutlookMcp.Core.Vacation.VacationScanPhase.Reading => Format("VacationProgressReadingFormat", p.AppointmentsRead, p.VacationEntries),
+        OutlookMcp.Core.Vacation.VacationScanPhase.Checking => Format("VacationProgressCheckingFormat", p.Done, p.Total ?? 0),
+        _ => Format("VacationProgressDecliningFormat", p.Done, p.Total ?? 0),
+    };
+
+    public static string VacationResult(string time, int read, int entries, int periods, int invitations) =>
+        Format("VacationResultFormat", time, read, entries, periods, invitations);
+
+    public static string VacationResultActions(int declined, int reported, int rejected, int failed) =>
+        Format("VacationResultActionsFormat", declined, reported, rejected, failed);
+
     public static string VacationReadOnlyHint => Get(nameof(VacationReadOnlyHint));
 
     public static string VacationRules => Get(nameof(VacationRules));
@@ -134,6 +153,13 @@ internal static class Strings
     public static string Health(OutlookMcp.Core.Stores.AdapterState? state) => Get("Health_" + (state?.ToString() ?? "Checking"));
 
     public static string Mode(OutlookMcp.Core.Configuration.VacationMode mode) => Get("Mode_" + mode);
+
+    /// <summary>Short Outlook state for the pill in the tray menu ("OK", "Not running" …).</summary>
+    public static string HealthShort(OutlookMcp.Core.Stores.AdapterState? state) => Get("HealthShort_" + (state?.ToString() ?? "Checking"));
+
+    public static string TrayOutlookRow => Get(nameof(TrayOutlookRow));
+
+    public static string TrayVacationRow => Get(nameof(TrayVacationRow));
 
     public static string RuleKind(OutlookMcp.Core.Configuration.VacationRuleKind kind) => Get("RuleKind_" + kind);
 

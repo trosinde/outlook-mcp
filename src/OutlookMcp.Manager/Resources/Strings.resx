@@ -49,6 +49,16 @@
   <data name="Health_NoProfile" xml:space="preserve"><value>Outlook has no profile open</value></data>
   <data name="Health_SecurityPrompt" xml:space="preserve"><value>Outlook asks for access – answer the prompt in Outlook</value></data>
   <data name="Health_Unreachable" xml:space="preserve"><value>Outlook does not answer – close open dialogs in Outlook</value></data>
+  <data name="HealthShort_Checking" xml:space="preserve"><value>Checking</value></data>
+  <data name="HealthShort_Ready" xml:space="preserve"><value>OK</value></data>
+  <data name="HealthShort_NotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="HealthShort_NotRunning" xml:space="preserve"><value>Not running</value></data>
+  <data name="HealthShort_NewOutlookOnly" xml:space="preserve"><value>New Outlook</value></data>
+  <data name="HealthShort_NoProfile" xml:space="preserve"><value>No profile</value></data>
+  <data name="HealthShort_SecurityPrompt" xml:space="preserve"><value>Prompt open</value></data>
+  <data name="HealthShort_Unreachable" xml:space="preserve"><value>No answer</value></data>
+  <data name="TrayOutlookRow" xml:space="preserve"><value>Classic Outlook</value></data>
+  <data name="TrayVacationRow" xml:space="preserve"><value>Vacation decline</value></data>
   <data name="Mode_Off" xml:space="preserve"><value>Off</value></data>
   <data name="Mode_ReportOnly" xml:space="preserve"><value>Report only</value></data>
   <data name="Mode_Ask" xml:space="preserve"><value>Ask</value></data>
@@ -70,6 +80,14 @@
   <data name="VacationStatusFormat" xml:space="preserve"><value>Last check {0} · next {1} · {2} declined today</value></data>
   <data name="VacationStatusSkippedFormat" xml:space="preserve"><value>Last check skipped: {0}</value></data>
   <data name="VacationStatusRunning" xml:space="preserve"><value>Checking …</value></data>
+  <data name="VacationProgressReadingFormat" xml:space="preserve"><value>Reading the calendar … {0} appointments read · {1} match a vacation rule</value></data>
+  <data name="VacationProgressCheckingFormat" xml:space="preserve"><value>Checking invitations in your vacation … {0} of {1}</value></data>
+  <data name="VacationProgressDecliningFormat" xml:space="preserve"><value>Handling invitations … {0} of {1}</value></data>
+  <data name="VacationResultFormat" xml:space="preserve"><value>Checked at {0}: {1} appointments read, {2} match a vacation rule, {3} vacation periods, {4} invitations of others in them.</value></data>
+  <data name="VacationResultActionsFormat" xml:space="preserve"><value>{0} declined · {1} reported · {2} rejected · {3} failed</value></data>
+  <data name="VacationResultOff" xml:space="preserve"><value>Mode is Off: nothing was declined. Choose a mode and save to let the helper act.</value></data>
+  <data name="VacationResultNoRules" xml:space="preserve"><value>No rule matched any appointment. Check the category or tag of your vacation entries.</value></data>
+  <data name="VacationCheckingButton" xml:space="preserve"><value>Checking …</value></data>
   <data name="VacationReadOnlyHint" xml:space="preserve"><value>Read only is on: the helper only reports.</value></data>
   <data name="VacationRules" xml:space="preserve"><value>Detect vacation</value></data>
   <data name="VacationAddRule" xml:space="preserve"><value>+ Rule</value></data>

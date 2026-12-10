@@ -8,6 +8,7 @@ namespace OutlookMcp.Manager.Tray;
 internal sealed partial class TrayIconHost(App app, TrayViewModel viewModel, ILogger<TrayIconHost> logger) : IDisposable
 {
     private TaskbarIcon? _icon;
+    private TrayMenuWindow? _menu;
 
     /// <summary>
     /// Shows the icon. Without a taskbar (no shell, Explorer restarting, CI) the server keeps running;
@@ -19,6 +20,10 @@ internal sealed partial class TrayIconHost(App app, TrayViewModel viewModel, ILo
         {
             _icon = (TaskbarIcon)app.FindResource("TrayIcon");
             _icon.DataContext = viewModel;
+            _menu = new TrayMenuWindow { DataContext = viewModel };
+            // Left or right click opens the menu at the cursor (like the other MCP servers).
+            _icon.TrayLeftMouseUp += (_, _) => _menu.ShowAtCursor();
+            _icon.TrayRightMouseUp += (_, _) => _menu.ShowAtCursor();
             // No efficiency mode: Windows would throttle the process and slow down MCP answers.
             _icon.ForceCreate(enablesEfficiencyMode: false);
         }
@@ -28,7 +33,11 @@ internal sealed partial class TrayIconHost(App app, TrayViewModel viewModel, ILo
         }
     }
 
-    public void Dispose() => _icon?.Dispose();
+    public void Dispose()
+    {
+        _menu?.Close();
+        _icon?.Dispose();
+    }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Tray icon could not be created; the server keeps running")]
     private static partial void LogTrayFailed(ILogger logger, Exception exception);

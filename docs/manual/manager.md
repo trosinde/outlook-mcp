@@ -31,16 +31,19 @@ to be reset, the menu says so.
 
 ![Tray menu with Outlook state and the vacation helper](images/tray.png)
 
+The menu opens with a left or right click on the icon. Coloured dots show the state at a glance: green = OK,
+yellow = needs your attention, red = cannot be used, grey = off.
+
 | Entry | What it does |
 |---|---|
-| Status line | Ready, number of active clients, or pending approvals |
-| **Pending approvals (n)** | Brings all open approval dialogs to the front |
-| **Read only** | Blocks every tool that changes something. Clients are told at once and no longer see those tools. The vacation helper only reports. |
-| Vacation decline line | Mode of the [vacation helper](vacation-decline.md), last check, declines today |
-| **Vacation decline on** | Switches the vacation helper on (last mode) or off |
-| **Vacation decline…** | Opens the page of the vacation helper |
-| **Recent declines** | Opens the same page; it lists the last declines from the audit log |
-| **Start with Windows** | Starts the Manager in the tray when you sign in (registry `HKCU\…\Run`, off by default) |
+| Title and status line | Dot in the colour of the tray icon, then ready, number of active clients, pending approvals or what is wrong with Outlook |
+| **Classic Outlook** | State of the Outlook connection as a coloured label: **OK**, **Not running**, **New Outlook**, **Not installed**, **No profile**, **Prompt open** or **No answer** |
+| **Vacation decline** | Mode of the [vacation helper](vacation-decline.md) as a coloured label (**Automatic** green, **Ask** yellow, **Report only** and **Off** grey), below it the last check and the declines today – or the progress while it checks. Click to open its page. |
+| **Pending approvals (n)** | Brings all open approval dialogs to the front; a yellow label shows how many are waiting |
+| **Read only** ✓ | Blocks every tool that changes something. Clients are told at once and no longer see those tools. The vacation helper only reports. |
+| **Vacation decline on** ✓ | Switches the vacation helper on (last mode) or off |
+| **Recent declines** | Opens the page of the vacation helper; it lists the last declines from the audit log |
+| **Start with Windows** ✓ | Starts the Manager in the tray when you sign in (registry `HKCU\…\Run`, off by default) |
 | **Exit** | Stops the Manager. Clients get no answers until the next client start launches it again. |
 
 ## Approvals

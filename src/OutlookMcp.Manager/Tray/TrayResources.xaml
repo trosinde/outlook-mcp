@@ -1,14 +1,12 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:tb="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
-                    xmlns:core="clr-namespace:OutlookMcp.Core;assembly=OutlookMcp.Core"
-                    xmlns:health="clr-namespace:OutlookMcp.Core.Health;assembly=OutlookMcp.Core"
-                    xmlns:res="clr-namespace:OutlookMcp.Manager.Resources">
-  <!-- UI template screen 7 plus Outlook health and the vacation helper (change add-vacation-decline). -->
+                    xmlns:health="clr-namespace:OutlookMcp.Core.Health;assembly=OutlookMcp.Core">
+  <!-- UI template screen 7 plus Outlook health and the vacation helper. The menu is TrayMenuWindow (coloured states, like the other MCP servers). -->
   <tb:TaskbarIcon x:Key="TrayIcon"
                   x:Shared="False"
                   ToolTipText="{Binding ToolTip}"
-                  MenuActivation="LeftOrRightClick">
+                  NoLeftClickDelay="True">
     <tb:TaskbarIcon.Style>
       <Style TargetType="tb:TaskbarIcon">
         <Setter Property="IconSource" Value="pack://application:,,,/OutlookMcpManager;component/Assets/tray-ready.ico" />
@@ -23,56 +21,5 @@
         </Style.Triggers>
       </Style>
     </tb:TaskbarIcon.Style>
-    <tb:TaskbarIcon.ContextMenu>
-      <ContextMenu MinWidth="300">
-        <MenuItem Focusable="False" StaysOpenOnClick="True" IsTabStop="False">
-          <MenuItem.Header>
-            <StackPanel Margin="0,2">
-              <TextBlock FontWeight="SemiBold" Text="{x:Static core:ProductInfo.DisplayName}" />
-              <TextBlock FontSize="12" Text="{Binding StatusText}" />
-              <TextBlock FontSize="12" Text="{x:Static res:Strings.TraySettingsBroken}" TextWrapping="Wrap" MaxWidth="260">
-                <TextBlock.Style>
-                  <Style TargetType="TextBlock">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding SettingsWereBroken}" Value="True">
-                        <Setter Property="Visibility" Value="Visible" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </TextBlock.Style>
-              </TextBlock>
-            </StackPanel>
-          </MenuItem.Header>
-        </MenuItem>
-        <Separator />
-        <MenuItem Header="{x:Static res:Strings.TrayReadOnly}"
-                  IsChecked="{Binding IsReadOnly, Mode=OneWay}"
-                  Command="{Binding ToggleReadOnlyCommand}" />
-        <MenuItem Header="{Binding PendingText}"
-                  Command="{Binding ShowApprovalsCommand}"
-                  IsEnabled="{Binding HasPendingApprovals}" />
-        <Separator />
-        <MenuItem Focusable="False" StaysOpenOnClick="True" IsTabStop="False">
-          <MenuItem.Header>
-            <StackPanel Margin="0,2">
-              <TextBlock FontWeight="SemiBold" Text="{Binding VacationText}" />
-              <TextBlock FontSize="12" Text="{Binding VacationDetail}" />
-            </StackPanel>
-          </MenuItem.Header>
-        </MenuItem>
-        <MenuItem Header="{x:Static res:Strings.TrayVacationOn}"
-                  IsChecked="{Binding IsVacationOn, Mode=OneWay}"
-                  Command="{Binding ToggleVacationCommand}" />
-        <MenuItem Header="{x:Static res:Strings.TrayVacationOpen}" Command="{Binding OpenVacationCommand}" />
-        <MenuItem Header="{x:Static res:Strings.TrayVacationRecent}" Command="{Binding OpenVacationCommand}" />
-        <Separator />
-        <MenuItem Header="{x:Static res:Strings.TrayAutostart}"
-                  IsChecked="{Binding IsAutostartEnabled, Mode=OneWay}"
-                  Command="{Binding ToggleAutostartCommand}" />
-        <Separator />
-        <MenuItem Header="{x:Static res:Strings.TrayExit}" Command="{Binding ExitCommand}" />
-      </ContextMenu>
-    </tb:TaskbarIcon.ContextMenu>
   </tb:TaskbarIcon>
 </ResourceDictionary>
