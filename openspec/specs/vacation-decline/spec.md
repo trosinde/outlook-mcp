@@ -1,0 +1,82 @@
+# vacation-decline Specification
+
+## Purpose
+Background helper in the Manager that declines invitations of others starting in the owner's vacation, with rules, modes, an editable template and an audit trail (change add-vacation-decline, decision 0021).
+
+## Requirements
+
+### Requirement: Vacation entries by rules
+
+The manager SHALL treat an appointment as a vacation entry when the user is its organizer, it has no other attendees and at least one configured rule matches. A rule SHALL match by Outlook category (exact name, case-insensitive) or by a tag contained in subject or body (case-insensitive), optionally only for all-day appointments and/or busy status out of office. The default rule SHALL be the category Ferien.
+
+#### Scenario: Category
+- **WHEN** the user has an all-day appointment "Sommer" with category Ferien from 2027-07-12 to 2027-07-23
+- **THEN** 2027-07-12 to 2027-07-23 is a vacation period
+
+#### Scenario: Tag with extra condition
+- **WHEN** a rule has the tag #ferien and all-day only, and a one-hour meeting is titled "Planung #ferien"
+- **THEN** the meeting is not a vacation entry
+
+### Requirement: Vacation periods are merged
+
+Overlapping, touching and weekend-separated vacation entries SHALL form one period.
+
+#### Scenario: Two weeks across a weekend
+- **WHEN** vacation entries cover Monday to Friday of one week and Monday to Friday of the next
+- **THEN** there is one period from the first Monday to the second Friday and the return date is the Monday after
+
+### Requirement: Only invitations of others are declined
+
+A candidate SHALL be a meeting occurrence that starts inside a vacation period, whose organizer is someone else, that the user has not declined yet, that lies within the look-ahead (default 90 days, 7 to 366) and in the default calendar of a visible account, and that was not handled before. Own appointments, own meetings and occurrences that only end inside the period SHALL never be candidates. Occurrences of a series SHALL be declined one by one, never the whole series.
+
+#### Scenario: Own meeting
+- **WHEN** the user organizes a meeting during his vacation
+- **THEN** it is not declined and not reported
+
+#### Scenario: Series
+- **WHEN** a weekly series of someone else has two occurrences in the vacation
+- **THEN** exactly those two occurrences are declined and the other occurrences stay accepted
+
+### Requirement: Modes of the helper
+
+The helper SHALL have the modes Off (default), Report only, Ask and Automatic, independent of the level of outlook_calendar_decline for MCP clients. Report only SHALL list candidates without sending. Ask SHALL show the approval pop-up and a toast per candidate. Automatic SHALL decline without asking. While Read only is on, every mode except Off SHALL behave like Report only.
+
+#### Scenario: Read only wins
+- **WHEN** the mode is Automatic and Read only is switched on
+- **THEN** candidates are reported and nothing is declined
+
+### Requirement: Editable decline text on approval
+
+In mode Ask the pop-up SHALL show the invitation (organizer, subject, start, vacation period) and the rendered decline text in an editable field. Approve SHALL send the text as shown, Reject SHALL mark the occurrence as handled without sending, and a timeout SHALL leave it for a later scan with at most one pop-up per occurrence and day.
+
+#### Scenario: Edited text
+- **WHEN** the user changes the text in the pop-up and clicks Approve
+- **THEN** the decline response contains the changed text and the audit entry has text_edited true
+
+#### Scenario: Reject
+- **WHEN** the user clicks Reject
+- **THEN** nothing is sent and the occurrence is not offered again
+
+### Requirement: Decline template
+
+The decline text SHALL come from a template in the settings with the placeholders {organizer}, {organizer_first_name}, {subject}, {start}, {vacation_start}, {vacation_end}, {return_date}, {my_name} and {invitation_excerpt}. A default template in the owner's wording SHALL be present and editable; "Restore default" SHALL bring it back. Unknown placeholders SHALL stay as written and the page SHALL warn about them.
+
+#### Scenario: Placeholders
+- **WHEN** Max Muster invites to "Review" on 2027-07-14 10:00 and the vacation lasts 2027-07-12 to 2027-07-23
+- **THEN** the text names Max, "Review", 14.07.2027 10:00, 12.07.2027 to 23.07.2027 and return 26.07.2027
+
+### Requirement: No double handling
+
+Handled occurrences (declined, rejected, failed three times) SHALL be remembered in the audit database so that a restart never declines or asks twice.
+
+#### Scenario: Restart
+- **WHEN** an occurrence was declined and the manager restarts
+- **THEN** the next scan neither declines nor reports it again
+
+### Requirement: Regular scan without disturbing Outlook
+
+The helper SHALL scan 30 seconds after start and then every 15 minutes (5 to 240), never in parallel, and SHALL skip a scan while Outlook is not reachable or a security prompt is open. It SHALL never start Outlook.
+
+#### Scenario: Outlook closed
+- **WHEN** Outlook is closed at the time of a scan
+- **THEN** the scan is skipped, nothing is logged as error, and the next scan runs normally once Outlook is back

@@ -5,6 +5,8 @@ come from the Git tag.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 - Vacation decline (OpenSpec change `add-vacation-decline`, decision 0021): the Manager declines invitations of others
   that start in your vacation. Vacation by rules (category or tag, optionally all-day / out of office only; default
@@ -64,5 +66,6 @@ come from the Git tag.
 - `OutlookMcpManager.exe` with tray icon, one instance per user, pipe for the own user only, MCP server and file log.
 - Tray menu "Start with Windows" (HKCU\…\Run) and "Exit".
 
-[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/trosinde/outlook-mcp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/trosinde/outlook-mcp/releases/tag/v0.2.0
