@@ -10,8 +10,8 @@ Work step by step and stop at the first failure; report what failed and the exac
 
 1. **Preconditions** – check, do not install anything without asking:
    - `pwsh --version` is 7 or later.
-   - `gh auth status` shows the account `trosinde` and the scopes `repo` and `admin:org` are not required, but
-     `gh api repos/trosinde/outlook-mcp --jq .permissions.admin` must print `true`.
+   - `gh auth status` shows the account `trosinde`, and
+     `gh api repos/trosinde/outlook-mcp --jq .permissions.admin` prints `true`.
    - The working tree is clean (`git status --porcelain` is empty) and `build/Setup-Repository.ps1` exists
      (it arrives with PR #9; if `main` does not have it yet, check out `chore/align-with-mcp-family`).
 2. **Dry run**: `pwsh ./build/Setup-Repository.ps1 -WhatIf`. Show the owner the list of changes it would make and ask
