@@ -75,12 +75,12 @@ a{color:#005FB8}a:hover{color:#003E92}
           <section class="card" aria-label="Start">
             <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Mit Windows starten</span><span class="fn">Eintrag unter HKCU\…\Run, ohne Admin-Rechte</span></div><button class="sw swon" type="button" role="switch" aria-checked="true" aria-label="Mit Windows starten"></button></div>
             <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Beim Start im Infobereich bleiben</span><span class="fn">Fenster nur bei Doppelklick auf das Tray-Icon</span></div><button class="sw swon" type="button" role="switch" aria-checked="true" aria-label="Im Infobereich starten"></button></div>
-            <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Sprache</span><span class="fn">Neustart des Fensters nötig</span></div><select class="inp" aria-label="Sprache"><option>Deutsch</option><option>English</option></select></div>
+            <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Einstellungen</span><span class="fn mono">%APPDATA%\OutlookMcp\settings.json</span></div><button class="btn" type="button">Ordner öffnen</button></div>
           </section>
           <section class="card" aria-label="Protokoll und Log">
             <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Protokoll aufbewahren</span><span class="fn">Ältere Einträge werden täglich gelöscht</span></div><select class="inp" aria-label="Aufbewahrung"><option>30 Tage</option><option>7 Tage</option><option>90 Tage</option></select></div>
             <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Log-Level</span><span class="fn">Debug schreibt Mailinhalte und springt nach 24 h auf Information zurück</span></div><select class="inp" aria-label="Log-Level"><option>Information</option><option>Warning</option><option>Debug</option></select></div>
-            <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Datenordner</span><span class="fn">%LOCALAPPDATA%\OutlookMcp</span></div><button class="btn" type="button">Öffnen</button></div>
+            <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span class="lbl">Datenordner</span><span class="fn">Protokoll und Log · <span class="mono">%LOCALAPPDATA%\OutlookMcpData</span></span></div><button class="btn" type="button">Öffnen</button></div>
           </section>
         </div>
         <section class="card" aria-label="Version und Update" style="width: 290px; flex-shrink: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
@@ -90,7 +90,7 @@ a{color:#005FB8}a:hover{color:#003E92}
           <label class="lbl" for="src">Update-Quelle</label>
           <input class="inp mono" id="src" value="[Ordner oder GitHub-Releases]">
           <div style="display: flex; gap: 8px"><button class="btn" type="button">Jetzt prüfen</button><button class="sw swon" type="button" role="switch" aria-checked="true" aria-label="Automatisch prüfen"></button><span class="fn">automatisch</span></div>
-          <span class="fn">Deinstallation über Windows-Einstellungen › Apps.</span>
+          <span class="fn">Deinstallation über Windows-Einstellungen › Apps. Einstellungen und Protokoll bleiben; wer alles entfernen will, löscht danach die beiden Ordner links.</span>
         </section>
       </div>
     </main>

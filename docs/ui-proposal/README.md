@@ -1,7 +1,8 @@
 # UI proposal → WPF views
 
 Source: design canvas "Outlook MCP Manager – UI-Proposal" (https://claude.ai/artifact/8196XXjEWe5UGdDEyyFxtT),
-copied unchanged on 2026-12-10 (artboards as `*.dc.html`, layout in `canvas.json`). Names, addresses and numbers in
+copied on 2026-12-10 after the completeness check below was filled in the canvas (artboards as `*.dc.html`,
+layout in `canvas.json`). Names, addresses and numbers in
 square brackets are placeholders. The artboards keep their **German** texts; since decision 0018 the application is
 English only, so the English labels below are authoritative. The canvas stays the source of truth (CLAUDE.md); a
 change to it comes in as an OpenSpec change and is copied here again.
@@ -16,6 +17,8 @@ change to it comes in as an OpenSpec change and is copied here again.
 | `Einstellungen.dc.html` | 6 · Einstellungen | Settings | `Views/SettingsView.xaml` | M4 |
 | `Tray.dc.html` | 7 · Tray-Menü | Tray menu and icon | `Tray/TrayIconHost.cs` | partly (M1/M3) |
 | `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3) except the first lines of the mail text and "View in window" (M4) |
+| `Erststart.dc.html` | 9 · Erster Start | MCP clients page on first start (welcome banner, "Register Claude Code") | `Views/ClientsView.xaml` | M4 |
+| `Zustaende.dc.html` | 10 · Übersicht: Störung und Hinweise | Overview with "Outlook not reachable", "New Outlook detected", "Program folder moved → Register clients again" | `Views/OverviewView.xaml` | M4 |
 
 Frame of artboards 1–6 (title, navigation on the left, footer "User installation · no admin", "v… · Updates: …"):
 `MainWindow.xaml`.
@@ -37,28 +40,28 @@ Plus: Read only blocks every changing tool; "Always allow for this session" per 
 
 ## Completeness check (2026-12-10)
 
-Checked against `openspec/specs/` and the decisions. ✓ = covered by an artboard, ✗ = missing or outdated.
+Checked against `openspec/specs/` and the decisions; the gaps were filled in the canvas the same day (artboards
+4, 6, 9, 10 and the orange note).
 
 | Requirement | Artboard | Result |
 |---|---|---|
 | Navigation with six pages (ui) | 1–6 | ✓ |
 | Overview: status, calls today, errors 24 h, open approvals, visible accounts, active clients (ui) | 1 | ✓ |
-| Overview: hint "new Outlook detected" (ui, scenario) | 1 | ✗ only the antivirus hint is drawn |
-| Overview: moved folder → hint with "register clients again" (ui) | – | ✗ no artboard |
-| Overview: error state "Outlook not reachable" / settings reset (tray: red) | – | ✗ only the ready state is drawn |
+| Overview: hint "new Outlook detected" (ui, scenario) | 10 | ✓ added |
+| Overview: moved folder → hint with "register clients again" (ui) | 10 | ✓ added |
+| Overview: error state "Outlook not reachable" (tray: red) | 10 | ✓ added |
 | Accounts: mail and calendar visibility, default sender, connection test, shared mailboxes hidden (ui, permissions) | 2 | ✓ |
 | MCP clients: Claude Code, Claude Desktop, OpenCode, VS Code; register with backup; restore (ui) | 3 | ✓ |
-| First start: settings created, MCP clients page offers Claude Code (deployment) | 3 | ~ page exists, no first-start state drawn |
-| Tools & permissions: three levels per group, read only, timeout, session exceptions (ui, permissions) | 4 | ✓ |
-| Tools & permissions: override **per tool** in every group (permissions) | 4 | ✗ only `send` and `reply` are drawn as overrides |
-| Tools & permissions: timeout range 10–3600 s (configuration) | 4 | ~ only 60/120/300 s offered |
+| First start: settings created, MCP clients page offers Claude Code (deployment) | 9 | ✓ added |
+| Tools & permissions: Allowed / Ask / Blocked per group, read only, timeout, session exceptions (ui, permissions) | 4 | ✓ |
+| Tools & permissions: override **per tool** in every group (permissions) | 4 | ✓ added: expand a group, "differs" badge, ↺ back to the group |
+| Tools & permissions: timeout range 10–3600 s (configuration) | 4 | ✓ added: own value |
 | Log: filter, details, CSV export, link to the open approval (ui, audit-logging) | 5 | ✓ |
-| Log: details show subject in plain text | 5 | ~ matches the code (subject is stored), recipients only counted |
 | Settings: start with Windows, retention, log level, version and update (ui) | 6 | ✓ |
-| Settings: language DE/EN | 6 | ✗ outdated: dropped by decision 0018 |
-| Settings: data folder `%LOCALAPPDATA%\OutlookMcp` | 6 | ✗ outdated: `%LOCALAPPDATA%\OutlookMcpData` (decision 0020) |
-| Uninstall "remove everything" (former deployment text) | – | ✗ no artboard; change `align-with-mcp-family` drops it, the manual says which folders to delete |
+| Settings: no language choice (decision 0018) | 6 | ✓ removed |
+| Settings: data folder `%LOCALAPPDATA%\OutlookMcpData`, settings folder `%APPDATA%\OutlookMcp` (decision 0020) | 6 | ✓ corrected |
+| Uninstall keeps settings and audit log; "remove everything" = delete both folders (change `align-with-mcp-family`) | 6 | ✓ hint added |
 | Tray: status line, open settings on a page, read only, open approvals, log, autostart, restart, exit; green/yellow/red (ui) | 7 | ✓ drawn; code has status, read only, approvals, autostart, exit – the rest is M4 |
-| Approval: dialog and toast for the same request, session allow, countdown, "view in window" (permissions) | 8 | ✓ drawn; code lacks the mail text preview and "view in window" |
+| Approval: dialog and toast for the same request, session allow, countdown, "view in window" (permissions) | 8 | ✓ drawn; code lacks the mail text preview and "view in window" (M4) |
 
-Open for the owner: fill the ✗ rows in the canvas before milestone 4, or decide them in the M4 change.
+Remaining work is code, not design: milestone 4 builds artboards 1–6, 9, 10 and completes 7 and 8.
