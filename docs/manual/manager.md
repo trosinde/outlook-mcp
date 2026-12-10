@@ -40,7 +40,7 @@ yellow = needs your attention, red = cannot be used, grey = off.
 | **Classic Outlook** | State of the Outlook connection as a coloured label: **OK**, **Not running**, **New Outlook**, **Not installed**, **No profile**, **Prompt open** or **No answer** |
 | **Vacation decline** | Mode of the [vacation helper](vacation-decline.md) as a coloured label (**Automatic** green, **Ask** yellow, **Report only** and **Off** grey), below it the last check and the declines today – or the progress while it checks. Click to open its page in the window. |
 | **Open manager** | Opens the [main window](#main-window) on Overview (also: double-click on the icon) |
-| **Accounts · Tools & permissions · MCP clients · Log** | Open the window directly on that page |
+| **Accounts · Tools & permissions · MCP clients · Log · Vacation decline** | Open the window directly on that page |
 | **Pending approvals (n)** | Brings all open approval dialogs to the front; a yellow label shows how many are waiting |
 | **Read only** ✓ | Blocks every tool that changes something. Clients are told at once and no longer see those tools. The vacation helper only reports. |
 | **Vacation decline on** ✓ | Switches the vacation helper on (last mode) or off |
@@ -78,6 +78,18 @@ Closing the window only hides it; the server keeps running. Every setting can be
 | **Log** | All calls and helper actions, newest first. Filter by text, tool, client, result (OK, errors, denied) and period; details of the selected entry; **Export CSV**. No mail text is stored. |
 | **Vacation decline** | The [vacation helper](vacation-decline.md). |
 | **Settings** | Start with Windows, how long audit entries are kept, log level (Debug ends after 24 hours), version, **Check for updates** and **Install update**, the folders of program, settings and logs. |
+
+![Page Overview: Outlook and server state, calls and errors, open approvals, visible accounts, clients seen today](images/page-overview.png)
+
+![Page Accounts: mailboxes with switches for Mail and Calendar and the default sender](images/page-accounts.png)
+
+![Page MCP clients: Claude Code, Claude Desktop, VS Code and OpenCode with Register, Remove and Copy prompt](images/page-clients.png)
+
+![Page Tools & permissions: groups with Allowed, Ask or Blocked, one group expanded](images/page-permissions.png)
+
+![Page Log: calls with filters and the details of the selected entry](images/page-log.png)
+
+![Page Settings: start with Windows, retention, log level, version and updates](images/page-settings.png)
 
 The footer shows whether this is the user installation or the portable zip, the version and the update state. The
 installed version checks GitHub for a new release at start and every 6 hours; **Install update** downloads it, keeps

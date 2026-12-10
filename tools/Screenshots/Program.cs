@@ -21,7 +21,7 @@ namespace OutlookMcp.Screenshots;
 /// Renders the real Manager views with placeholder data (see <see cref="Fixture"/>) to docs/manual/images/*.png.
 /// Usage: OutlookMcp.Screenshots.exe [repository root]. Exit code 1 when a view fails to render.
 /// </summary>
-internal static class Program
+internal static partial class Program
 {
     /// <summary>Pixels per DIP: 2 gives sharp images; the manual shows them at half size.</summary>
     private const double Scale = 2.0;
@@ -103,6 +103,7 @@ internal static class Program
                     break;
                 case LogViewModel log:
                     await Fixture.WaitAsync(() => log.Rows.Count > 0, "log rows");
+                    log.Selected = log.Rows.FirstOrDefault(r => r.Tool == "outlook_mail_send") ?? log.Rows[0];
                     break;
                 case PermissionsViewModel permissions:
                     permissions.Groups[2].IsExpanded = true;
@@ -110,7 +111,7 @@ internal static class Program
             }
 
             await SettleAsync();
-            shots[key] = await RenderDetachedAsync(window, 1120, key == PageKey.Vacation ? 830 : 760, Path.Combine(images, file));
+            shots[key] = await RenderDetachedAsync(window, key == PageKey.Log ? 1400 : 1120, key == PageKey.Vacation ? 900 : 760, Path.Combine(images, file));
         }
 
         window.AllowClose = true;
@@ -253,6 +254,8 @@ internal static class Program
             SizeToContent = height is null ? SizeToContent.Height : SizeToContent.Manual,
         };
         await SettleAsync();
+        ReplacePaths(host);
+        await SettleAsync();
         var shot = Render(host);
         Save(shot, path);
         source.RootVisual = null;
@@ -260,6 +263,46 @@ internal static class Program
         window.Content = content;
         return shot;
     }
+
+    /// <summary>
+    /// Shows placeholder paths instead of the temporary folder of this run (texts only, nothing is written). Matched by
+    /// pattern: the runner reports its temp folder with a short 8.3 name, the views with the long one.
+    /// </summary>
+    private static void ReplacePaths(DependencyObject root)
+    {
+        static string Swap(string text) => TempPath().Replace(text, m => m.Groups["rest"].Value.ToUpperInvariant() switch
+        {
+            @"PROFILE\ROAMING" => @"C:\Users\max.muster\AppData\Roaming",
+            "PROFILE" => @"C:\Users\max.muster",
+            "SETTINGS" => @"C:\Users\max.muster\AppData\Roaming\OutlookMcp",
+            _ => @"C:\Users\max.muster\AppData\Local\OutlookMcpData",
+        });
+
+        var stack = new Stack<DependencyObject>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            var node = stack.Pop();
+            switch (node)
+            {
+                case TextBlock { Text: { Length: > 0 } text } block when Swap(text) is var swapped && swapped != text:
+                    block.Text = swapped;
+                    break;
+                case TextBox { Text: { Length: > 0 } text } box when Swap(text) is var swapped && swapped != text:
+                    box.Text = swapped;
+                    break;
+            }
+
+            var count = node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetChildrenCount(node) : 0;
+            for (var i = 0; i < count; i++)
+            {
+                stack.Push(VisualTreeHelper.GetChild(node, i));
+            }
+        }
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"[A-Za-z]:\\[^\s""]*?outlookmcp-screenshots\\[0-9a-f]{32}\\(?<rest>profile\\Roaming|profile|settings|data)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex TempPath();
 
     private static async Task SettleAsync()
     {

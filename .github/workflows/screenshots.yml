@@ -30,6 +30,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags: the footer shows the newest released version
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -38,7 +40,9 @@ jobs:
       - name: Render
         shell: pwsh
         run: |
-          dotnet run -c Release --project tools/Screenshots -- .
+          $version = (git describe --tags --abbrev=0 2>$null) -replace '^v', ''
+          if (-not $version) { $version = '0.0.0' }
+          dotnet run -c Release --project tools/Screenshots -p:Version=$version -p:IncludeSourceRevisionInInformationalVersion=false -- .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload screenshots
