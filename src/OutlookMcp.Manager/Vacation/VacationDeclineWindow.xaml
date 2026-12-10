@@ -98,14 +98,14 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                   </Grid.ColumnDefinitions>
-                  <ComboBox Grid.Column="0" ItemsSource="{Binding DataContext.RuleKinds, RelativeSource={RelativeSource AncestorType=Window}}"
+                  <ComboBox Grid.Column="0" ItemsSource="{Binding DataContext.RuleKinds, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                             DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Kind}"
                             ToolTip="{x:Static res:Strings.VacationRuleKind}" Margin="0,0,8,0" />
                   <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.VacationRuleValue}" Margin="0,0,8,0" />
                   <CheckBox Grid.Column="2" Content="{x:Static res:Strings.VacationAllDayOnly}" IsChecked="{Binding AllDayOnly}" Margin="0,0,8,0" VerticalAlignment="Center" />
                   <CheckBox Grid.Column="3" Content="{x:Static res:Strings.VacationOutOfOfficeOnly}" IsChecked="{Binding OutOfOfficeOnly}" Margin="0,0,8,0" VerticalAlignment="Center" />
                   <Button Grid.Column="4" Content="✕" ToolTip="{x:Static res:Strings.VacationRemove}"
-                          Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                          Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -145,7 +145,10 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Content="{Binding}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,0,6,6" Padding="6,2" Click="OnInsertPlaceholder" />
+                <!-- TextBlock, not plain content: a string content would turn "_" into an access key. -->
+                <Button Tag="{Binding}" Margin="0,0,6,6" Padding="6,2" Click="OnInsertPlaceholder">
+                  <TextBlock Text="{Binding}" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+                </Button>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

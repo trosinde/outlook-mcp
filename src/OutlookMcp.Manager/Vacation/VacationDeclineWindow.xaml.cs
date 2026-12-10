@@ -62,7 +62,7 @@ internal sealed partial class VacationDeclineWindow : Window
     /// <summary>Inserts the placeholder at the caret of the template box.</summary>
     private void OnInsertPlaceholder(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Content: string placeholder })
+        if (sender is Button { Tag: string placeholder })
         {
             var caret = TemplateBox.CaretIndex;
             TemplateBox.SelectedText = placeholder;

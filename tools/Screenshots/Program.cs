@@ -75,7 +75,7 @@ internal static class Program
         var pageWindow = VacationDeclineWindow.Current!;
         await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates, "page data");
         await SettleAsync();
-        await RenderDetachedAsync(pageWindow, 1080, 1240, Path.Combine(images, "vacation-page.png"));
+        await RenderDetachedAsync(pageWindow, 1080, 830, Path.Combine(images, "vacation-page.png"));
         pageWindow.Close();
 
         // Pop-up of mode Ask (artboard 12).
@@ -84,7 +84,7 @@ internal static class Program
         var prompt = new VacationPrompt(Guid.NewGuid(), candidate, text, DateTimeOffset.UtcNow.AddSeconds(107));
         var popup = VacationApprovalWindow.Open(new VacationApprovalViewModel(prompt, fx.Approvals, TimeProvider.System, ui));
         await SettleAsync();
-        Save(Render((FrameworkElement)popup.Content), Path.Combine(images, "vacation-approval.png"));
+        await RenderDetachedAsync(popup, 560, null, Path.Combine(images, "vacation-approval.png"));
         popup.CloseQuietly();
 
         // Approval dialog of an MCP tool.
@@ -92,7 +92,7 @@ internal static class Program
             "Angebot Projekt X", "Hallo Max, anbei das Angebot für Projekt X wie besprochen …", DateTimeOffset.UtcNow.AddSeconds(107));
         var dialog = ApprovalWindow.Open(new ApprovalViewModel(request, fx.Approvals, TimeProvider.System, ui));
         await SettleAsync();
-        Save(Render((FrameworkElement)dialog.Content), Path.Combine(images, "approval.png"));
+        await RenderDetachedAsync(dialog, 480, null, Path.Combine(images, "approval.png"));
         dialog.CloseQuietly();
 
         // Tray menu: the real ContextMenu of TrayResources.xaml, shown inside a plain host instead of the popup.
@@ -117,7 +117,7 @@ internal static class Program
     /// Moves the window's content into a borderless host of a fixed size outside the screen: the runner's screen is
     /// small and Windows shrinks a normal window to it.
     /// </summary>
-    private static async Task RenderDetachedAsync(Window window, double width, double height, string path)
+    private static async Task RenderDetachedAsync(Window window, double width, double? height, string path)
     {
         var content = (FrameworkElement)window.Content;
         window.Content = null;
@@ -125,7 +125,7 @@ internal static class Program
         {
             Child = content,
             Width = width,
-            Height = height,
+            Height = height ?? double.NaN,
             DataContext = window.DataContext,
             Background = window.Background,
             UseLayoutRounding = true,
@@ -137,7 +137,7 @@ internal static class Program
             host.Resources[key] = window.Resources[key];
         }
 
-        using var source = new HwndSource(new HwndSourceParameters("OutlookMcp screenshots", (int)width, (int)height)
+        using var source = new HwndSource(new HwndSourceParameters("OutlookMcp screenshots", (int)width, (int)(height ?? 400))
         {
             PositionX = -20000,
             PositionY = -20000,
@@ -146,6 +146,7 @@ internal static class Program
         })
         {
             RootVisual = host,
+            SizeToContent = height is null ? SizeToContent.Height : SizeToContent.Manual,
         };
         await SettleAsync();
         Save(Render(host), path);
