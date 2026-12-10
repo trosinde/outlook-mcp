@@ -56,7 +56,7 @@
       <StackPanel Visibility="{Binding IsChecking, Converter={StaticResource Visible}}">
         <ProgressBar AutomationProperties.AutomationId="CheckProgress" AutomationProperties.Name="{Binding ProgressText}"
                      Height="6" IsIndeterminate="{Binding IsProgressIndeterminate}"
-                     Value="{Binding ProgressValue}" Maximum="{Binding ProgressMaximum}" />
+                     Value="{Binding ProgressValue, Mode=OneWay}" Maximum="{Binding ProgressMaximum, Mode=OneWay}" />
         <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Hint}" Margin="0,6,0,0" AutomationProperties.AutomationId="ProgressText" />
       </StackPanel>
       <Border Padding="12,8" CornerRadius="4" BorderThickness="1" AutomationProperties.AutomationId="CheckResult"
