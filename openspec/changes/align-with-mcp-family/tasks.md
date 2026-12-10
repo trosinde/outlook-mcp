@@ -3,7 +3,7 @@
 - [x] 1.1 `LICENSE` (MIT), `SECURITY.md`, `CONTRIBUTING.md`, `.github/pull_request_template.md`, grouped Dependabot
 - [x] 1.2 `ci.yml` with `Build and test (Windows)`, `OpenSpec validate`, `Core tests (Linux) and licences`; remove `build.yml`
 - [x] 1.3 `build/check-licenses.py`; move `coverage-gate.ps1` to `build/`
-- [ ] 1.4 Verify: CI green on the pull request
+- [x] 1.4 Verify: CI green on the pull request (#9)
 
 ## 2. Repository setup
 
@@ -22,7 +22,8 @@
 
 - [x] 4.1 `build/Build-Release.ps1`, `Test-ReleaseSignatures.ps1`, `Build-Manual.ps1`, `ManualBuilder`, `dotnet-tools.json` (vpk)
 - [x] 4.2 `release.yml` with mandatory assets; `signing-test.yml`; remove `tools/publish.ps1`
-- [ ] 4.3 Verify: `signing-test.yml` green; prerelease tag (after asking the owner) produces all assets
+- [x] 4.3 Verify: `signing-test.yml` green (#9)
+- [ ] 4.4 Prerelease tag (after asking the owner) produces all assets
 
 ## 5. English only and documentation
 
