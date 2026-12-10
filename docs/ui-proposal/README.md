@@ -19,6 +19,8 @@ change to it comes in as an OpenSpec change and is copied here again.
 | `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3) except the first lines of the mail text and "View in window" (M4) |
 | `Erststart.dc.html` | 9 · Erster Start | MCP clients page on first start (welcome banner, "Register Claude Code") | `Views/ClientsView.xaml` | M4 |
 | `Zustaende.dc.html` | 10 · Übersicht: Störung und Hinweise | Overview with "Outlook not reachable", "New Outlook detected", "Program folder moved → Register clients again" | `Views/OverviewView.xaml` | M4 |
+| `Ferien.dc.html` | 11 · Ferien-Absage | Page "Vacation decline" (mode, rules, template, periods, candidates) | `Views/VacationDeclineView.xaml` | proposed: change `add-vacation-decline` |
+| `FerienFreigabe.dc.html` | 12 · Ferien-Absage: Freigabe | Approval pop-up with editable decline text, toast | `Approvals/ApprovalWindow.xaml` (variant) | proposed: change `add-vacation-decline` |
 
 Frame of artboards 1–6 (title, navigation on the left, footer "User installation · no admin", "v… · Updates: …"):
 `MainWindow.xaml`.

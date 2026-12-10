@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Outlook MCP Manager – Ferien-Absage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#005FB8}a:hover{color:#003E92}
+.nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:6px;color:#1B1B1B;text-decoration:none;font-size:14px;position:relative}
+.nav:hover{background:rgba(0,0,0,.04)}
+.navon{background:rgba(0,0,0,.06);font-weight:600}
+.bar{position:absolute;left:0;top:12px;width:3px;height:16px;border-radius:2px;background:#005FB8}
+.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:8px}
+.th{font-size:12px;font-weight:600;color:#5C5C5C;text-align:left;padding:8px 14px;border-bottom:1px solid #E5E5E5;white-space:nowrap}
+.td{font-size:13.5px;color:#1B1B1B;padding:10px 14px;border-bottom:1px solid #F0F0F0;vertical-align:middle}
+.mono{font-family:'Cascadia Mono',Consolas,ui-monospace,monospace;font-size:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 14px;border-radius:4px;border:1px solid #D1D1D1;border-bottom-color:#BDBDBD;background:#FBFBFB;color:#1B1B1B;font:400 14px 'Segoe UI Variable','Segoe UI',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btnp{background:#005FB8;border-color:#005FB8;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.g{background:#DFF6DD;color:#0E5C0E}.y{background:#FFF4CE;color:#6B4E00}.r{background:#FDE7E9;color:#A4262C}.n{background:#F0F0F0;color:#4D4D4D}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.cap{width:46px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:none;background:transparent;color:#1B1B1B;cursor:pointer}
+.sw{width:40px;height:20px;border-radius:10px;border:1px solid #8A8A8A;background:#FFFFFF;position:relative;padding:0;cursor:pointer;flex-shrink:0}
+.sw::after{content:'';position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:50%;background:#5C5C5C}
+.swon{background:#005FB8;border-color:#005FB8}
+.swon::after{left:24px;top:3px;width:12px;height:12px;background:#FFFFFF}
+.seg{display:inline-flex;border:1px solid #D1D1D1;border-radius:4px;overflow:hidden}
+.sb{height:28px;padding:0 10px;border:none;border-right:1px solid #D1D1D1;background:#FFFFFF;font:400 13px 'Segoe UI Variable','Segoe UI',sans-serif;color:#1B1B1B;cursor:pointer}
+.sb:last-child{border-right:none}
+.sg{background:#107C10;color:#FFFFFF;font-weight:600}
+.sy{background:#F7D44A;color:#1B1B1B;font-weight:600}
+.sr{background:#C42B1C;color:#FFFFFF;font-weight:600}
+.fn{font-size:12px;color:#5C5C5C}
+.lbl{font-size:13px;font-weight:600}
+.inp{height:32px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;padding:0 10px;font:400 13.5px 'Segoe UI Variable','Segoe UI',sans-serif;color:#1B1B1B;background:#FFFFFF;box-sizing:border-box}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid #F0F0F0}
+.row:last-child{border-bottom:none}
+.tc .td{padding:5px 14px}
+.ex{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:4px;background:transparent;color:#5C5C5C;cursor:pointer;padding:0;flex-shrink:0}
+.ex:hover{background:rgba(0,0,0,.05)}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#F0F0F0;font-family:'Cascadia Mono',Consolas,ui-monospace,monospace;font-size:11.5px;color:#1B1B1B;border:none;cursor:pointer}
+.h2{margin:0;font-size:15px;font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+</style>
+</helmet>
+<div style="width: 1120px; height: 900px; box-sizing: border-box; font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; color: #1B1B1B; background: #F3F3F3; border: 1px solid #CFCFCF; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column">
+  <div style="height: 32px; display: flex; align-items: center; gap: 10px; padding-left: 14px; flex-shrink: 0">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#005FB8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    <span style="font-size: 12px">Outlook MCP Manager</span>
+    <div style="flex-grow: 1"></div>
+    <button class="cap" type="button" aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button class="cap" type="button" aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="cap" type="button" aria-label="In den Infobereich schliessen"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+  <div style="flex: 1 1 auto; display: flex; min-height: 0">
+    <nav aria-label="Navigation" style="width: 232px; flex-shrink: 0; padding: 6px 8px 12px; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box">
+      <a class="nav" href="Main.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Übersicht</a>
+      <a class="nav" href="Konten.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Konten</a>
+      <a class="nav" href="Clients.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/></svg>MCP-Clients</a>
+      <a class="nav" href="Tools.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Tools &amp; Rechte</a>
+      <a class="nav" href="Protokoll.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Protokoll</a>
+      <a class="nav navon" href="Ferien.dc.html" aria-current="page"><span class="bar"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 14l6 5M15 14l-6 5"/></svg>Ferien-Absage</a>
+      <a class="nav" href="Einstellungen.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Einstellungen</a>
+      <div style="flex-grow: 1"></div>
+      <div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #5C5C5C"><span>Benutzer-Installation · ohne Admin</span><span>v2.0.0 · Updates: aktuell</span></div>
+    </nav>
+    <main style="flex: 1 1 auto; min-width: 0; background: #F9F9F9; border-top: 1px solid #E5E5E5; border-left: 1px solid #E5E5E5; border-top-left-radius: 8px; padding: 20px 28px; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+      <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 28px; font-weight: 600">Ferien-Absage</h1>
+          <span style="font-size: 13.5px; color: #5C5C5C">Sagt Einladungen anderer in Ihren Ferien ab. Eigene Termine werden nie angefasst.</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center"><button class="btn" type="button">Jetzt prüfen</button><button class="btn btnp" type="button">Speichern</button></div>
+      </header>
+      <section class="card" aria-label="Modus" style="display: flex; align-items: center; gap: 20px; padding: 12px 16px">
+        <span class="lbl">Modus</span><div class="seg" role="group" aria-label="Modus"><button class="sb" type="button">Aus</button><button class="sb" type="button">Nur melden</button><button class="sb sy" type="button" aria-pressed="true">Nachfragen</button><button class="sb" type="button">Automatisch</button></div>
+        <span class="fn" style="flex: 1 1 auto; min-width: 0">Letzte Prüfung 14:30 · nächste 14:45 · heute 2 abgesagt · bei «Nur lesen» nur melden</span>
+      </section>
+      <div style="display: flex; gap: 12px; min-height: 0; flex: 1 1 auto">
+        <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <section class="card" aria-label="Ferien erkennen" style="padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Ferien erkennen</h2><button class="btn" type="button">+ Regel</button></div>
+            <span class="fn">Ein eigener Termin ohne weitere Teilnehmer gilt als Ferien, sobald eine Regel passt.</span>
+            <table style="width: 100%; border-collapse: collapse">
+              <thead><tr><th class="th">Art</th><th class="th">Wert</th><th class="th">nur ganztägig</th><th class="th">nur «Abwesend»</th><th class="th"><span style="position: absolute; left: -9999px">Entfernen</span></th></tr></thead>
+              <tbody>
+                <tr><td class="td">Kategorie</td><td class="td"><input class="inp" style="width: 150px" value="Ferien" aria-label="Kategorie"></td><td class="td"><input type="checkbox" checked aria-label="nur ganztägig" style="width: 16px; height: 16px"></td><td class="td"><input type="checkbox" aria-label="nur abwesend" style="width: 16px; height: 16px"></td><td class="td"><button class="btn" type="button" aria-label="Regel entfernen" style="height: 28px; padding: 0 8px">✕</button></td></tr>
+                <tr><td class="td" style="border-bottom: none">Tag in Betreff/Text</td><td class="td" style="border-bottom: none"><input class="inp" style="width: 150px" value="#ferien" aria-label="Tag"></td><td class="td" style="border-bottom: none"><input type="checkbox" checked aria-label="nur ganztägig" style="width: 16px; height: 16px"></td><td class="td" style="border-bottom: none"><input type="checkbox" checked aria-label="nur abwesend" style="width: 16px; height: 16px"></td><td class="td" style="border-bottom: none"><button class="btn" type="button" aria-label="Regel entfernen" style="height: 28px; padding: 0 8px">✕</button></td></tr>
+              </tbody>
+            </table>
+            <div style="display: flex; gap: 20px; align-items: center"><label class="chk" for="la">Vorausschau</label><select class="inp" id="la"><option>90 Tage</option><option>30 Tage</option><option>180 Tage</option><option>366 Tage</option></select><label class="chk" for="iv">Prüfen alle</label><select class="inp" id="iv"><option>15 min</option><option>5 min</option><option>60 min</option></select></div>
+          </section>
+          <section class="card" aria-label="Absagevorlage" style="padding: 12px 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Absagevorlage</h2><button class="btn" type="button">Standard wiederherstellen</button></div>
+            <textarea class="inp" aria-label="Absagevorlage" style="height: 220px; padding: 8px 10px; font-size: 13px; line-height: 1.45; resize: none">Hallo {organizer_first_name},
+
+vielen Dank für die Einladung zu «{subject}» am {start}. Leider kann ich den Termin nicht wahrnehmen, da ich vom {vacation_start} bis {vacation_end} in den Ferien bin.
+
+Falls ich vorab etwas zum Termin klären kann, lass es mich gerne wissen. Ab {return_date} bin ich wieder da.
+
+Viele Grüsse
+{my_name}</textarea>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span class="fn">Platzhalter einfügen:</span><button class="chip" type="button">{organizer}</button><button class="chip" type="button">{organizer_first_name}</button><button class="chip" type="button">{subject}</button><button class="chip" type="button">{start}</button><button class="chip" type="button">{vacation_start}</button><button class="chip" type="button">{vacation_end}</button><button class="chip" type="button">{return_date}</button><button class="chip" type="button">{my_name}</button><button class="chip" type="button">{invitation_excerpt}</button></div>
+          </section>
+        </div>
+        <div style="width: 330px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px">
+          <section class="card" aria-label="Gefundene Ferien" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+            <h2 class="h2">Gefundene Ferien</h2>
+            <div style="display: flex; justify-content: space-between; font-size: 13.5px"><span>12.07.–23.07.2027</span><span class="fn">Kategorie Ferien</span></div>
+            <div style="display: flex; justify-content: space-between; font-size: 13.5px"><span>23.12.2027–31.12.2027</span><span class="fn">#ferien</span></div>
+          </section>
+          <section class="card" aria-label="Kandidaten" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+            <h2 class="h2">Einladungen in den Ferien</h2>
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Review]</span><span class="fn">[Max Muster] · 14.07. 10:00</span></div><span class="pill y">wartet</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Weekly Team]</span><span class="fn">[Organisator] · 2 Termine der Serie</span></div><span class="pill g">abgesagt</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Kick-off]</span><span class="fn">[Organisator] · 21.07. 09:00</span></div><span class="pill n">abgelehnt</span></div>
+          </section>
+          <section class="card" aria-label="Vorschau" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Vorschau</h2><a href="Protokoll.dc.html" style="font-size: 13px">Letzte Absagen im Protokoll</a></div>
+            <span style="font-size: 12.5px; color: #333333">Hallo [Max], vielen Dank für die Einladung zu «[Review]» am 14.07.2027 10:00. Leider kann ich …</span>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
