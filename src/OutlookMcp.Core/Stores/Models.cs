@@ -145,7 +145,14 @@ public enum AttendeeResponse
 public sealed record Attendee(string? Name, string? Address, AttendeeType Type, AttendeeResponse Response);
 
 /// <param name="UserIsOrganizer">False for meetings the user was invited to.</param>
-public sealed record CalendarItem(CalendarItemSummary Summary, IReadOnlyList<Attendee> Attendees, string Body, BodyFormat BodyFormat, bool UserIsOrganizer = true)
+/// <param name="MyResponse">The user's own answer to an invitation; <see cref="AttendeeResponse.Organizer"/> for own items.</param>
+public sealed record CalendarItem(
+    CalendarItemSummary Summary,
+    IReadOnlyList<Attendee> Attendees,
+    string Body,
+    BodyFormat BodyFormat,
+    bool UserIsOrganizer = true,
+    AttendeeResponse MyResponse = AttendeeResponse.Organizer)
 {
     /// <summary>Other people are notified or lose the meeting when this item changes (calendar-tools spec).</summary>
     public bool OthersAffected =>

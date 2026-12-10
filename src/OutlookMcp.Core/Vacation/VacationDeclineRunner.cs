@@ -1,0 +1,234 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text.Json;
+using OutlookMcp.Core.Audit;
+using OutlookMcp.Core.Configuration;
+using OutlookMcp.Core.Health;
+using OutlookMcp.Core.Stores;
+using OutlookMcp.Core.Tools;
+
+namespace OutlookMcp.Core.Vacation;
+
+/// <summary>What the pop-up of mode Ask shows (artboard 12). The text is editable.</summary>
+public sealed record VacationPrompt(Guid Id, VacationCandidate Candidate, string Text, DateTimeOffset ExpiresAt);
+
+/// <param name="Text">The text as the user left it; null = unchanged.</param>
+public sealed record VacationAnswer(ApprovalAnswer Answer, string? Text = null);
+
+/// <summary>Shows the vacation pop-up and toast; implemented by the manager, faked in tests.</summary>
+public interface IVacationApprover
+{
+    /// <summary>Must return <see cref="ApprovalAnswer.TimedOut"/> once <see cref="VacationPrompt.ExpiresAt"/> has passed.</summary>
+    Task<VacationAnswer> AskAsync(VacationPrompt prompt, CancellationToken cancellationToken);
+}
+
+public enum VacationRunStatus
+{
+    /// <summary>Mode Off: nothing scanned.</summary>
+    Off,
+
+    /// <summary>Outlook not ready (closed, prompt open …): skipped without error, next interval tries again.</summary>
+    Skipped,
+
+    Done,
+
+    /// <summary>Outlook went away during the run; the rest waits for the next scan.</summary>
+    Aborted,
+}
+
+public sealed record VacationRunResult(
+    VacationRunStatus Status,
+    VacationMode Mode,
+    VacationScan? Scan,
+    AdapterState Health,
+    int Declined = 0,
+    int Reported = 0,
+    int Rejected = 0,
+    int Failed = 0,
+    string? ErrorCode = null);
+
+/// <summary>
+/// One run of the vacation helper (design D4, D6, D9): scan, then per candidate report, ask or decline,
+/// remember what was done and write the audit log. The manager only schedules runs.
+/// </summary>
+public sealed class VacationDeclineRunner(
+    IOutlookAdapter adapter,
+    VacationScanner scanner,
+    IVacationHandledStore handled,
+    IAuditLog audit,
+    IVacationApprover approver,
+    TimeZoneInfo zone,
+    TimeProvider time)
+{
+    public const string AuditClient = "Vacation decline";
+    public const string AuditTool = "outlook_calendar_decline";
+    public const string ReportedResult = "reported";
+    public const int MaxFailures = 3;
+
+    /// <summary>Errors that mean "Outlook is not there right now": stop and retry at the next scan, no failure counted.</summary>
+    private static readonly HashSet<string> Transient =
+        [ErrorCodes.OutlookNotRunning, ErrorCodes.NewOutlookUnsupported, ErrorCodes.SecurityPrompt, ErrorCodes.OutlookBusy];
+
+    public async Task<VacationRunResult> RunAsync(AppSettings settings, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var vacation = settings.VacationDecline;
+        var mode = vacation.EffectiveMode(settings.ReadOnly);
+        if (mode == VacationMode.Off)
+        {
+            return new VacationRunResult(VacationRunStatus.Off, mode, null, AdapterState.Ready);
+        }
+
+        var status = await adapter.GetStatusAsync(cancellationToken).ConfigureAwait(false);
+        if (!OutlookHealth.AllowsScan(status.State))
+        {
+            return new VacationRunResult(VacationRunStatus.Skipped, mode, null, status.State, ErrorCode: status.ErrorCode);
+        }
+
+        VacationScan scan;
+        try
+        {
+            scan = await scanner.ScanAsync(vacation, handled, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OutlookException ex)
+        {
+            return new VacationRunResult(VacationRunStatus.Aborted, mode, null, AdapterStatus.FromError(ex.Code, ex.Message).State, ErrorCode: ex.Code);
+        }
+
+        var result = new VacationRunResult(VacationRunStatus.Done, mode, scan, AdapterState.Ready);
+        foreach (var candidate in scan.Candidates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            result = mode switch
+            {
+                VacationMode.ReportOnly => await ReportAsync(candidate, result, cancellationToken).ConfigureAwait(false),
+                VacationMode.Ask => await AskAsync(candidate, vacation, settings.ApprovalTimeout, result, cancellationToken).ConfigureAwait(false),
+                _ => await DeclineAsync(candidate, vacation, Render(vacation, candidate).Text, "automatic", false, ApprovalSource.Policy, result, cancellationToken).ConfigureAwait(false),
+            };
+            if (result.Status == VacationRunStatus.Aborted)
+            {
+                break;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>The decline text for a candidate, also used for the page preview.</summary>
+    public RenderedText Render(VacationDeclineSettings settings, VacationCandidate candidate)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(candidate);
+        return DeclineTemplate.Render(settings.EffectiveTemplate, new DeclineValues(
+            candidate.Organizer,
+            candidate.Subject,
+            TimeZoneInfo.ConvertTime(candidate.Start, zone),
+            candidate.Period.FirstDay,
+            candidate.Period.LastDay,
+            candidate.Period.ReturnDate,
+            candidate.MyName,
+            candidate.InvitationText));
+    }
+
+    private async Task<VacationRunResult> ReportAsync(VacationCandidate candidate, VacationRunResult result, CancellationToken cancellationToken)
+    {
+        if (candidate.State?.Reported == true)
+        {
+            return result; // reported once, the page still lists it
+        }
+
+        await handled.SetReportedAsync(candidate.Id, candidate.Start, time.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+        await AuditAsync(candidate, "report_only", false, null, ReportedResult, ApprovalSource.Policy, 0, cancellationToken).ConfigureAwait(false);
+        return result with { Reported = result.Reported + 1 };
+    }
+
+    private async Task<VacationRunResult> AskAsync(
+        VacationCandidate candidate, VacationDeclineSettings settings, TimeSpan timeout, VacationRunResult result, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        if (candidate.State?.LastAsked is { } asked && Today(asked) == Today(now))
+        {
+            return result; // at most one pop-up per occurrence and day
+        }
+
+        await handled.SetAskedAsync(candidate.Id, candidate.Start, now, cancellationToken).ConfigureAwait(false);
+        var rendered = Render(settings, candidate).Text;
+        var answer = await approver.AskAsync(new VacationPrompt(Guid.NewGuid(), candidate, rendered, now + timeout), cancellationToken).ConfigureAwait(false);
+        switch (answer.Answer)
+        {
+            case ApprovalAnswer.Approved or ApprovalAnswer.ApprovedForSession:
+                var text = answer.Text ?? rendered;
+                return await DeclineAsync(candidate, settings, text, "approved", Edited(rendered, text), ApprovalSource.User, result, cancellationToken).ConfigureAwait(false);
+            case ApprovalAnswer.Denied:
+                await handled.SetOutcomeAsync(candidate.Id, candidate.Start, VacationOutcome.Rejected, time.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+                await AuditAsync(candidate, "ask", false, settings, ErrorCodes.DeniedByUser, ApprovalSource.DeniedByUser, 0, cancellationToken).ConfigureAwait(false);
+                return result with { Rejected = result.Rejected + 1 };
+            default:
+                await AuditAsync(candidate, "ask", false, settings, ErrorCodes.DeniedByUser, ApprovalSource.TimedOut, 0, cancellationToken).ConfigureAwait(false);
+                return result; // stays open for a later scan
+        }
+    }
+
+    private async Task<VacationRunResult> DeclineAsync(
+        VacationCandidate candidate, VacationDeclineSettings settings, string text, string mode, bool edited, ApprovalSource source,
+        VacationRunResult result, CancellationToken cancellationToken)
+    {
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            await adapter.CalendarWriter.DeclineAsync(candidate.Id, string.IsNullOrWhiteSpace(text) ? null : text, sendResponse: true, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OutlookException ex)
+        {
+            var ms = (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            await AuditAsync(candidate, mode, edited, settings, ex.Code, source, ms, cancellationToken).ConfigureAwait(false);
+            if (Transient.Contains(ex.Code))
+            {
+                return result with { Status = VacationRunStatus.Aborted, Health = AdapterStatus.FromError(ex.Code, ex.Message).State, ErrorCode = ex.Code };
+            }
+
+            var failures = await handled.AddFailureAsync(candidate.Id, candidate.Start, time.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+            if (failures >= MaxFailures)
+            {
+                await handled.SetOutcomeAsync(candidate.Id, candidate.Start, VacationOutcome.Failed, time.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+            }
+
+            return result with { Failed = result.Failed + 1, ErrorCode = ex.Code };
+        }
+
+        await handled.SetOutcomeAsync(candidate.Id, candidate.Start, VacationOutcome.Declined, time.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+        await AuditAsync(candidate, mode, edited, settings, "ok", source, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds, cancellationToken).ConfigureAwait(false);
+        return result with { Declined = result.Declined + 1 };
+    }
+
+    /// <summary>Audit entry of the helper (design D9): no decline text, like mail bodies.</summary>
+    private Task AuditAsync(
+        VacationCandidate candidate, string mode, bool edited, VacationDeclineSettings? settings, string resultCode, ApprovalSource source, long ms,
+        CancellationToken cancellationToken)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("subject", candidate.Subject);
+            writer.WriteString("organizer", candidate.Organizer);
+            writer.WriteString("start", TimeZoneInfo.ConvertTime(candidate.Start, zone).ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture));
+            writer.WriteString("mode", mode);
+            if (settings is not null)
+            {
+                writer.WriteBoolean("text_edited", edited);
+                writer.WriteString("template", settings.UsesDefaultTemplate ? "default" : "custom");
+            }
+
+            writer.WriteEndObject();
+        }
+
+        var parameters = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        return audit.WriteAsync(new AuditEntry(time.GetUtcNow(), AuditClient, AuditTool, parameters, resultCode, source, ms), cancellationToken);
+    }
+
+    private DateOnly Today(DateTimeOffset value) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(value, zone).DateTime);
+
+    private static bool Edited(string rendered, string text) =>
+        !string.Equals(rendered.Replace("\r\n", "\n", StringComparison.Ordinal).Trim(), text.Replace("\r\n", "\n", StringComparison.Ordinal).Trim(), StringComparison.Ordinal);
+}

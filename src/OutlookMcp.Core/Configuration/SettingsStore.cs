@@ -104,7 +104,10 @@ public sealed class SettingsStore
         return saved;
     }
 
-    /// <summary>Schema 0 (no version) had no other differences; later versions add steps here.</summary>
+    /// <summary>
+    /// Schema 0 (no version) had no other differences. Schema 2 adds vacation_decline; a file without it gets the
+    /// defaults (mode Off, default rule and template) on deserialization, so the step only raises the version.
+    /// </summary>
     internal static bool Migrate(JsonObject node)
     {
         var version = node["schema_version"]?.GetValue<int>() ?? 0;

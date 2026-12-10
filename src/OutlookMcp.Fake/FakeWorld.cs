@@ -13,8 +13,17 @@ public sealed class FakeWorld
     /// <summary>Everything the fake "sent": mails, replies, invitations, cancellations, declines.</summary>
     public List<string> Outbox { get; } = [];
 
+    /// <summary>Text of each decline response sent, by occurrence id (the vacation helper puts its text here).</summary>
+    public List<(string Id, string? Message)> DeclineResponses { get; } = [];
+
     /// <summary>When set, every call fails with this code, e.g. to simulate a closed Outlook.</summary>
     public string? FailWith { get; set; }
+
+    /// <summary>When set, only DeclineAsync fails with this code (e.g. SECURITY_PROMPT while sending).</summary>
+    public string? FailDeclineWith { get; set; }
+
+    /// <summary>Health state reported by GetStatusAsync when <see cref="FailWith"/> is not set.</summary>
+    public AdapterState State { get; set; } = AdapterState.Ready;
 
     public FakeAccount Add(FakeAccount account)
     {
@@ -136,6 +145,12 @@ public sealed class FakeAppointment
 
     /// <summary>1 = single appointment; more = weekly series with that many occurrences.</summary>
     public int WeeklyOccurrences { get; init; } = 1;
+
+    /// <summary>Weeks of a series that were declined or deleted alone; they are no longer listed.</summary>
+    public HashSet<int> RemovedOccurrences { get; } = [];
+
+    /// <summary>The user's answer to an invitation of someone else.</summary>
+    public AttendeeResponse MyResponse { get; set; } = AttendeeResponse.Accepted;
 
     public BusyStatus Status { get; set; } = BusyStatus.Busy;
 
