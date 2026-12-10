@@ -1,6 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Documents;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using H.NotifyIcon;
@@ -70,10 +73,9 @@ internal static class Program
         var page = new VacationDeclineViewModel(fx.Settings, fx.Vacation, ui, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance) { Mode = VacationMode.Ask };
         VacationDeclineWindow.ShowSingle(() => page);
         var pageWindow = VacationDeclineWindow.Current!;
-        pageWindow.Height = 1180;
         await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates, "page data");
         await SettleAsync();
-        Save(Render((FrameworkElement)pageWindow.Content), Path.Combine(images, "vacation-page.png"));
+        await RenderDetachedAsync(pageWindow, 1080, 1240, Path.Combine(images, "vacation-page.png"));
         pageWindow.Close();
 
         // Pop-up of mode Ask (artboard 12).
@@ -101,20 +103,55 @@ internal static class Program
         var menu = icon.ContextMenu ?? throw new InvalidOperationException("Tray menu missing.");
         icon.ContextMenu = null;
         menu.DataContext = tray;
-        var host = new Window
-        {
-            Content = new Border { Child = menu, Padding = new Thickness(0), Background = Brushes.Transparent },
-            SizeToContent = SizeToContent.WidthAndHeight,
-            WindowStyle = WindowStyle.None,
-            ShowInTaskbar = false,
-            Left = -20000,
-            Top = -20000,
-        };
-        host.Show();
+        menu.Placement = PlacementMode.AbsolutePoint;
+        menu.HorizontalOffset = 40;
+        menu.VerticalOffset = 40;
+        menu.IsOpen = true;
         await SettleAsync();
-        Save(Render((FrameworkElement)host.Content), Path.Combine(images, "tray.png"));
-        host.Close();
+        Save(Render(menu), Path.Combine(images, "tray.png"));
+        menu.IsOpen = false;
         icon.Dispose();
+    }
+
+    /// <summary>
+    /// Moves the window's content into a borderless host of a fixed size outside the screen: the runner's screen is
+    /// small and Windows shrinks a normal window to it.
+    /// </summary>
+    private static async Task RenderDetachedAsync(Window window, double width, double height, string path)
+    {
+        var content = (FrameworkElement)window.Content;
+        window.Content = null;
+        var host = new Border
+        {
+            Child = content,
+            Width = width,
+            Height = height,
+            DataContext = window.DataContext,
+            Background = window.Background,
+            UseLayoutRounding = true,
+        };
+        TextElement.SetFontFamily(host, window.FontFamily);
+        TextElement.SetForeground(host, window.Foreground);
+        foreach (var key in window.Resources.Keys)
+        {
+            host.Resources[key] = window.Resources[key];
+        }
+
+        using var source = new HwndSource(new HwndSourceParameters("OutlookMcp screenshots", (int)width, (int)height)
+        {
+            PositionX = -20000,
+            PositionY = -20000,
+            WindowStyle = unchecked((int)0x90000000), // WS_POPUP | WS_VISIBLE
+            ExtendedWindowStyle = 0x00000080, // WS_EX_TOOLWINDOW: not in the taskbar
+        })
+        {
+            RootVisual = host,
+        };
+        await SettleAsync();
+        Save(Render(host), path);
+        source.RootVisual = null;
+        host.Child = null;
+        window.Content = content;
     }
 
     private static async Task SettleAsync()
