@@ -79,6 +79,7 @@ public sealed class ClientSetupTests : IDisposable
     public void Claude_code_entry_is_read_from_its_user_file()
     {
         var setup = Setup();
+        Directory.CreateDirectory(_root);
         File.WriteAllText(setup.ClaudeCodeConfig, "{ \"mcpServers\": { \"outlook\": { \"type\": \"stdio\", \"command\": \"C:\\\\x\\\\OutlookMcp.exe\" } } }");
         var state = setup.Detect(ClientKind.ClaudeCode);
         Assert.True(state.IsConfigured);
