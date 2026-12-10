@@ -5,6 +5,8 @@ come from the Git tag.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Changed
 - Aligned with the other MCP servers (AzDO, SonarQube, Polarion): OpenSpec change `align-with-mcp-family`.
 - English only: UI, server messages, manual, README, developer docs (decision 0018). The language setting is dropped.
@@ -19,6 +21,8 @@ come from the Git tag.
   workflow.
 - Uninstalling the setup removes the autostart entry of the installed copy.
 - User manual in `docs/manual/`.
+- Repository secured: settings, security features, ruleset "main protection" and the release signing certificate
+  (`build/signing/OutlookMcp.cer`, thumbprint in `SECURITY.md`).
 - `build/Setup-Repository.ps1` and `build/Test-RepositorySetup.ps1`: repository settings, security features, ruleset
   "main protection" and an own code signing certificate, applied and audited by script.
 - MIT licence, `SECURITY.md`, `CONTRIBUTING.md`, pull request template, licence check (no GPL/AGPL).
@@ -46,3 +50,6 @@ come from the Git tag.
 - `OutlookMcp.exe` relays stdio to the Manager and starts it when needed (max. 15 s).
 - `OutlookMcpManager.exe` with tray icon, one instance per user, pipe for the own user only, MCP server and file log.
 - Tray menu "Start with Windows" (HKCU\…\Run) and "Exit".
+
+[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/trosinde/outlook-mcp/releases/tag/v0.2.0
