@@ -111,8 +111,6 @@ internal static partial class Program
             }
 
             await SettleAsync();
-            ReplacePaths(window);
-            await SettleAsync();
             shots[key] = await RenderDetachedAsync(window, key == PageKey.Log ? 1400 : 1120, key == PageKey.Vacation ? 900 : 760, Path.Combine(images, file));
         }
 
@@ -255,6 +253,8 @@ internal static partial class Program
             RootVisual = host,
             SizeToContent = height is null ? SizeToContent.Height : SizeToContent.Manual,
         };
+        await SettleAsync();
+        ReplacePaths(host);
         await SettleAsync();
         var shot = Render(host);
         Save(shot, path);
