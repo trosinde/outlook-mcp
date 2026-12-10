@@ -209,7 +209,7 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
                         _clients.WriteVsCode();
                         break;
                     case ClientKind.ClaudeCode:
-                        await _clients.RemoveFromClaudeCodeAsync().ConfigureAwait(true);
+                        await ClientSetupService.RemoveFromClaudeCodeAsync().ConfigureAwait(true);
                         await _clients.AddToClaudeCodeAsync().ConfigureAwait(true);
                         break;
                 }

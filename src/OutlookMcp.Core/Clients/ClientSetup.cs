@@ -245,7 +245,7 @@ public sealed class ClientSetupService(ClientEnvironment env, TimeProvider? time
     public Task<(bool Ok, string Output)> AddToClaudeCodeAsync(CancellationToken ct = default) =>
         RunClaudeAsync(["mcp", "add", "--scope", "user", ServerName, "--", ExePath], ct);
 
-    public Task<(bool Ok, string Output)> RemoveFromClaudeCodeAsync(CancellationToken ct = default) =>
+    public static Task<(bool Ok, string Output)> RemoveFromClaudeCodeAsync(CancellationToken ct = default) =>
         RunClaudeAsync(["mcp", "remove", "--scope", "user", ServerName], ct);
 
     private static async Task<(bool Ok, string Output)> RunClaudeAsync(IEnumerable<string> args, CancellationToken ct)

@@ -142,7 +142,7 @@ internal sealed partial class ClientsViewModel : ObservableObject, IPage
                 case ClientKind.ClaudeCode:
                     if (card.IsConfigured)
                     {
-                        await _setup.RemoveFromClaudeCodeAsync().ConfigureAwait(true);
+                        await ClientSetupService.RemoveFromClaudeCodeAsync().ConfigureAwait(true);
                     }
 
                     var (ok, output) = await _setup.AddToClaudeCodeAsync().ConfigureAwait(true);
@@ -182,7 +182,7 @@ internal sealed partial class ClientsViewModel : ObservableObject, IPage
         {
             if (card.Kind == ClientKind.ClaudeCode)
             {
-                var (ok, output) = await _setup.RemoveFromClaudeCodeAsync().ConfigureAwait(true);
+                var (ok, output) = await ClientSetupService.RemoveFromClaudeCodeAsync().ConfigureAwait(true);
                 Message = ok ? Strings.Text("ClientsRemovedFormat", card.Name, "–") : Strings.Text("ClientsFailedFormat", card.Name, output);
             }
             else if (_setup.RemoveEntry(card.Kind) is { } result)
