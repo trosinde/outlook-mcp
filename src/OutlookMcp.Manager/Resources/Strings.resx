@@ -4,41 +4,41 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="TrayStatusReady" xml:space="preserve"><value>Bereit</value></data>
-  <data name="TrayOneClient" xml:space="preserve"><value>Bereit · 1 Client aktiv</value></data>
-  <data name="TrayClientsFormat" xml:space="preserve"><value>Bereit · {0} Clients aktiv</value></data>
-  <data name="TrayAutostart" xml:space="preserve"><value>Mit Windows starten</value></data>
-  <data name="TrayExit" xml:space="preserve"><value>Beenden</value></data>
-  <data name="TrayReadOnly" xml:space="preserve"><value>Nur lesen</value></data>
-  <data name="TrayPendingFormat" xml:space="preserve"><value>Offene Freigaben ({0})</value></data>
-  <data name="TrayStatusPendingFormat" xml:space="preserve"><value>{0} Freigabe offen</value></data>
-  <data name="TraySettingsBroken" xml:space="preserve"><value>Einstellungen waren beschädigt und wurden zurückgesetzt</value></data>
-  <data name="ApprovalTitle" xml:space="preserve"><value>Freigabe erforderlich</value></data>
-  <data name="ApprovalHeadlineFormat" xml:space="preserve"><value>{0} möchte {1}</value></data>
+  <data name="TrayStatusReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="TrayOneClient" xml:space="preserve"><value>Ready · 1 client active</value></data>
+  <data name="TrayClientsFormat" xml:space="preserve"><value>Ready · {0} clients active</value></data>
+  <data name="TrayAutostart" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
+  <data name="TrayReadOnly" xml:space="preserve"><value>Read only</value></data>
+  <data name="TrayPendingFormat" xml:space="preserve"><value>Pending approvals ({0})</value></data>
+  <data name="TrayStatusPendingFormat" xml:space="preserve"><value>{0} approval pending</value></data>
+  <data name="TraySettingsBroken" xml:space="preserve"><value>Settings were damaged and have been reset</value></data>
+  <data name="ApprovalTitle" xml:space="preserve"><value>Approval required</value></data>
+  <data name="ApprovalHeadlineFormat" xml:space="preserve"><value>{0} wants to {1}</value></data>
   <data name="ApprovalTool" xml:space="preserve"><value>Tool</value></data>
-  <data name="ApprovalFrom" xml:space="preserve"><value>Von</value></data>
-  <data name="ApprovalTo" xml:space="preserve"><value>An</value></data>
+  <data name="ApprovalFrom" xml:space="preserve"><value>From</value></data>
+  <data name="ApprovalTo" xml:space="preserve"><value>To</value></data>
   <data name="ApprovalCc" xml:space="preserve"><value>Cc</value></data>
-  <data name="ApprovalSubject" xml:space="preserve"><value>Betreff</value></data>
-  <data name="ApprovalSession" xml:space="preserve"><value>Für diese Sitzung immer erlauben (bis Neustart)</value></data>
-  <data name="ApprovalExpiresFormat" xml:space="preserve"><value>läuft ab in {0}</value></data>
-  <data name="ApprovalApprove" xml:space="preserve"><value>Freigeben</value></data>
-  <data name="ApprovalDeny" xml:space="preserve"><value>Ablehnen</value></data>
-  <data name="ApprovalUnknownClient" xml:space="preserve"><value>Ein Programm</value></data>
-  <data name="Action_outlook_mail_create_draft" xml:space="preserve"><value>einen Entwurf anlegen</value></data>
-  <data name="Action_outlook_mail_set_category" xml:space="preserve"><value>Kategorien ändern</value></data>
-  <data name="Action_outlook_mail_set_followup" xml:space="preserve"><value>eine Mail kennzeichnen</value></data>
-  <data name="Action_outlook_mail_clear_followup" xml:space="preserve"><value>eine Kennzeichnung entfernen</value></data>
-  <data name="Action_outlook_mail_send" xml:space="preserve"><value>eine Mail senden</value></data>
-  <data name="Action_outlook_mail_reply" xml:space="preserve"><value>eine Antwort senden</value></data>
-  <data name="Action_outlook_mail_delete" xml:space="preserve"><value>eine Mail löschen</value></data>
-  <data name="Action_outlook_calendar_create" xml:space="preserve"><value>einen Termin anlegen</value></data>
-  <data name="Action_outlook_calendar_create_draft_meeting" xml:space="preserve"><value>eine Besprechung vorbereiten</value></data>
-  <data name="Action_outlook_calendar_set_category" xml:space="preserve"><value>Kategorien eines Termins ändern</value></data>
-  <data name="Action_outlook_calendar_update" xml:space="preserve"><value>einen Termin ändern (Teilnehmer werden benachrichtigt)</value></data>
-  <data name="Action_outlook_calendar_create_meeting" xml:space="preserve"><value>eine Besprechung versenden</value></data>
-  <data name="Action_outlook_calendar_cancel" xml:space="preserve"><value>eine Besprechung absagen</value></data>
-  <data name="Action_outlook_calendar_decline" xml:space="preserve"><value>eine Besprechung ablehnen</value></data>
-  <data name="Action_outlook_calendar_delete" xml:space="preserve"><value>einen Termin löschen</value></data>
-  <data name="Action_outlook_calendar_delete_safe" xml:space="preserve"><value>einen Termin löschen</value></data>
+  <data name="ApprovalSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="ApprovalSession" xml:space="preserve"><value>Always allow for this session (until restart)</value></data>
+  <data name="ApprovalExpiresFormat" xml:space="preserve"><value>expires in {0}</value></data>
+  <data name="ApprovalApprove" xml:space="preserve"><value>Approve</value></data>
+  <data name="ApprovalDeny" xml:space="preserve"><value>Reject</value></data>
+  <data name="ApprovalUnknownClient" xml:space="preserve"><value>A program</value></data>
+  <data name="Action_outlook_mail_create_draft" xml:space="preserve"><value>create a draft</value></data>
+  <data name="Action_outlook_mail_set_category" xml:space="preserve"><value>change categories</value></data>
+  <data name="Action_outlook_mail_set_followup" xml:space="preserve"><value>flag a mail</value></data>
+  <data name="Action_outlook_mail_clear_followup" xml:space="preserve"><value>remove a flag</value></data>
+  <data name="Action_outlook_mail_send" xml:space="preserve"><value>send a mail</value></data>
+  <data name="Action_outlook_mail_reply" xml:space="preserve"><value>send a reply</value></data>
+  <data name="Action_outlook_mail_delete" xml:space="preserve"><value>delete a mail</value></data>
+  <data name="Action_outlook_calendar_create" xml:space="preserve"><value>create an appointment</value></data>
+  <data name="Action_outlook_calendar_create_draft_meeting" xml:space="preserve"><value>prepare a meeting</value></data>
+  <data name="Action_outlook_calendar_set_category" xml:space="preserve"><value>change appointment categories</value></data>
+  <data name="Action_outlook_calendar_update" xml:space="preserve"><value>change an appointment (attendees are notified)</value></data>
+  <data name="Action_outlook_calendar_create_meeting" xml:space="preserve"><value>send a meeting invitation</value></data>
+  <data name="Action_outlook_calendar_cancel" xml:space="preserve"><value>cancel a meeting</value></data>
+  <data name="Action_outlook_calendar_decline" xml:space="preserve"><value>decline a meeting</value></data>
+  <data name="Action_outlook_calendar_delete" xml:space="preserve"><value>delete an appointment</value></data>
+  <data name="Action_outlook_calendar_delete_safe" xml:space="preserve"><value>delete an appointment</value></data>
 </root>

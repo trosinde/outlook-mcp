@@ -7,7 +7,7 @@ public enum RightLevel
     Blocked,
 }
 
-/// <summary>Groups as on the UI template's page «Tools &amp; Rechte» (decision 0013).</summary>
+/// <summary>Groups as on the UI template's page "Tools &amp; permissions" (decision 0013).</summary>
 public enum ToolGroup
 {
     MailRead,

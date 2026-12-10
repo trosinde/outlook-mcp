@@ -80,7 +80,7 @@ internal sealed partial class ApprovalService : IApprovalService
         PendingChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Brings all open approval dialogs to the front (tray «Offene Freigaben»).</summary>
+    /// <summary>Brings all open approval dialogs to the front (tray "Pending approvals").</summary>
     public void ShowAll() => _ui.Post(() =>
     {
         foreach (var pending in _pending.Values)

@@ -7,7 +7,7 @@
         Width="480" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True"
         FocusManager.FocusedElement="{Binding ElementName=DenyButton}">
-  <!-- UI template screen 8 «Freigabe-Dialog». Logic lives in ApprovalViewModel. -->
+  <!-- UI template screen 8 "approval dialog". Logic lives in ApprovalViewModel. -->
   <Grid Margin="24,20,24,20">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />

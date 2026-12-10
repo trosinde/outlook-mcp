@@ -6,7 +6,7 @@ using OutlookMcp.Manager.Resources;
 namespace OutlookMcp.Manager.Approvals;
 
 /// <summary>
-/// Windows toast with «Freigeben»/«Ablehnen» (UI template screen 8, decision 0014). A second way to answer:
+/// Windows toast with "Approve"/"Reject" (UI template screen 8, decision 0014). A second way to answer:
 /// if Windows suppresses toasts (Do not disturb), the dialog still decides.
 /// </summary>
 internal sealed partial class ToastNotifier : IDisposable

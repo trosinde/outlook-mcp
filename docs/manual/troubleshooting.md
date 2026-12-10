@@ -1,0 +1,33 @@
+# Troubleshooting
+
+## Error codes
+
+| Code | Cause | Fix |
+|---|---|---|
+| `OUTLOOK_NOT_RUNNING` | Classic Outlook is not running, or it was closed during a call. The server never starts Outlook itself. | Start classic Outlook. The next call works without restarting anything. |
+| `NEW_OUTLOOK_UNSUPPORTED` | Only the new Outlook is running, or classic Outlook is not installed. | Switch back to classic Outlook (toggle **New Outlook** off in Outlook). |
+| `SECURITY_PROMPT` | Outlook shows a security prompt ("A program is trying to access…") or denied access. | Answer the prompt in Outlook with **Allow**. If it keeps appearing, ask your IT about the programmatic access setting of Outlook. |
+| `OUTLOOK_BUSY` | Outlook did not answer within 30 seconds, usually because a dialog is open in Outlook. | Close open dialogs in Outlook and try again. |
+| `NOT_FOUND` | The item, folder or account does not exist, was moved, or is hidden from the AI. | List again to get a fresh id; check the account name. |
+| `INVALID_ARGUMENT` | A parameter is missing or wrong. The message names it. | Usually the client corrects itself. For meetings, the message says whether to use `cancel` or `decline`. |
+| `DENIED_BY_POLICY` | The tool is blocked in the settings. | Change its level in `settings.json` if you want to allow it. |
+| `DENIED_BY_USER` | You rejected the approval, or it expired. | Approve in the dialog or toast within the timeout. |
+
+## The client does not show the server
+
+- Check the path in the client configuration: it must point to `OutlookMcp.exe`, not to the Manager.
+- After moving the portable folder, register the client again.
+
+## The Manager does not start
+
+- Look in the technical log `%LOCALAPPDATA%\OutlookMcpData\logs\`.
+- Only one Manager runs per user. A second start just ends; use the existing tray icon.
+
+## SmartScreen blocks the setup
+
+The certificate is self-signed. Choose **More info → Run anyway**, or use the portable zip.
+
+## Reporting a problem
+
+Open an issue on GitHub with the Manager version (first line of the technical log after a start) and the relevant lines of the technical log. Do not
+paste mail content, addresses or other personal data. Vulnerabilities: see `SECURITY.md`.

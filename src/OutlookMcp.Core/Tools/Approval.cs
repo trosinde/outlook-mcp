@@ -16,7 +16,7 @@ public enum ApprovalAnswer
 {
     Approved,
 
-    /// <summary>Approved, and "Für diese Sitzung immer erlauben" was ticked.</summary>
+    /// <summary>Approved, and "Always allow for this session" was ticked.</summary>
     ApprovedForSession,
 
     Denied,
