@@ -76,6 +76,28 @@ public class AutostartManagerTests
     }
 
     [Fact]
+    public void Uninstall_removes_the_entry_of_the_installed_exe()
+    {
+        var autostart = new AutostartManager(_store);
+        autostart.Enable(Exe);
+
+        Assert.True(autostart.DisableIfPointsTo(Exe));
+
+        Assert.Empty(_store.Values);
+    }
+
+    [Fact]
+    public void Uninstall_keeps_an_entry_of_another_folder()
+    {
+        var autostart = new AutostartManager(_store);
+        autostart.Enable(OtherExe);
+
+        Assert.False(autostart.DisableIfPointsTo(Exe));
+
+        Assert.Equal(AutostartState.On, autostart.GetState(OtherExe));
+    }
+
+    [Fact]
     public void Custom_value_name_is_used()
     {
         new AutostartManager(_store, "Test").Enable(Exe);

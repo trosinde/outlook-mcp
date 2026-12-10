@@ -56,4 +56,19 @@ public sealed class AutostartManager(IAutostartStore store, string valueName = P
     public void Enable(string executablePath) => store.Write(valueName, CommandFor(executablePath));
 
     public void Disable() => store.Delete(valueName);
+
+    /// <summary>
+    /// Removes the entry only if it starts <paramref name="executablePath"/> (uninstall of the Velopack setup);
+    /// an entry of a portable copy in another folder stays. Returns whether an entry was removed.
+    /// </summary>
+    public bool DisableIfPointsTo(string executablePath)
+    {
+        if (GetState(executablePath) != AutostartState.On)
+        {
+            return false;
+        }
+
+        Disable();
+        return true;
+    }
 }
