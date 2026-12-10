@@ -5,6 +5,20 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Added
+- Main window like the other MCP servers (OpenSpec change `add-main-window`): **Overview**, **Accounts**,
+  **MCP clients**, **Tools & permissions**, **Log**, **Vacation decline** and **Settings**; footer with version and
+  update. Opens from **Open manager** in the tray menu or a double-click on the icon; closing hides it.
+- MCP clients: register Claude Code (via `claude`), Claude Desktop and VS Code by click with a backup copy, remove,
+  copy snippet or prompt (OpenCode in WSL); first start opens this page with a welcome banner. No setup wizard.
+- Overview detects a moved program folder and registers the clients again.
+- Log page with filters, details and CSV export; **Recent declines** in the tray opens it filtered on the helper.
+- Update from the window: the installed version checks GitHub releases at start and every 6 hours.
+- `default_account` in settings.json: sender for tools that get no account (page **Accounts**).
+
+### Changed
+- The vacation page is a page of the main window instead of its own window.
+
 ## [0.4.0] - 2026-12-10
 
 ### Changed

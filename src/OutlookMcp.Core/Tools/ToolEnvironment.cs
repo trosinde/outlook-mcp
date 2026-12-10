@@ -17,7 +17,7 @@ public sealed class ToolEnvironment(IOutlookAdapter adapter, TimeZoneInfo zone, 
 
     public DateTimeOffset Local(DateTimeOffset value) => TimeZoneInfo.ConvertTime(value, Zone);
 
-    /// <summary>Resolves an account by id, address or name; null = default account. Hidden accounts are not found.</summary>
+    /// <summary>Resolves an account by id, address or name; null = the chosen default account, else Outlook's default. Hidden accounts are not found.</summary>
     public async Task<MailAccount> ResolveAccountAsync(string? account, bool calendar, CancellationToken cancellationToken)
     {
         var accounts = (await Adapter.Mail.ListAccountsAsync(cancellationToken).ConfigureAwait(false))
@@ -26,7 +26,8 @@ public sealed class ToolEnvironment(IOutlookAdapter adapter, TimeZoneInfo zone, 
 
         if (string.IsNullOrWhiteSpace(account))
         {
-            return accounts.FirstOrDefault(a => a.IsDefault) ?? accounts.FirstOrDefault()
+            return accounts.FirstOrDefault(a => a.Id == Visibility.DefaultAccountId)
+                ?? accounts.FirstOrDefault(a => a.IsDefault) ?? accounts.FirstOrDefault()
                 ?? throw OutlookException.NotFound("Visible account");
         }
 

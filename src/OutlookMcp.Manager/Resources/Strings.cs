@@ -9,6 +9,8 @@ internal static class Strings
 {
     private static readonly ResourceManager Manager = new("OutlookMcp.Manager.Resources.Strings", typeof(Strings).Assembly);
 
+    public static string AppTitle => Get(nameof(AppTitle));
+
     public static string TrayStatusReady => Get(nameof(TrayStatusReady));
 
     public static string TrayOneClient => Get(nameof(TrayOneClient));
@@ -194,6 +196,12 @@ internal static class Strings
 
     private static string Format(string name, params object[] values) =>
         string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Get(name)), values);
+
+    /// <summary>Text by key, for the pages of the main window (markup: <c>{res:Text Key}</c>).</summary>
+    public static string Text(string key) => Get(key);
+
+    public static string Text(string key, params object?[] args) =>
+        string.Format(CultureInfo.CurrentCulture, CompositeFormat.Parse(Get(key)), args);
 
     private static string Get(string name) => Manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;
 }

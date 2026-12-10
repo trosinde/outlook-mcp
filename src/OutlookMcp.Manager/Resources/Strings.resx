@@ -127,4 +127,167 @@
   <data name="VacationToastFormat" xml:space="preserve"><value>Vacation decline: decline «{0}»?</value></data>
   <data name="VacationToastDecline" xml:space="preserve"><value>Decline</value></data>
   <data name="VacationToastEdit" xml:space="preserve"><value>Edit text</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>Outlook MCP Manager</value></data>
+  <data name="FooterInstalled" xml:space="preserve"><value>User installation · no admin</value></data>
+  <data name="FooterPortable" xml:space="preserve"><value>Portable · no admin</value></data>
+  <data name="FooterInstallUpdate" xml:space="preserve"><value>Install update</value></data>
+  <data name="NavOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="NavAccounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="NavClients" xml:space="preserve"><value>MCP clients</value></data>
+  <data name="NavPermissions" xml:space="preserve"><value>Tools &amp; permissions</value></data>
+  <data name="NavLog" xml:space="preserve"><value>Log</value></data>
+  <data name="NavVacation" xml:space="preserve"><value>Vacation decline</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="TrayOpenManager" xml:space="preserve"><value>Open manager</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="SavedMessage" xml:space="preserve"><value>Saved.</value></data>
+  <data name="UpdatePortable" xml:space="preserve"><value>Updates: portable version – download new versions from GitHub</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Updates: checking …</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>Updates: up to date</value></data>
+  <data name="UpdateAvailableFormat" xml:space="preserve"><value>Update available ({0})</value></data>
+  <data name="UpdateApplying" xml:space="preserve"><value>Installing update …</value></data>
+  <data name="UpdateFailedFormat" xml:space="preserve"><value>Updates: error ({0})</value></data>
+  <data name="OverviewIntro" xml:space="preserve"><value>State of Outlook and the server, what the AI did today and what needs your attention.</value></data>
+  <data name="OverviewStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="OverviewServer" xml:space="preserve"><value>MCP server</value></data>
+  <data name="OverviewServerRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="OverviewServerReadOnly" xml:space="preserve"><value>Read only</value></data>
+  <data name="OverviewActiveClients" xml:space="preserve"><value>Active clients:</value></data>
+  <data name="OverviewFigures" xml:space="preserve"><value>Today</value></data>
+  <data name="OverviewCallsToday" xml:space="preserve"><value>Calls today</value></data>
+  <data name="OverviewErrors" xml:space="preserve"><value>Errors in 24 hours</value></data>
+  <data name="OverviewPending" xml:space="preserve"><value>Open approvals</value></data>
+  <data name="OverviewAccounts" xml:space="preserve"><value>Visible accounts</value></data>
+  <data name="OverviewAccountsFormat" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="OverviewClientsToday" xml:space="preserve"><value>Clients seen today</value></data>
+  <data name="OverviewNoClientsToday" xml:space="preserve"><value>No calls today.</value></data>
+  <data name="OverviewAuditUnreadable" xml:space="preserve"><value>The audit log cannot be read right now.</value></data>
+  <data name="HintNewOutlook" xml:space="preserve"><value>Only the new Outlook is running. It has no programming interface: switch “New Outlook” off in Outlook to use classic Outlook.</value></data>
+  <data name="HintFolderMovedFormat" xml:space="preserve"><value>The program folder was moved. These clients still start the old OutlookMcp.exe: {0}.</value></data>
+  <data name="HintRegisterAgain" xml:space="preserve"><value>Register again</value></data>
+  <data name="HintSettingsBrokenFormat" xml:space="preserve"><value>settings.json was damaged and reset to defaults. The old file is kept as {0}.</value></data>
+  <data name="HintReadOnly" xml:space="preserve"><value>Read only is on: every tool that changes something is blocked.</value></data>
+  <data name="HintOpenPermissions" xml:space="preserve"><value>Tools &amp; permissions</value></data>
+  <data name="HintShowApprovals" xml:space="preserve"><value>Show</value></data>
+  <data name="AccountsIntro" xml:space="preserve"><value>Which mailboxes and calendars the AI may see, and which account sends when the AI names none. Shared mailboxes of other people are hidden by default.</value></data>
+  <data name="AccountsTest" xml:space="preserve"><value>Test connection</value></data>
+  <data name="AccountsConnectionOk" xml:space="preserve"><value>Outlook answers</value></data>
+  <data name="AccountsNeedOutlookFormat" xml:space="preserve"><value>Accounts are read from Outlook: {0}</value></data>
+  <data name="AccountsName" xml:space="preserve"><value>Name</value></data>
+  <data name="AccountsAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="AccountsType" xml:space="preserve"><value>Type</value></data>
+  <data name="AccountsMail" xml:space="preserve"><value>Mail</value></data>
+  <data name="AccountsCalendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="AccountsDefaultSender" xml:space="preserve"><value>Default sender</value></data>
+  <data name="AccountsDefaultSenderHint" xml:space="preserve"><value>Used by send, draft and meeting tools when the AI gives no account. Only own Exchange accounts can send.</value></data>
+  <data name="AccountsOutlookDefault" xml:space="preserve"><value>Outlook's default account</value></data>
+  <data name="AccountKind_Exchange" xml:space="preserve"><value>Exchange</value></data>
+  <data name="AccountKind_DataFile" xml:space="preserve"><value>Data file (read only)</value></data>
+  <data name="AccountKind_Shared" xml:space="preserve"><value>Shared mailbox</value></data>
+  <data name="AccountKind_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="ClientsIntro" xml:space="preserve"><value>Register the server in your AI clients. Every change makes a backup copy of the client's file first and changes only the entry “outlook”.</value></data>
+  <data name="ClientsWelcomeTitle" xml:space="preserve"><value>Welcome to Outlook MCP Manager</value></data>
+  <data name="ClientsWelcomeText" xml:space="preserve"><value>Settings are created and classic Outlook is checked. One step is left: register the server in your AI client. Start with Claude Code, or use one of the cards below.</value></data>
+  <data name="ClientsRegisterClaudeCode" xml:space="preserve"><value>Register Claude Code</value></data>
+  <data name="ClientsLater" xml:space="preserve"><value>Later</value></data>
+  <data name="ClientsProgram" xml:space="preserve"><value>Program the clients start:</value></data>
+  <data name="ClientsRegister" xml:space="preserve"><value>Register</value></data>
+  <data name="ClientsRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="ClientsCopyPrompt" xml:space="preserve"><value>Copy prompt</value></data>
+  <data name="ClientsCopySnippet" xml:space="preserve"><value>Copy</value></data>
+  <data name="ClientsTryIt" xml:space="preserve"><value>Try it – ask your client for example:</value></data>
+  <data name="ClientsCopied" xml:space="preserve"><value>Copied to the clipboard.</value></data>
+  <data name="ClientsRegisteredClaudeCode" xml:space="preserve"><value>Registered in Claude Code (user scope). Start a new Claude Code session; /mcp shows “outlook”.</value></data>
+  <data name="ClientsWrittenFormat" xml:space="preserve"><value>{0}: entry written to {1}. Restart the client.</value></data>
+  <data name="ClientsWrittenBackupFormat" xml:space="preserve"><value>{0}: entry written to {1}, backup {2}. Restart the client.</value></data>
+  <data name="ClientsRemovedFormat" xml:space="preserve"><value>{0}: entry removed (backup {1}).</value></data>
+  <data name="ClientsFailedFormat" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="ClientStatusRegistered" xml:space="preserve"><value>Registered</value></data>
+  <data name="ClientStatusNotRegistered" xml:space="preserve"><value>Not registered</value></data>
+  <data name="ClientStatusMoved" xml:space="preserve"><value>Old folder</value></data>
+  <data name="ClientStatusManual" xml:space="preserve"><value>Set up in WSL</value></data>
+  <data name="ClientStatusProblemFormat" xml:space="preserve"><value>File unreadable: {0}</value></data>
+  <data name="ClientDescription_ClaudeCode" xml:space="preserve"><value>Registered with the claude command line in your user scope.</value></data>
+  <data name="ClientDescription_ClaudeDesktop" xml:space="preserve"><value>Entry in claude_desktop_config.json. Restart Claude Desktop afterwards.</value></data>
+  <data name="ClientDescription_VsCode" xml:space="preserve"><value>Entry in your VS Code user mcp.json, used by GitHub Copilot in agent mode.</value></data>
+  <data name="ClientDescription_OpenCodeWsl" xml:space="preserve"><value>OpenCode runs in WSL; its file cannot be written from Windows. Copy the snippet or the prompt.</value></data>
+  <data name="PermissionsIntro" xml:space="preserve"><value>Allowed runs at once, Ask shows a dialog and a toast, Blocked hides the tool from the clients. Changes apply immediately.</value></data>
+  <data name="PermissionsReadOnly" xml:space="preserve"><value>Read only</value></data>
+  <data name="PermissionsReadOnlyHint" xml:space="preserve"><value>Blocks every tool that changes something, whatever its level. The vacation helper then only reports.</value></data>
+  <data name="PermissionsGroups" xml:space="preserve"><value>Tool groups</value></data>
+  <data name="PermissionsToolsFormat" xml:space="preserve"><value>{0} tools · {1} differ</value></data>
+  <data name="PermissionsDiffers" xml:space="preserve"><value>differs</value></data>
+  <data name="PermissionsBackToGroup" xml:space="preserve"><value>Back to the group's level</value></data>
+  <data name="PermissionsUpdateHint" xml:space="preserve"><value>outlook_calendar_update always asks when attendees are affected, even when allowed.</value></data>
+  <data name="PermissionsApprovals" xml:space="preserve"><value>Approvals</value></data>
+  <data name="PermissionsTimeout" xml:space="preserve"><value>Approval timeout</value></data>
+  <data name="PermissionsSeconds" xml:space="preserve"><value>seconds</value></data>
+  <data name="PermissionsTimeoutHint" xml:space="preserve"><value>10 to 3600 seconds. Without an answer the call is denied.</value></data>
+  <data name="PermissionsSessionExceptions" xml:space="preserve"><value>Allowed for this session:</value></data>
+  <data name="PermissionsClearSession" xml:space="preserve"><value>Clear</value></data>
+  <data name="LevelAllowed" xml:space="preserve"><value>Allowed</value></data>
+  <data name="LevelAsk" xml:space="preserve"><value>Ask</value></data>
+  <data name="LevelBlocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="LevelSameAsGroup" xml:space="preserve"><value>Same as group</value></data>
+  <data name="Group_MailRead" xml:space="preserve"><value>Read mail</value></data>
+  <data name="Group_MailChange" xml:space="preserve"><value>Change mail (drafts, categories, follow-up)</value></data>
+  <data name="Group_MailSend" xml:space="preserve"><value>Send mail</value></data>
+  <data name="Group_MailDelete" xml:space="preserve"><value>Delete mail</value></data>
+  <data name="Group_CalendarRead" xml:space="preserve"><value>Read calendar</value></data>
+  <data name="Group_CalendarChange" xml:space="preserve"><value>Change calendar (own appointments, drafts)</value></data>
+  <data name="Group_CalendarSend" xml:space="preserve"><value>Send invitations and replies</value></data>
+  <data name="Group_CalendarDelete" xml:space="preserve"><value>Delete appointments</value></data>
+  <data name="LogIntro" xml:space="preserve"><value>Every tool call and every action of the vacation helper. No mail text is stored.</value></data>
+  <data name="LogExport" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="LogSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="LogTool" xml:space="preserve"><value>Tool</value></data>
+  <data name="LogClient" xml:space="preserve"><value>Client</value></data>
+  <data name="LogResult" xml:space="preserve"><value>Result</value></data>
+  <data name="LogPeriod" xml:space="preserve"><value>Period</value></data>
+  <data name="LogTime" xml:space="preserve"><value>Time</value></data>
+  <data name="LogDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="LogResetFilter" xml:space="preserve"><value>Reset</value></data>
+  <data name="LogAll" xml:space="preserve"><value>All</value></data>
+  <data name="LogOutcomeAll" xml:space="preserve"><value>All results</value></data>
+  <data name="LogOutcomeOk" xml:space="preserve"><value>OK</value></data>
+  <data name="LogOutcomeErrors" xml:space="preserve"><value>Errors</value></data>
+  <data name="LogOutcomeDenied" xml:space="preserve"><value>Denied</value></data>
+  <data name="LogPeriodDay" xml:space="preserve"><value>24 hours</value></data>
+  <data name="LogPeriodWeek" xml:space="preserve"><value>7 days</value></data>
+  <data name="LogPeriodMonth" xml:space="preserve"><value>30 days</value></data>
+  <data name="LogPeriodAll" xml:space="preserve"><value>Everything kept</value></data>
+  <data name="LogSummaryFormat" xml:space="preserve"><value>{0} of {1} entries</value></data>
+  <data name="LogExportedFormat" xml:space="preserve"><value>{0} entries exported to {1}.</value></data>
+  <data name="Approval_Policy" xml:space="preserve"><value>Allowed by level</value></data>
+  <data name="Approval_User" xml:space="preserve"><value>Approved by you</value></data>
+  <data name="Approval_Session" xml:space="preserve"><value>Allowed for this session</value></data>
+  <data name="Approval_DeniedByPolicy" xml:space="preserve"><value>Blocked</value></data>
+  <data name="Approval_DeniedByUser" xml:space="preserve"><value>Denied by you</value></data>
+  <data name="Approval_TimedOut" xml:space="preserve"><value>No answer in time</value></data>
+  <data name="SettingsStart" xml:space="preserve"><value>Start</value></data>
+  <data name="SettingsAutostartHint" xml:space="preserve"><value>Starts the Manager in the tray when you sign in (only your user, no admin rights).</value></data>
+  <data name="SettingsAudit" xml:space="preserve"><value>Audit log and technical log</value></data>
+  <data name="SettingsRetention" xml:space="preserve"><value>Keep audit entries for</value></data>
+  <data name="SettingsDays" xml:space="preserve"><value>days</value></data>
+  <data name="SettingsRetentionHint" xml:space="preserve"><value>1 to 3650 days; older entries are removed every hour.</value></data>
+  <data name="SettingsLogLevel" xml:space="preserve"><value>Log level</value></data>
+  <data name="LogLevelWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LogLevelInformation" xml:space="preserve"><value>Information</value></data>
+  <data name="LogLevelDebug" xml:space="preserve"><value>Debug (24 hours)</value></data>
+  <data name="SettingsDebugHint" xml:space="preserve"><value>Debug may write mail content to the technical log and switches back to Information after 24 hours.</value></data>
+  <data name="SettingsDebugUntilFormat" xml:space="preserve"><value>Debug until {0}, then Information again.</value></data>
+  <data name="SettingsVersion" xml:space="preserve"><value>Version and update</value></data>
+  <data name="SettingsVersionLabel" xml:space="preserve"><value>Version</value></data>
+  <data name="SettingsCheckUpdate" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="SettingsReleases" xml:space="preserve"><value>Releases on GitHub</value></data>
+  <data name="SettingsManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="SettingsFolders" xml:space="preserve"><value>Folders</value></data>
+  <data name="SettingsProgramFolder" xml:space="preserve"><value>Program</value></data>
+  <data name="SettingsSettingsFolder" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsDataFolder" xml:space="preserve"><value>Audit log and logs</value></data>
+  <data name="SettingsLogs" xml:space="preserve"><value>Logs</value></data>
+  <data name="SettingsNoAdmin" xml:space="preserve"><value>Everything stays in your user profile; nothing needs administrator rights. All texts are English.</value></data>
 </root>

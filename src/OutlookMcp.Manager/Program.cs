@@ -3,6 +3,7 @@ using OutlookMcp.Core.Autostart;
 using OutlookMcp.Core.Hosting;
 using OutlookMcp.Manager.Hosting;
 using OutlookMcp.Manager.Platform;
+using OutlookMcp.Manager.Shell;
 using OutlookMcp.Manager.Tray;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -55,6 +56,13 @@ internal static class Program
             host.Start();
             using var tray = host.Services.GetRequiredService<TrayIconHost>();
             tray.Show();
+
+            // First start: no wizard, the window opens on MCP clients with the welcome banner (ui spec).
+            // Test instances (process tests) start without window so dialogs stay in front.
+            if (instance is null && host.Services.GetRequiredService<ManagerEnvironment>().FirstStart)
+            {
+                host.Services.GetRequiredService<IWindowService>().Show(PageKey.Clients);
+            }
 
             app.Run();
 

@@ -16,4 +16,6 @@ public sealed class SettingsAccountVisibility(Func<AppSettings> settings) : Acco
         ArgumentNullException.ThrowIfNull(account);
         return settings().Accounts.TryGetValue(account.Id, out var own) && own.Calendar is { } calendar ? calendar : base.IsCalendarVisible(account);
     }
+
+    public override string? DefaultAccountId => settings().DefaultAccount;
 }

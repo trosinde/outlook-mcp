@@ -7,8 +7,13 @@ using OutlookMcp.Core.Stores;
 using OutlookMcp.Core.Vacation;
 using OutlookMcp.Fake;
 using OutlookMcp.Manager.Approvals;
+using OutlookMcp.Core;
+using OutlookMcp.Core.Clients;
+using OutlookMcp.Core.Policy;
 using OutlookMcp.Manager.Hosting;
+using OutlookMcp.Manager.Pages;
 using OutlookMcp.Manager.Platform;
+using OutlookMcp.Manager.Shell;
 using OutlookMcp.Manager.Tray;
 using OutlookMcp.Manager.Vacation;
 
@@ -23,6 +28,7 @@ internal sealed class Fixture : IAsyncDisposable
 {
     private readonly string _dir;
     private readonly CancellationTokenSource _stop = new();
+    private readonly FixedAdapterSource _source;
 
     private Fixture(string dir, UiDispatcher ui)
     {
@@ -34,6 +40,7 @@ internal sealed class Fixture : IAsyncDisposable
         Handled = new SqliteVacationHandledStore(Path.Combine(dir, "audit.db"));
         Approvals = new ApprovalService(ui, new ToastNotifier(NullLogger<ToastNotifier>.Instance), TimeProvider.System, NullLogger<ApprovalService>.Instance);
         var source = new FixedAdapterSource(new FakeOutlookAdapter(World()));
+        _source = source;
         Health = new OutlookHealthMonitor(source, TimeProvider.System, NullLogger<OutlookHealthMonitor>.Instance);
         Vacation = new VacationDeclineService(source, Settings, Handled, Audit, Approvals, TimeProvider.System, NullLogger<VacationDeclineService>.Instance);
     }
@@ -90,10 +97,36 @@ internal sealed class Fixture : IAsyncDisposable
         Settings,
         new NoShutdown(),
         Ui,
-        new ManagerEnvironment(@"C:\Users\max.muster\AppData\Local\OutlookMcp\current\OutlookMcpManager.exe"),
+        Environment,
         Health,
         Vacation,
+        new NoWindow(),
         NullLogger<TrayViewModel>.Instance);
+
+    /// <summary>Placeholder install folder; first start, so the MCP clients page shows its welcome banner.</summary>
+    public ManagerEnvironment Environment { get; } = new(@"C:\Users\max.muster\AppData\Local\OutlookMcp\current\OutlookMcpManager.exe", FirstStart: true);
+
+    /// <summary>The main window's view model with every page, on the placeholder data.</summary>
+    public MainViewModel Main()
+    {
+        var server = new PipeServer(new PipeServerSettings("OutlookMcp-Screenshots-" + Guid.NewGuid().ToString("N"), "S-1-5-21-0"), new McpSession(new ToolRegistry()), NullLogger<PipeServer>.Instance);
+        var clientDir = Path.Combine(_dir, "profile");
+        var clients = new ClientSetupService(new ClientEnvironment(Path.Combine(clientDir, "Roaming"), clientDir, Environment.BridgeExePath));
+        clients.WriteClaudeDesktop();
+        var updates = UpdateService.Create();
+        var autostart = new AutostartManager(new MemoryAutostart());
+        return new MainViewModel(
+            new OverviewViewModel(Health, server, Approvals, Settings, Audit, _source, clients, Ui, TimeProvider.System, new NoWindowProvider()),
+            new AccountsViewModel(Settings, _source, Health),
+            new ClientsViewModel(clients, Environment),
+            new PermissionsViewModel(Settings, new PolicyEngine(() => Settings.Current), Ui),
+            new LogViewModel(Audit, TimeProvider.System),
+            new VacationDeclineViewModel(Settings, Vacation, Ui, NullLogger.Instance),
+            new SettingsViewModel(Settings, autostart, Environment, new AppPaths(Path.Combine(_dir, "settings"), Path.Combine(_dir, "data")), updates, Ui),
+            updates,
+            Environment,
+            Ui);
+    }
 
     public static async Task WaitAsync(Func<bool> condition, string what)
     {
@@ -171,6 +204,19 @@ internal sealed class Fixture : IAsyncDisposable
             ("Lieferantentermin", "Anna Beispiel", 26),
             ("Retro", "Max Muster", 50),
         ];
+        (string Tool, string Client, string Result, ApprovalSource Approval, double HoursAgo)[] calls =
+        [
+            ("outlook_mail_list", "claude-code", "ok", ApprovalSource.Policy, 0.2),
+            ("outlook_calendar_check_availability", "claude-code", "ok", ApprovalSource.Policy, 0.5),
+            ("outlook_mail_send", "claude-code", "ok", ApprovalSource.User, 1),
+            ("outlook_mail_delete", "Visual Studio Code", "DENIED_BY_USER", ApprovalSource.DeniedByUser, 2),
+            ("outlook_calendar_list", "claude-ai", "OUTLOOK_NOT_RUNNING", ApprovalSource.Policy, 5),
+        ];
+        foreach (var (tool, client, result, approval, hours) in calls)
+        {
+            await Audit.WriteAsync(new AuditEntry(now.AddHours(-hours), client, tool, "{\"account\":\"erika.beispiel@example.com\"}", result, approval, 180), CancellationToken.None);
+        }
+
         foreach (var (subject, organizer, hours) in declines)
         {
             var parameters = $$"""{"subject":"{{subject}}","organizer":"{{organizer}}","start":"{{now.AddDays(10):yyyy-MM-ddTHH:mm:sszzz}}","mode":"automatic","text_edited":false,"template":"default"}""";
@@ -187,6 +233,22 @@ internal sealed class Fixture : IAsyncDisposable
         public void Write(string name, string value) => _values[name] = value;
 
         public void Delete(string name) => _values.Remove(name);
+    }
+
+    private sealed class NoWindow : IWindowService
+    {
+        public void Show(PageKey page)
+        {
+        }
+
+        public void ShowVacationLog()
+        {
+        }
+    }
+
+    private sealed class NoWindowProvider : IServiceProvider
+    {
+        public object? GetService(Type serviceType) => serviceType == typeof(IWindowService) ? new NoWindow() : null;
     }
 
     private sealed class NoShutdown : IAppShutdown

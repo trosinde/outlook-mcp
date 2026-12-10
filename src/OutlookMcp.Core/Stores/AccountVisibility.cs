@@ -13,4 +13,7 @@ public class AccountVisibility
     }
 
     public virtual bool IsCalendarVisible(MailAccount account) => IsMailVisible(account);
+
+    /// <summary>Account the user chose as default sender; null = Outlook's default account.</summary>
+    public virtual string? DefaultAccountId => null;
 }

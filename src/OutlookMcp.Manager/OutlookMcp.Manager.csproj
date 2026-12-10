@@ -12,6 +12,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Only the normal build uses the shared folder; a self-contained publish must not mix runtime files into it. -->
     <OutDir Condition="'$(SelfContained)' != 'true'">$(AppOutDir)</OutDir>
+    <!-- CA1812: views, converters and the {res:Text} extension are created by XAML, view models by the DI container. -->
+    <NoWarn>$(NoWarn);CA1812</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <!-- Own Main in Program.cs: single-instance check and host start before WPF runs. -->

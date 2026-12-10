@@ -159,6 +159,9 @@
       <Border Style="{StaticResource Sep}" />
 
       <!-- Actions -->
+      <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding OpenManagerCommand}" AutomationProperties.AutomationId="TrayOpenManager">
+        <TextBlock Text="{res:Text TrayOpenManager}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </Button>
       <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding ShowApprovalsCommand}" IsEnabled="{Binding HasPendingApprovals}">
         <DockPanel>
           <ContentPresenter DockPanel.Dock="Right" Content="{Binding PendingPill}"
@@ -178,7 +181,7 @@
           <TextBlock Text="{x:Static res:Strings.TrayVacationOn}" VerticalAlignment="Center" />
         </DockPanel>
       </Button>
-      <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding OpenVacationCommand}">
+      <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding RecentDeclinesCommand}" AutomationProperties.AutomationId="TrayRecentDeclines">
         <TextBlock Text="{x:Static res:Strings.TrayVacationRecent}" VerticalAlignment="Center" />
       </Button>
       <Button Style="{StaticResource Mi}" Click="OnItem" Command="{Binding ToggleAutostartCommand}">
