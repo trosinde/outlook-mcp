@@ -22,7 +22,10 @@ welcome banner on the MCP clients page is enough (artboard 9).
 - **Vacation decline**: the existing page moves into the window (own window removed).
 - **Settings**: start with Windows, audit retention, log level (debug for 24 h), version and update check
   (Velopack, GitHub releases), open data and log folders.
-- Tray: "Open manager" at the top, double-click opens the window on Overview, closing hides to the tray.
+- Tray: "Open manager" at the top, direct entries for Accounts, Tools & permissions, MCP clients and Log,
+  Restart; double-click opens the window on Overview, closing hides to the tray.
+- Approval dialog: View in window shows the whole text (artboard 8).
+- Overview names the connected clients (handshake names).
 - New setting `default_account`: account used when a tool gets no account.
 - No setup wizard.
 
@@ -32,6 +35,7 @@ welcome banner on the MCP clients page is enough (artboard 9).
 - `ui`: names of the pages in English, tray opens the window, log filter for the vacation helper.
 - `configuration`: default sender.
 - `deployment`: update check in the window.
+- `permissions`: View in window in the approval dialog.
 
 ## Impact
 

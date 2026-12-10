@@ -15,6 +15,9 @@ come from the Git tag.
 - Log page with filters, details and CSV export; **Recent declines** in the tray opens it filtered on the helper.
 - Update from the window: the installed version checks GitHub releases at start and every 6 hours.
 - `default_account` in settings.json: sender for tools that get no account (page **Accounts**).
+- Approval dialog: **View in window** shows the whole text (never logged).
+- Tray menu: direct entries for Accounts, Tools & permissions, MCP clients and Log; **Restart**.
+- Overview names the connected clients.
 
 ### Changed
 - The vacation page is a page of the main window instead of its own window.

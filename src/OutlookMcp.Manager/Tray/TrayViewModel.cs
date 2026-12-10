@@ -190,6 +190,26 @@ internal sealed partial class TrayViewModel : ObservableObject
     private void OpenManager() => _window.Show(PageKey.Overview);
 
     [RelayCommand]
+    private void OpenPage(PageKey page) => _window.Show(page);
+
+    /// <summary>Starts a new manager that waits for this one, then exits (ui spec: Restart).</summary>
+    [RelayCommand]
+    private void Restart()
+    {
+        try
+        {
+            using var _ = System.Diagnostics.Process.Start(_environment.ExecutablePath, ProductInfo.RestartSwitch);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            LogRestartFailed(_logger, ex);
+            return;
+        }
+
+        _shutdown.Request();
+    }
+
+    [RelayCommand]
     private void Exit() => _shutdown.Request();
 
     private void Refresh()
@@ -243,6 +263,9 @@ internal sealed partial class TrayViewModel : ObservableObject
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Autostart could not be changed")]
     private static partial void LogAutostartFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Restart failed; the manager keeps running")]
+    private static partial void LogRestartFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Settings could not be saved")]
     private static partial void LogSettingsFailed(ILogger logger, Exception exception);

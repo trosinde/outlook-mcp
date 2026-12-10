@@ -290,4 +290,7 @@
   <data name="SettingsDataFolder" xml:space="preserve"><value>Audit log and logs</value></data>
   <data name="SettingsLogs" xml:space="preserve"><value>Logs</value></data>
   <data name="SettingsNoAdmin" xml:space="preserve"><value>Everything stays in your user profile; nothing needs administrator rights. All texts are English.</value></data>
+  <data name="TrayRestart" xml:space="preserve"><value>Restart</value></data>
+  <data name="ApprovalViewInWindow" xml:space="preserve"><value>View in window</value></data>
+  <data name="OverviewNoClients" xml:space="preserve"><value>No client connected.</value></data>
 </root>

@@ -116,7 +116,7 @@ internal sealed class Fixture : IAsyncDisposable
         var updates = UpdateService.Create();
         var autostart = new AutostartManager(new MemoryAutostart());
         return new MainViewModel(
-            new OverviewViewModel(Health, server, Approvals, Settings, Audit, _source, clients, Ui, TimeProvider.System, new NoWindowProvider()),
+            new OverviewViewModel(Health, server, new McpSession(new ToolRegistry()), Approvals, Settings, Audit, _source, clients, Ui, TimeProvider.System, new NoWindowProvider()),
             new AccountsViewModel(Settings, _source, Health),
             new ClientsViewModel(clients, Environment),
             new PermissionsViewModel(Settings, new PolicyEngine(() => Settings.Current), Ui),

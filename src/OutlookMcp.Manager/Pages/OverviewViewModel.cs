@@ -5,6 +5,7 @@ using Microsoft.Data.Sqlite;
 using OutlookMcp.Core.Audit;
 using OutlookMcp.Core.Clients;
 using OutlookMcp.Core.Configuration;
+using OutlookMcp.Core.Hosting;
 using OutlookMcp.Core.Stores;
 using OutlookMcp.Manager.Approvals;
 using OutlookMcp.Manager.Hosting;
@@ -26,6 +27,7 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
 {
     private readonly OutlookHealthMonitor _health;
     private readonly PipeServer _server;
+    private readonly McpSession _session;
     private readonly ApprovalService _approvals;
     private readonly SettingsStore _settings;
     private readonly SqliteAuditLog _audit;
@@ -38,6 +40,7 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
     public OverviewViewModel(
         OutlookHealthMonitor health,
         PipeServer server,
+        McpSession session,
         ApprovalService approvals,
         SettingsStore settings,
         SqliteAuditLog audit,
@@ -49,6 +52,7 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
     {
         _health = health;
         _server = server;
+        _session = session;
         _approvals = approvals;
         _settings = settings;
         _audit = audit;
@@ -60,6 +64,7 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
         _window = new Lazy<IWindowService>(() => (IWindowService)services.GetService(typeof(IWindowService))!);
         health.Changed += (_, _) => _ui.Post(RefreshLive);
         server.SessionsChanged += (_, _) => _ui.Post(RefreshLive);
+        session.ClientsChanged += (_, _) => _ui.Post(RefreshLive);
         approvals.PendingChanged += (_, _) => _ui.Post(RefreshLive);
         settings.Changed += (_, _) => _ui.Post(RefreshLive);
         RefreshLive();
@@ -89,6 +94,10 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
     [ObservableProperty]
     public partial int ActiveClients { get; private set; }
 
+    /// <summary>Names of the clients connected right now (from their handshake).</summary>
+    [ObservableProperty]
+    public partial string ConnectedClients { get; private set; } = string.Empty;
+
     [ObservableProperty]
     public partial string ClientsToday { get; private set; } = string.Empty;
 
@@ -112,6 +121,8 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
         });
         OutlookText = Strings.Health(state);
         ActiveClients = _server.ActiveSessions;
+        var names = _session.ActiveClients;
+        ConnectedClients = names.Count == 0 ? Strings.Text("OverviewNoClients") : string.Join(", ", names);
         PendingApprovals = _approvals.PendingCount;
         ServerPill = _settings.Current.ReadOnly
             ? new TrayPill(Strings.Text("OverviewServerReadOnly"), TrayTone.Attention)

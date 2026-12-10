@@ -40,11 +40,13 @@ yellow = needs your attention, red = cannot be used, grey = off.
 | **Classic Outlook** | State of the Outlook connection as a coloured label: **OK**, **Not running**, **New Outlook**, **Not installed**, **No profile**, **Prompt open** or **No answer** |
 | **Vacation decline** | Mode of the [vacation helper](vacation-decline.md) as a coloured label (**Automatic** green, **Ask** yellow, **Report only** and **Off** grey), below it the last check and the declines today – or the progress while it checks. Click to open its page in the window. |
 | **Open manager** | Opens the [main window](#main-window) on Overview (also: double-click on the icon) |
+| **Accounts · Tools & permissions · MCP clients · Log** | Open the window directly on that page |
 | **Pending approvals (n)** | Brings all open approval dialogs to the front; a yellow label shows how many are waiting |
 | **Read only** ✓ | Blocks every tool that changes something. Clients are told at once and no longer see those tools. The vacation helper only reports. |
 | **Vacation decline on** ✓ | Switches the vacation helper on (last mode) or off |
 | **Recent declines** | Opens **Log** filtered on the vacation helper |
 | **Start with Windows** ✓ | Starts the Manager in the tray when you sign in (registry `HKCU\…\Run`, off by default) |
+| **Restart** | Ends the Manager and starts it again, e.g. after Outlook was reinstalled. Connected clients lose the connection: reconnect them (Claude Code: `/mcp`) or restart them. |
 | **Exit** | Stops the Manager. Clients get no answers until the next client start launches it again. |
 
 ## Approvals
@@ -56,6 +58,8 @@ wait for you:
 
 - A dialog shows which client wants to do what, the tool, sender, recipients and subject.
 - At the same time a Windows toast appears with **Approve** and **Reject**. Either one answers the request.
+- **View in window** widens the dialog and shows the whole text, e.g. a long mail; the dialog can then be resized.
+  The text is only shown, never logged.
 - **Always allow for this session (until restart)** approves this tool without asking until the Manager restarts.
 - Without an answer the request expires after 120 seconds (see [Settings, data and privacy](data-and-privacy.md)).
   The client then gets `DENIED_BY_USER` and nothing is executed.
@@ -67,7 +71,7 @@ Closing the window only hides it; the server keeps running. Every setting can be
 
 | Page | What you do there |
 |---|---|
-| **Overview** | Outlook and server state as coloured labels, calls today, errors in 24 hours, open approvals, visible accounts, clients seen today. Hints when only the new Outlook runs, Outlook cannot be used, read only is on, or the program folder was moved – then **Register again** updates the clients. |
+| **Overview** | Outlook and server state as coloured labels, the names of the connected clients, calls today, errors in 24 hours, open approvals, visible accounts, clients seen today. Hints when only the new Outlook runs, Outlook cannot be used, read only is on, or the program folder was moved – then **Register again** updates the clients. |
 | **Accounts** | Every mailbox with a switch for **Mail** and **Calendar** (what the AI may see), the **Default sender** for tools that get no account, and **Test connection**. Shared mailboxes of other people are hidden by default. Click **Save**. |
 | **MCP clients** | **Register** writes the entry `outlook` into Claude Desktop or VS Code, or runs `claude mcp add` for Claude Code. A backup copy of the client's file is made first, other entries stay as they are, and a damaged file is not touched. **Remove** takes the entry out again. **Copy** and **Copy prompt** give the snippet or a ready prompt, e.g. for OpenCode in WSL. On the first start a banner offers **Register Claude Code**. |
 | **Tools & permissions** | **Allowed**, **Ask** or **Blocked** per group; expand a group to set a single tool differently (badge “differs”, ↺ back to the group). **Read only**, the approval timeout (10–3600 s) and the tools allowed for this session. |

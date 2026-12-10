@@ -40,6 +40,7 @@
             <TextBlock Style="{StaticResource Hint}">
               <Run Text="{res:Text OverviewActiveClients}" /> <Run Text="{Binding ActiveClients, Mode=OneWay}" />
             </TextBlock>
+            <TextBlock Text="{Binding ConnectedClients}" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.AutomationId="ConnectedClients" />
           </StackPanel>
         </Border>
       </UniformGrid>

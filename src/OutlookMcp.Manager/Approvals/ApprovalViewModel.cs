@@ -39,6 +39,16 @@ internal sealed partial class ApprovalViewModel : ObservableObject, IDisposable
 
     public bool HasText => !string.IsNullOrWhiteSpace(_request.TextStart);
 
+    /// <summary>Whole text, shown after "View in window".</summary>
+    public string FullText => _request.FullText ?? _request.TextStart ?? string.Empty;
+
+    /// <summary>"View in window" opens the dialog wide, resizable and with the whole text (permissions spec).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WindowWidth))]
+    public partial bool IsDetailed { get; private set; }
+
+    public double WindowWidth => IsDetailed ? 760 : 480;
+
     public bool HasRecipients => _request.To.Count + _request.Cc.Count > 0;
 
     [ObservableProperty]
@@ -49,6 +59,9 @@ internal sealed partial class ApprovalViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void Approve() => _service.Answer(_request.Id, AllowForSession ? ApprovalAnswer.ApprovedForSession : ApprovalAnswer.Approved);
+
+    [RelayCommand]
+    private void ViewInWindow() => IsDetailed = true;
 
     [RelayCommand]
     private void Deny() => _service.Answer(_request.Id, ApprovalAnswer.Denied);

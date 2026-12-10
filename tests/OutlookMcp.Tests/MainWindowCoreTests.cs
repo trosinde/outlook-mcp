@@ -218,6 +218,24 @@ public sealed class DefaultAccountTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Connected_clients_are_listed_by_their_handshake_name()
+    {
+        Assert.Empty(_h.Session.ActiveClients);
+        await _h.ConnectAsync();
+        await WaitAsync(() => _h.Session.ActiveClients.Contains(ToolHarness.ClientName));
+    }
+
+    private static async Task WaitAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 100 && !condition(); i++)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(condition());
+    }
+
+    [Fact]
     public void Default_account_is_saved_as_default_account()
     {
         var json = System.Text.Json.JsonSerializer.Serialize(new AppSettings { DefaultAccount = "fake-main" }, SettingsStore.Json);

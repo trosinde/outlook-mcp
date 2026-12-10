@@ -4,7 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:OutlookMcp.Manager.Resources"
         Title="{x:Static res:Strings.ApprovalTitle}"
-        Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        Width="{Binding WindowWidth, Mode=OneWay}" SizeToContent="Height" ResizeMode="CanResizeWithGrip"
         WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True"
         FocusManager.FocusedElement="{Binding ElementName=DenyButton}">
   <!-- UI template screen 8 "approval dialog". Logic lives in ApprovalViewModel. -->
@@ -56,7 +56,13 @@
           </Style.Triggers>
         </Style>
       </Border.Style>
-      <TextBlock Text="{Binding TextStart}" TextWrapping="Wrap" MaxHeight="120" TextTrimming="CharacterEllipsis" />
+      <Grid>
+        <TextBlock Text="{Binding TextStart}" TextWrapping="Wrap" MaxHeight="120" TextTrimming="CharacterEllipsis"
+                   Visibility="{Binding IsDetailed, Converter={StaticResource Hidden}}" />
+        <TextBox Text="{Binding FullText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Height="360" BorderThickness="0"
+                 VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="FullText" Background="Transparent"
+                 Visibility="{Binding IsDetailed, Converter={StaticResource Visible}}" />
+      </Grid>
     </Border>
 
     <CheckBox Grid.Row="3" AutomationProperties.AutomationId="SessionCheckBox" Content="{x:Static res:Strings.ApprovalSession}" IsChecked="{Binding AllowForSession}" Margin="0,0,0,16" />
@@ -66,11 +72,14 @@
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <TextBlock Grid.Column="0" Text="{Binding Remaining}" VerticalAlignment="Center" Opacity="0.7" />
-      <Button x:Name="DenyButton" AutomationProperties.AutomationId="DenyButton" Grid.Column="1" Content="{x:Static res:Strings.ApprovalDeny}" Command="{Binding DenyCommand}"
+      <Button Grid.Column="1" AutomationProperties.AutomationId="ViewInWindowButton" Content="{res:Text ApprovalViewInWindow}" Command="{Binding ViewInWindowCommand}"
+              Margin="0,0,8,0" Visibility="{Binding HasText, Converter={StaticResource Visible}}" />
+      <Button x:Name="DenyButton" AutomationProperties.AutomationId="DenyButton" Grid.Column="2" Content="{x:Static res:Strings.ApprovalDeny}" Command="{Binding DenyCommand}"
               MinWidth="110" Margin="0,0,8,0" IsCancel="True" />
-      <Button x:Name="ApproveButton" AutomationProperties.AutomationId="ApproveButton" Grid.Column="2" Content="{x:Static res:Strings.ApprovalApprove}" Command="{Binding ApproveCommand}"
+      <Button x:Name="ApproveButton" AutomationProperties.AutomationId="ApproveButton" Grid.Column="3" Content="{x:Static res:Strings.ApprovalApprove}" Command="{Binding ApproveCommand}"
               MinWidth="110" Style="{DynamicResource AccentButtonStyle}" />
     </Grid>
   </Grid>

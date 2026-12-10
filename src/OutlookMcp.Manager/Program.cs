@@ -31,6 +31,12 @@ internal static class Program
 
         // One manager per user (spec section 3). A second start just leaves; the bridge then uses the first.
         using var singleInstance = new Mutex(initiallyOwned: true, UserScope.ManagerMutexName(sid, instance), out var isFirst);
+        if (!isFirst && args.Contains(ProductInfo.RestartSwitch, StringComparer.OrdinalIgnoreCase))
+        {
+            // Tray "Restart": wait until the old manager has released the mutex.
+            isFirst = WaitForPrevious(singleInstance);
+        }
+
         if (!isFirst)
         {
             return 0;
@@ -82,8 +88,21 @@ internal static class Program
         }
     }
 
+    private static bool WaitForPrevious(Mutex mutex)
+    {
+        try
+        {
+            return mutex.WaitOne(TimeSpan.FromSeconds(30));
+        }
+        catch (AbandonedMutexException)
+        {
+            return true; // the old manager ended without releasing; the mutex is ours now
+        }
+    }
+
     private static string StartReason(string[] args) =>
         args.Contains(ProductInfo.AutostartSwitch, StringComparer.OrdinalIgnoreCase) ? "autostart"
         : args.Contains(ProductInfo.FromBridgeSwitch, StringComparer.OrdinalIgnoreCase) ? "started by bridge"
+        : args.Contains(ProductInfo.RestartSwitch, StringComparer.OrdinalIgnoreCase) ? "restart"
         : "started by user";
 }

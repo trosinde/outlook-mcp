@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -10,6 +11,14 @@ namespace OutlookMcp.Core.Hosting;
 public sealed class McpSession(ToolRegistry registry, ILoggerFactory? loggerFactory = null, IServiceProvider? services = null)
 {
     private readonly ILoggerFactory _loggerFactory = loggerFactory ?? NullLoggerFactory.Instance;
+    private readonly ConcurrentDictionary<McpServer, byte> _running = new();
+
+    /// <summary>Raised on a thread-pool thread when a client connects, introduces itself or leaves.</summary>
+    public event EventHandler? ClientsChanged;
+
+    /// <summary>Names the connected clients sent in their handshake, sorted; "connecting" until they did (Overview page).</summary>
+    public IReadOnlyList<string> ActiveClients =>
+        [.. _running.Keys.Select(s => s.ClientInfo?.Name ?? "connecting").Order(StringComparer.OrdinalIgnoreCase)];
 
     public static string ServerVersion { get; } =
         typeof(McpSession).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
@@ -34,7 +43,17 @@ public sealed class McpSession(ToolRegistry registry, ILoggerFactory? loggerFact
             var server = McpServer.Create(transport, CreateOptions(), _loggerFactory, services);
             await using (server.ConfigureAwait(false))
             {
-                await server.RunAsync(cancellationToken).ConfigureAwait(false);
+                _running[server] = 0;
+                ClientsChanged?.Invoke(this, EventArgs.Empty);
+                try
+                {
+                    await server.RunAsync(cancellationToken).ConfigureAwait(false);
+                }
+                finally
+                {
+                    _running.TryRemove(server, out _);
+                    ClientsChanged?.Invoke(this, EventArgs.Empty);
+                }
             }
         }
     }

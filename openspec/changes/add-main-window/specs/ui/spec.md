@@ -10,11 +10,15 @@ The WPF window SHALL follow the UI template in layout and controls: Windows 11 w
 
 ### Requirement: Tray entry point
 
-The tray icon SHALL be the entry point. Double-click SHALL open the window on Overview; the tray menu SHALL start with Open manager. Closing the window SHALL hide it to the tray; the server SHALL keep running. The icon SHALL show the state: green = ready, yellow = approval open, red = Outlook unreachable.
+The tray icon SHALL be the entry point. Double-click SHALL open the window on Overview. The tray menu SHALL offer the status line, Open manager, direct entries for Accounts, Tools & permissions, MCP clients and Log, open approvals, Read only, Start with Windows (checkable), Restart and Exit. Closing the window SHALL hide it to the tray; the server SHALL keep running. The icon SHALL show the state: green = ready, yellow = approval open, red = Outlook unreachable.
 
 #### Scenario: Close window
 - **WHEN** the user closes the window
 - **THEN** the window disappears and clients keep getting answers
+
+#### Scenario: Restart
+- **WHEN** the user clicks Restart in the tray menu
+- **THEN** the manager exits and a new manager starts as soon as the old one is gone
 
 #### Scenario: Autostart from the tray
 - **WHEN** the user ticks Start with Windows in the tray menu
@@ -33,6 +37,14 @@ The tray menu SHALL show the helper's mode, the time of the last scan and the nu
 - **THEN** the window opens on Log and lists only entries of the client Vacation decline
 
 ## ADDED Requirements
+
+### Requirement: Overview names the connected clients
+
+The page Overview SHALL show the names the connected clients sent in their handshake, in addition to their number and the clients seen today.
+
+#### Scenario: Claude Code connected
+- **WHEN** Claude Code is connected
+- **THEN** the overview lists it under the MCP server
 
 ### Requirement: No setup wizard
 
