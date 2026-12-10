@@ -30,9 +30,10 @@ internal static class Program
     {
         var root = Path.GetFullPath(args.Length > 0 ? args[0] : ".");
         var images = Path.Combine(root, "docs", "manual", "images");
-        if (!Directory.Exists(images))
+        var assets = Path.Combine(root, "docs", "assets");
+        if (!Directory.Exists(images) || !Directory.Exists(assets))
         {
-            Console.Error.WriteLine($"docs/manual/images not found below {root}.");
+            Console.Error.WriteLine($"docs/manual/images or docs/assets not found below {root}.");
             return 2;
         }
 
@@ -45,7 +46,7 @@ internal static class Program
         {
             try
             {
-                await RunAsync(images);
+                await RunAsync(images, assets);
             }
             catch (Exception ex)
             {
@@ -61,7 +62,7 @@ internal static class Program
         return exit;
     }
 
-    private static async Task RunAsync(string images)
+    private static async Task RunAsync(string images, string assets)
     {
         var ui = new UiDispatcher(Dispatcher.CurrentDispatcher);
         await using var fx = await Fixture.CreateAsync(ui);
@@ -75,7 +76,7 @@ internal static class Program
         var pageWindow = VacationDeclineWindow.Current!;
         await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates, "page data");
         await SettleAsync();
-        await RenderDetachedAsync(pageWindow, 1080, 830, Path.Combine(images, "vacation-page.png"));
+        var pageShot = await RenderDetachedAsync(pageWindow, 1080, 830, Path.Combine(images, "vacation-page.png"));
         pageWindow.Close();
 
         // Pop-up of mode Ask (artboard 12).
@@ -84,7 +85,7 @@ internal static class Program
         var prompt = new VacationPrompt(Guid.NewGuid(), candidate, text, DateTimeOffset.UtcNow.AddSeconds(107));
         var popup = VacationApprovalWindow.Open(new VacationApprovalViewModel(prompt, fx.Approvals, TimeProvider.System, ui));
         await SettleAsync();
-        await RenderDetachedAsync(popup, 560, null, Path.Combine(images, "vacation-approval.png"));
+        var popupShot = await RenderDetachedAsync(popup, 560, null, Path.Combine(images, "vacation-approval.png"));
         popup.CloseQuietly();
 
         // Approval dialog of an MCP tool.
@@ -92,7 +93,7 @@ internal static class Program
             "Angebot Projekt X", "Hallo Max, anbei das Angebot für Projekt X wie besprochen …", DateTimeOffset.UtcNow.AddSeconds(107));
         var dialog = ApprovalWindow.Open(new ApprovalViewModel(request, fx.Approvals, TimeProvider.System, ui));
         await SettleAsync();
-        await RenderDetachedAsync(dialog, 480, null, Path.Combine(images, "approval.png"));
+        var dialogShot = await RenderDetachedAsync(dialog, 480, null, Path.Combine(images, "approval.png"));
         dialog.CloseQuietly();
 
         // Tray menu: the real ContextMenu of TrayResources.xaml, shown inside a plain host instead of the popup.
@@ -108,16 +109,93 @@ internal static class Program
         menu.VerticalOffset = 40;
         menu.IsOpen = true;
         await SettleAsync();
-        Save(Render(menu), Path.Combine(images, "tray.png"));
+        var trayShot = Render(menu);
+        Save(trayShot, Path.Combine(images, "tray.png"));
         menu.IsOpen = false;
         icon.Dispose();
+
+        // README pictures (docs/assets): the same views on a light background, as in the other MCP servers.
+        Save(Compose(1500, 930,
+            (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30),
+            (Shadowed(trayShot), 1170, 40),
+            (Framed(popupShot, "Vacation decline"), 900, 420)), Path.Combine(assets, "hero.png"));
+        Save(Compose(900, 560,
+            (Shadowed(trayShot), 30, 40),
+            (Framed(dialogShot, "Approval required"), 380, 40)), Path.Combine(assets, "feature-approval.png"));
+        Save(Compose(1140, 890, (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30)), Path.Combine(assets, "feature-vacation.png"));
+        Save(Compose(620, 560, (Framed(popupShot, "Vacation decline"), 30, 30)), Path.Combine(assets, "feature-ask.png"));
+        Save(Compose(360, 440, (Shadowed(trayShot), 30, 30)), Path.Combine(assets, "feature-tray.png"));
+    }
+
+    /// <summary>A rendered view inside a simple window frame with a title bar and a shadow.</summary>
+    private static FrameworkElement Framed(BitmapSource shot, string title)
+    {
+        var panel = new DockPanel { Background = Brushes.White };
+        var bar = new Border
+        {
+            Height = 34,
+            Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0xE5, 0xE5, 0xE5)),
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = new TextBlock { Text = title, FontSize = 12, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.Black },
+        };
+        DockPanel.SetDock(bar, Dock.Top);
+        panel.Children.Add(bar);
+        panel.Children.Add(Image(shot));
+        return new Border
+        {
+            Child = panel,
+            CornerRadius = new CornerRadius(8),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0xD0, 0xD0, 0xD0)),
+            BorderThickness = new Thickness(1),
+            ClipToBounds = true,
+            Effect = Shadow(),
+        };
+    }
+
+    private static FrameworkElement Shadowed(BitmapSource shot)
+    {
+        var image = Image(shot);
+        image.Effect = Shadow();
+        return image;
+    }
+
+    private static Image Image(BitmapSource shot) =>
+        new() { Source = shot, Width = shot.PixelWidth / Scale, Height = shot.PixelHeight / Scale, Stretch = Stretch.Fill, SnapsToDevicePixels = true };
+
+    private static System.Windows.Media.Effects.DropShadowEffect Shadow() =>
+        new() { BlurRadius = 24, ShadowDepth = 4, Direction = 270, Opacity = 0.22, Color = Colors.Black };
+
+    /// <summary>Places the parts on a light gradient and renders the whole picture.</summary>
+    private static RenderTargetBitmap Compose(double width, double height, params (FrameworkElement Part, double X, double Y)[] parts)
+    {
+        var canvas = new Canvas
+        {
+            Width = width,
+            Height = height,
+            Background = new LinearGradientBrush(Color.FromRgb(0xE8, 0xF1, 0xFB), Color.FromRgb(0xF7, 0xFA, 0xFE), 45),
+        };
+        foreach (var (part, x, y) in parts)
+        {
+            Canvas.SetLeft(part, x);
+            Canvas.SetTop(part, y);
+            canvas.Children.Add(part);
+        }
+
+        canvas.Measure(new Size(width, height));
+        canvas.Arrange(new Rect(0, 0, width, height));
+        canvas.UpdateLayout();
+        var bitmap = new RenderTargetBitmap((int)(width * Scale), (int)(height * Scale), 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
+        bitmap.Render(canvas);
+        bitmap.Freeze();
+        return bitmap;
     }
 
     /// <summary>
     /// Moves the window's content into a borderless host of a fixed size outside the screen: the runner's screen is
     /// small and Windows shrinks a normal window to it.
     /// </summary>
-    private static async Task RenderDetachedAsync(Window window, double width, double? height, string path)
+    private static async Task<RenderTargetBitmap> RenderDetachedAsync(Window window, double width, double? height, string path)
     {
         var content = (FrameworkElement)window.Content;
         window.Content = null;
@@ -149,10 +227,12 @@ internal static class Program
             SizeToContent = height is null ? SizeToContent.Height : SizeToContent.Manual,
         };
         await SettleAsync();
-        Save(Render(host), path);
+        var shot = Render(host);
+        Save(shot, path);
         source.RootVisual = null;
         host.Child = null;
         window.Content = content;
+        return shot;
     }
 
     private static async Task SettleAsync()
