@@ -1,6 +1,6 @@
 # 0001 – Sprache in Code, Specs und Doku
 
-Datum: 2026-11-12 · Status: angenommen
+Datum: 2026-11-12 · Status: ersetzt durch [0018](0018-nur-englisch.md)
 
 ## Kontext
 Die Spezifikation ist deutsch, die Oberfläche soll DE und EN können. OpenSpec prüft Anforderungen auf die Schlüsselwörter SHALL/MUST.
