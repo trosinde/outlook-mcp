@@ -5,6 +5,10 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Changed
+- README in the style of the other MCP servers: picture first, features with screenshots, get started in four
+  steps. `tools/Screenshots` also renders the README pictures to `docs/assets`.
+
 ## [0.3.1] - 2026-12-10
 
 ### Added

@@ -13,7 +13,7 @@
     <RootNamespace>OutlookMcp.Screenshots</RootNamespace>
     <IsPackable>false</IsPackable>
     <!-- WPF0001: ThemeMode (Fluent) is marked experimental. CA1031/CA2007/CA1303: a dev tool on the UI thread. -->
-    <NoWarn>$(NoWarn);WPF0001;CA1031;CA2007;CA1303</NoWarn>
+    <NoWarn>$(NoWarn);WPF0001;CA1031;CA2007;CA1303;CA1859</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Using Include="System.IO" />

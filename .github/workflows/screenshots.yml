@@ -8,6 +8,7 @@ on:
     paths:
       - 'src/OutlookMcp.Manager/**'
       - 'tools/Screenshots/**'
+      - 'README.md'
       - '.github/workflows/screenshots.yml'
   workflow_dispatch:
 
@@ -44,5 +45,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: screenshots
-          path: docs/manual/images/*.png
+          path: |
+            docs/manual/images/*.png
+            docs/assets/*.png
           if-no-files-found: error

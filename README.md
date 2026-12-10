@@ -1,60 +1,122 @@
-# Outlook MCP Server
+<div align="center">
 
-Gives AI agents (Claude Code, Claude Desktop, OpenCode, VS Code / Copilot) controlled access to **classic Outlook on
-your own computer** – mails, categories and calendar – without administrator rights, without a cloud service and
-without changing anything you did not allow.
+# Outlook MCP Manager
 
-- **Read:** accounts, mails (filter by folder, category, sender, date), categories with counts, appointments,
-  free/busy of colleagues, free slots for a meeting.
-- **Prepare:** drafts (also as a reply), categories, follow-up flags, appointments, meeting drafts – all without
-  sending anything.
-- **Act, only after you approved:** send, reply, send invitations, cancel or decline meetings, delete. A dialog and a
-  Windows toast show who wants to do what; nothing happens until you click **Approve**.
+**Your Outlook for your AI assistant – you decide what it may do.**
 
-The tray app **Outlook MCP Manager** runs in the notification area, holds the connection to Outlook and keeps you in
-control: **Read only** with one click, every tool **Allowed**, **Ask** or **Blocked**, and an audit log of every call.
+<img src="docs/assets/hero.png" width="860" alt="Outlook MCP Manager: the page Vacation decline with the vacation found, the invitations in it and the preview of the decline text, and the pop-up that asks before an invitation is declined">
 
-> **Status:** milestone 3 of 5. All 24 tools, permissions, approvals by dialog and toast, read only and the audit log
-> are done. The settings window (overview, accounts, MCP clients, tools and permissions, log) follows in milestone 4.
-> Releases ship a per-user setup, a portable zip and the manual as PDF.
->
-> **[Manual](docs/manual/README.md)** – installation, the Manager, all tools, settings and privacy, troubleshooting.
+</div>
 
-## Set up
+You no longer want to search mails, sort categories and juggle appointments by hand but simply ask – in Claude Code,
+Claude Desktop, OpenCode or VS Code with GitHub Copilot. Outlook MCP Manager connects your AI assistant to **classic
+Outlook on your own computer**: mails, categories and calendar. No cloud service, no admin rights, and nothing is sent,
+deleted or declined unless you allowed it.
 
-1. Download `OutlookMcp-win-Setup.exe` from the [Releases](https://github.com/trosinde/outlook-mcp/releases) and run
-   it – no admin rights; it installs `OutlookMcpManager.exe` and `OutlookMcp.exe` for your Windows user. Or use the
-   portable zip ([installation](docs/manual/installation.md)).
-2. Start classic Outlook.
-3. Register the server in your MCP client, e.g. Claude Code:
+> **Status:** the newest version is under [Releases](https://github.com/trosinde/outlook-mcp/releases/latest) – with
+> setup, portable version and the manual as PDF.
+
+## Why Outlook MCP Manager
+
+### Ask instead of searching
+
+The assistant reads accounts, mails (by folder, category, sender, date), categories with counts, appointments and the
+free/busy times of colleagues, and finds a free slot for a meeting. It prepares drafts, replies, categories, follow-up
+flags and meeting drafts – without sending anything.
+
+### You decide what the AI may do
+
+Sending, replying, invitations, declining and deleting are set to **Ask**: a dialog and a Windows toast show which
+client wants to do what, with sender, recipients and subject. Nothing happens until you click **Approve**. Every tool
+can be **Allowed**, **Ask** or **Blocked**, and **Read only** in the tray menu stops every change with one click.
+
+<img src="docs/assets/feature-approval.png" width="480" alt="Approval dialog: Claude Code wants to send a mail to max.muster@example.com with the subject Angebot Projekt X">
+
+### Invitations in your vacation declined for you
+
+Mark your vacation in your own calendar – with a category such as “Ferien” or a tag such as `#ferien`. The Manager
+finds invitations of others in that time and declines them with your text: report only, ask first, or automatically.
+Your own appointments are never touched.
+
+<img src="docs/assets/feature-vacation.png" width="720" alt="Page Vacation decline: mode Ask, rules for category Ferien and tag #ferien, decline template with placeholders, vacation 14.12.–25.12. found, four open invitations, preview of the decline text and the last declines from the log">
+
+Before each decline in mode **Ask**, a pop-up shows the invitation and lets you change the text:
+
+<img src="docs/assets/feature-ask.png" width="480" alt="Pop-up Decline the invitation in your vacation: invitation Review Architektur from Max Muster on 16.12., editable decline text, buttons Reject and Send decline">
+
+### Always in sight
+
+The tray icon shows the state of Outlook at a glance – green when ready, yellow when an approval is waiting for you, red
+when Outlook is not running or cannot be reached. Every call is in the audit log – metadata only, never mail texts.
+
+<img src="docs/assets/feature-tray.png" width="300" alt="Tray menu: Outlook MCP Manager ready, Read only, pending approvals, vacation decline with last check, Start with Windows, Exit">
+
+## Before and after
+
+**Before:** open Outlook, scroll through the inbox, open every mail from the project, copy the important points
+together.
+
+**After:** one question to the assistant:
+
+```text
+Summarise the mails with category Project X from this week and draft a reply to Max Muster.
+```
+
+More examples:
+
+- “When are Max and I both free for an hour next week?”
+- “Create a meeting draft with the team for Tuesday 10:00, but don't send it.”
+- “Show the five newest unread mails and flag the ones that need an answer.”
+
+## Get started
+
+1. **Download and install** – download `OutlookMcp-win-Setup.exe` from the
+   [newest release](https://github.com/trosinde/outlook-mcp/releases/latest) and start it with a double-click. No
+   admin prompt appears; the Manager then starts in the notification area of the taskbar.
+2. **Start classic Outlook** – the new Outlook has no interface for other programs.
+3. **Connect your assistant** – for example Claude Code:
 
    ```powershell
    claude mcp add outlook --scope user -- "%LOCALAPPDATA%\OutlookMcp\current\OutlookMcp.exe"
    ```
 
-   The client starts the Manager by itself when it is not running.
+   Other clients: [manual, chapter Installation](docs/manual/installation.md).
+4. **Test** – ask your assistant: “Which Outlook accounts do you know?”
 
-## Example prompts
+It also works without installing: extract `OutlookMcp-<version>-portable.zip` into a folder of its own and start
+`OutlookMcpManager.exe` (without automatic updates).
 
-- “Summarise my unread mails from today.”
-- “Show the five newest mails with category *Project X*.”
-- “Draft a reply to the last mail from Max Muster and say I can do Thursday.”
-- “When are Max and I both free for an hour next week?”
-- “Create a meeting draft with the team for Tuesday 10:00, but don't send it.”
+## Learn more
 
-## Safety
+- **Manual** – as PDF `OutlookMcp-Manual-<version>.pdf` in the
+  [newest release](https://github.com/trosinde/outlook-mcp/releases/latest) and in the program folder; source in
+  [docs/manual](docs/manual/README.md)
+- **Tools** – all tools with what they do: [manual, chapter Tools](docs/manual/tools.md)
+- **Vacation decline** – rules, modes and template: [manual, chapter Vacation decline](docs/manual/vacation-decline.md)
+- **Security and data** – [Data and privacy](docs/manual/data-and-privacy.md) · [SECURITY.md](SECURITY.md)
+- **Problems** – [Troubleshooting](docs/manual/troubleshooting.md)
+- **Development** – build, tests and release: [docs/developer.md](docs/developer.md)
 
-- Sending, replying, invitations and deleting are set to **Ask** by default; every tool can be **Allowed**, **Ask**
-  or **Blocked**, and **Read only** blocks every change at once. Blocked tools are not even offered to the AI.
-- The server never starts Outlook, only talks to the local classic Outlook, has no telemetry and never logs mail texts.
-- Every call is recorded in an audit log under `%LOCALAPPDATA%\OutlookMcpData` (mail texts are not stored).
-- Releases are signed (`CN=Outlook MCP Manager`, see [SECURITY.md](SECURITY.md)) and come with SHA-256 checksums.
+## Roadmap
 
-## Development
+Done:
 
-See the [developer guide](docs/developer.md) and [CONTRIBUTING.md](CONTRIBUTING.md). Specs live in
-[`openspec/`](openspec/), decisions in [`docs/decisions/`](docs/decisions/).
+- **MCP server** – 24 tools for mails, categories, calendar and free/busy of classic Outlook
+- **Permissions and approvals** – “Allowed”, “Ask”, “Blocked” per tool, approval by dialog and toast, Read only
+- **Tray manager** – Outlook state, approvals, autostart and audit log without JSON
+- **Vacation decline** – invitations in your vacation declined after rules, with your text
+- **Windows packages** – signed per-user setup without admin rights, portable ZIP, manual as PDF
 
-## Licence
+In progress:
 
-[MIT](LICENSE)
+- **Settings window** – overview, accounts, MCP clients with one-click setup, tools and permissions, log
+
+Every change is first described in [`openspec/changes/`](openspec/changes) and then implemented – see the
+[developer guide](docs/developer.md).
+
+## Project
+
+Privacy: everything stays on your computer – the server only talks to your local classic Outlook, never starts it,
+has no telemetry and never logs mail texts. Releases are signed (`CN=Outlook MCP Manager`) and come with SHA-256
+checksums.
+· [Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md) · License: [MIT](LICENSE)
