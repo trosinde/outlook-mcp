@@ -12,6 +12,18 @@ using OutlookMcp.Core.Tools;
 
 namespace OutlookMcp.Manager.Hosting;
 
+/// <summary>The adapter the Manager works with; null until loaded or when loading failed.</summary>
+internal interface IAdapterSource
+{
+    IOutlookAdapter? Adapter { get; }
+}
+
+/// <summary>Fixed adapter, for the screenshot tool.</summary>
+internal sealed class FixedAdapterSource(IOutlookAdapter adapter) : IAdapterSource
+{
+    public IOutlookAdapter? Adapter { get; } = adapter;
+}
+
 /// <summary>
 /// Loads the adapter by name from the manager's folder and publishes the tools it supports and the rights allow
 /// (decision 0009). Every tool is wrapped by the gate. Rights changes re-publish, so clients get list_changed.
@@ -23,7 +35,7 @@ internal sealed partial class AdapterHost(
     IApprovalService approvals,
     IAuditLog audit,
     ILoggerFactory loggerFactory,
-    ILogger<AdapterHost> logger) : IHostedService, IAsyncDisposable
+    ILogger<AdapterHost> logger) : IHostedService, IAdapterSource, IAsyncDisposable
 {
     private IOutlookAdapter? _adapter;
     private IReadOnlyList<McpServerTool> _tools = [];

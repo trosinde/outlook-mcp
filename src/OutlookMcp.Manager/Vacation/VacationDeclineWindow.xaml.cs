@@ -20,6 +20,9 @@ internal sealed partial class VacationDeclineWindow : Window
         };
     }
 
+    /// <summary>The open page, if any (screenshot tool).</summary>
+    internal static VacationDeclineWindow? Current => _open;
+
     private VacationDeclineViewModel ViewModel => (VacationDeclineViewModel)DataContext;
 
     /// <summary>Shows the page or brings the open one to the front. UI thread only.</summary>

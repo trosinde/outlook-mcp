@@ -199,3 +199,10 @@ pwsh build/Test-RepositorySetup.ps1         # audit only
 
 After the first run commit `build/signing/OutlookMcp.cer` and put its thumbprint into `SECURITY.md`. The Claude Code
 command `/setup-repository` does all of this step by step in a local session with the owner's `gh` login.
+
+## Screenshots for the manual
+
+`tools/Screenshots` (not in the solution, Windows only) renders the real Manager views with placeholder data from the
+fake adapter to `docs/manual/images/*.png`: page and pop-up of the vacation helper, the approval dialog and the tray
+menu. The workflow `screenshots.yml` runs it on every pull request that changes the Manager and uploads the images as
+artifact `screenshots`; commit them when the UI changed. Locally: `dotnet run -c Release --project tools/Screenshots -- .`

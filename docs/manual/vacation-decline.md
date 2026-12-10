@@ -6,6 +6,8 @@ appointments and meetings are never touched.** It is off until you switch it on.
 
 Open the page with **Vacation decline…** in the tray menu.
 
+![Page Vacation decline: mode, rules, template, vacation found, invitations, preview and last declines](images/vacation-page.png)
+
 ## How vacation is detected
 
 An own appointment without other attendees counts as vacation as soon as a rule matches. A rule is either
@@ -43,6 +45,8 @@ For a series, each occurrence in your vacation is declined on its own; the other
 | **Report only** | Invitations are listed on the page and written to the audit log once, nothing is sent. Use it to try your rules. |
 | **Ask** | For each invitation a pop-up and a Windows toast appear. The decline text in the pop-up can be edited. **Send decline** sends the text as shown, **Reject** keeps the invitation and never asks again. Without an answer (or when you close the pop-up) it asks again the next day. The toast has **Decline**, **Edit text** (brings the pop-up to the front) and **Reject**. |
 | **Automatic** | Declines without asking. |
+
+![Pop-up of mode Ask with the editable decline text](images/vacation-approval.png)
 
 While **Read only** is on, every mode except Off only reports. The helper has its own mode; the level of
 `outlook_calendar_decline` for MCP clients does not change it.

@@ -38,5 +38,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="OutlookMcp.IntegrationTests" />
+    <!-- tools/Screenshots renders the real views with placeholder data. -->
+    <InternalsVisibleTo Include="OutlookMcp.Screenshots" />
   </ItemGroup>
 </Project>

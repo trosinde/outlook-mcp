@@ -9,7 +9,7 @@ namespace OutlookMcp.Manager.Hosting;
 /// Checks Outlook at start and every 30 seconds (outlook-adapter spec, design D8). Read-only: the adapter's status
 /// check never starts Outlook. The tray shows the state.
 /// </summary>
-internal sealed partial class OutlookHealthMonitor(AdapterHost host, TimeProvider time, ILogger<OutlookHealthMonitor> logger) : BackgroundService
+internal sealed partial class OutlookHealthMonitor(IAdapterSource host, TimeProvider time, ILogger<OutlookHealthMonitor> logger) : BackgroundService
 {
     private AdapterStatus? _status;
 

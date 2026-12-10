@@ -29,6 +29,8 @@ to be reset, the menu says so.
 
 ## Tray menu
 
+![Tray menu with Outlook state and the vacation helper](images/tray.png)
+
 | Entry | What it does |
 |---|---|
 | Status line | Ready, number of active clients, or pending approvals |
@@ -45,6 +47,8 @@ to be reset, the menu says so.
 
 Tools set to **Ask** (by default: sending, replying, sending meeting invitations, cancelling, declining, deleting)
 wait for you:
+
+![Approval dialog for sending a mail](images/approval.png)
 
 - A dialog shows which client wants to do what, the tool, sender, recipients and subject.
 - At the same time a Windows toast appears with **Approve** and **Reject**. Either one answers the request.

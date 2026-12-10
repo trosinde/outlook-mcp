@@ -21,7 +21,7 @@ internal sealed record RecentDecline(DateTimeOffset Time, string? Subject, strin
 /// settings change or "Check now". Runs never overlap. All decisions are in <see cref="VacationDeclineRunner"/>.
 /// </summary>
 internal sealed partial class VacationDeclineService(
-    AdapterHost host,
+    IAdapterSource host,
     SettingsStore settings,
     SqliteVacationHandledStore store,
     SqliteAuditLog audit,
