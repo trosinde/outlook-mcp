@@ -5,6 +5,14 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Added
+- Screenshots in the manual (tray menu, approval dialog, vacation page and pop-up), rendered from the real views with
+  placeholder data by `tools/Screenshots`; workflow `screenshots.yml` renders them on every Manager change.
+
+### Fixed
+- Vacation page: placeholder buttons lost their underscore (`{organizer_first_name}` showed as
+  `{organizerfirst_name}`); the rule type list is found without depending on the window.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added
