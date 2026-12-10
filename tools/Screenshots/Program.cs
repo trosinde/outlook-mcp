@@ -110,7 +110,7 @@ internal static class Program
             }
 
             await SettleAsync();
-            shots[key] = await RenderDetachedAsync(window, 1120, key == PageKey.Vacation ? 830 : 760, Path.Combine(images, file));
+            shots[key] = await RenderDetachedAsync(window, 1120, key == PageKey.Vacation ? 900 : 760, Path.Combine(images, file));
         }
 
         window.AllowClose = true;

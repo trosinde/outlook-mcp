@@ -54,7 +54,13 @@ Before each decline in mode **Ask**, a pop-up shows the invitation and lets you 
   file), or copy a ready prompt for OpenCode
 - **Tools & permissions** – Allowed, Ask or Blocked per group and per tool, Read only, approval timeout
 - **Log** – every call with filters, details and CSV export
+- **Vacation decline** – rules, mode, decline template and the invitations found in your vacation
 - **Settings** – start with Windows, retention, log level, version and update
+
+| | |
+|---|---|
+| <img src="docs/assets/feature-clients.png" width="420" alt="Page MCP clients: Claude Code, Claude Desktop, VS Code and OpenCode with their registration state and the buttons Register, Remove and Copy prompt"> | **MCP clients** – register your assistant with one click. A backup of the client's file is made first; other entries stay as they are. |
+| <img src="docs/assets/feature-permissions.png" width="420" alt="Page Tools &amp; permissions: groups with Allowed, Ask or Blocked, one group expanded with its single tools, Read only and the approval timeout"> | **Tools & permissions** – Allowed, Ask or Blocked per group, a single tool differently where you need it. |
 
 ### Always in sight
 

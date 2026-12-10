@@ -5,6 +5,11 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Fixed
+- Tray menu: **Vacation decline** next to the other page links under **Open manager**.
+- Screenshots of the main window pages in the manual and the README; the footer in the pictures shows the released
+  version; the vacation page is no longer cut off at the bottom.
+
 ## [0.5.0] - 2026-12-10
 
 ### Added
