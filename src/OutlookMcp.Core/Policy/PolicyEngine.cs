@@ -7,7 +7,7 @@ public enum PolicyDecision
     /// <summary>Run without asking; allowed by the level.</summary>
     Allowed,
 
-    /// <summary>Run without asking; allowed by "Für diese Sitzung immer erlauben".</summary>
+    /// <summary>Run without asking; allowed by "Always allow for this session".</summary>
     AllowedBySession,
 
     Ask,
@@ -64,7 +64,7 @@ public sealed class PolicyEngine(Func<AppSettings> settings)
         }
     }
 
-    /// <summary>"Für diese Sitzung immer erlauben": until restart, never stored (spec section 5).</summary>
+    /// <summary>"Always allow for this session": until restart, never stored (spec section 5).</summary>
     public void AllowForSession(string tool)
     {
         _ = ToolInfos.Get(tool);

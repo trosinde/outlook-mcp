@@ -16,14 +16,15 @@
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <!-- R11: Windows-targeted projects also compile under WSL/Linux. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+    <!-- English only, like the other MCP servers (decision 0018); no satellite assemblies. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
     <!-- Version: CI passes -p:Version=<tag>; local builds are 0.0.0-dev (decision 0005). -->
     <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
     <Product>Outlook MCP Manager</Product>
     <Company>Thorsten Rosin</Company>
     <Copyright>© Thorsten Rosin</Copyright>
-    <NeutralLanguage>de</NeutralLanguage>
+    <NeutralLanguage>en</NeutralLanguage>
 
     <!-- Both executables land in one folder, exactly like the shipped layout. Configuration is not set yet
          when a single project is built (only the solution passes it), so default it here. -->

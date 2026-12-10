@@ -1,0 +1,83 @@
+## MODIFIED Requirements
+
+### Requirement: Per-user installer
+
+A Velopack installer `OutlookMcp-win-Setup.exe` SHALL install per user into %LOCALAPPDATA%\OutlookMcp without administrator rights, SHALL update from a folder or feed and SHALL uninstall cleanly from Windows "Apps". No MSI, no MSIX and no PowerShell script the user has to run. Uninstall SHALL remove the program and the autostart entry of the installed copy and leave no running process; settings and audit log SHALL stay, because they live outside the install folder. An autostart entry that points to a portable copy in another folder SHALL stay.
+
+#### Scenario: Uninstall
+- **WHEN** the user uninstalls from Windows Apps
+- **THEN** no autostart entry for the installed copy and no running manager or bridge remain
+- **AND** %APPDATA%\OutlookMcp\settings.json and %LOCALAPPDATA%\OutlookMcpData\audit.db still exist
+
+#### Scenario: Portable autostart survives
+- **WHEN** autostart points to a portable copy in C:\Tools\OutlookMcp and the setup is uninstalled
+- **THEN** the autostart entry is unchanged
+
+### Requirement: CI pipeline
+
+GitHub Actions `.github/workflows/ci.yml` SHALL run on every pull request, on push to main and manually, with the token permission `contents: read`. It SHALL contain the jobs `Build and test (Windows)` (restore, build Release with warnings as errors, unit and process tests without the category Outlook, coverage gate, manual HTML), `OpenSpec validate` and `Core tests (Linux) and licences`. `.github/workflows/release.yml` SHALL build, test, sign and package on a tag and publish the GitHub release without manual steps.
+
+#### Scenario: Pull request
+- **WHEN** a pull request is opened
+- **THEN** the checks `Build and test (Windows)`, `OpenSpec validate` and `Core tests (Linux) and licences` run
+
+#### Scenario: Failing test
+- **WHEN** a pull request makes a test in tests/OutlookMcp.Tests fail
+- **THEN** the check `Build and test (Windows)` fails and the pull request cannot be merged
+
+## ADDED Requirements
+
+### Requirement: Signed releases
+
+Regular releases SHALL be signed with the own code signing certificate `CN=Outlook MCP Manager` from the repository secrets `SIGNING_PFX_BASE64` and `SIGNING_PFX_PASSWORD`: the setup and the own binaries `OutlookMcpManager.exe`, `OutlookMcp.exe` and `OutlookMcp.Outlook.dll`, each with an RFC 3161 timestamp. Prereleases (tag with `-`) MAY be unsigned; a regular release without the certificate SHALL fail. The PFX password SHALL never appear on a command line or in a log.
+
+#### Scenario: Regular release without certificate
+- **WHEN** the tag v2.0.0 is pushed and SIGNING_PFX_BASE64 is not set
+- **THEN** the release workflow fails before building
+
+### Requirement: Signature verification
+
+After packaging, `build/Test-ReleaseSignatures.ps1` SHALL verify the setup, every executable and the own DLL in the Velopack package and in the portable zip, and SHALL fail the release, naming the file, if a signature is missing, invalid or from another certificate.
+
+#### Scenario: Tampered binary
+- **WHEN** OutlookMcp.Outlook.dll in the portable zip is changed after signing
+- **THEN** the signature check fails and names OutlookMcp.Outlook.dll
+
+### Requirement: Release assets
+
+A release SHALL publish `OutlookMcp-win-Setup.exe`, `OutlookMcp-<version>-portable.zip` (without Update.exe), `OutlookMcp-Manual-<version>.pdf`, the Velopack update files (`*-full.nupkg`, `RELEASES`, `releases.win.json`, `assets.win.json`) and `SHA256SUMS.txt` with the SHA-256 of every other asset. The workflow SHALL fail if one of them is missing. The fake adapter SHALL never be shipped.
+
+#### Scenario: Complete release
+- **WHEN** the tag v2.0.0 is released
+- **THEN** the GitHub release has all listed assets and SHA256SUMS.txt matches each of them
+
+### Requirement: User manual shipped
+
+The user manual SHALL be written in English in docs/manual/ (README.md with the chapter table plus one file per chapter) and SHALL be built into one PDF by build/Build-Manual.ps1. The PDF SHALL be part of the setup, of the portable zip and a separate release asset.
+
+#### Scenario: Broken chapter link
+- **WHEN** docs/manual/README.md links a chapter file that does not exist
+- **THEN** the check `Build and test (Windows)` fails
+
+### Requirement: No GPL or AGPL dependencies
+
+The CI SHALL fail when a direct or transitive NuGet dependency is licensed under GPL or AGPL.
+
+#### Scenario: GPL package
+- **WHEN** a pull request adds a package licensed under GPL-3.0
+- **THEN** the job `Core tests (Linux) and licences` fails and names the package
+
+### Requirement: Data folder survives updates and uninstall
+
+Audit database and technical log SHALL live in %LOCALAPPDATA%\OutlookMcpData, never in the install folder %LOCALAPPDATA%\OutlookMcp. On start the manager SHALL move audit.db (with -wal and -shm) and logs\ once from %LOCALAPPDATA%\OutlookMcp when the new folder has none of them; existing data SHALL never be overwritten.
+
+#### Scenario: Upgrade from 0.2.0-rc.1
+- **WHEN** %LOCALAPPDATA%\OutlookMcp\audit.db exists and %LOCALAPPDATA%\OutlookMcpData does not
+- **THEN** after the start audit.db and logs\ are in %LOCALAPPDATA%\OutlookMcpData and no longer in the old folder
+
+## REMOVED Requirements
+
+### Requirement: Signing prepared, not required
+
+**Reason**: The owner decided on 2026-12-10 to sign releases like the other MCP servers (decision 0019).
+**Migration**: Replaced by "Signed releases"; prereleases may still be unsigned.

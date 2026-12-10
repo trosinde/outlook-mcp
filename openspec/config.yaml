@@ -31,8 +31,12 @@ context: |
   connection is a strategy behind IMailStore / ICalendarStore / ICategoryStore in
   OutlookMcp.Core; COM lives only in OutlookMcp.Outlook.
 
-  Language: code, comments and OpenSpec artifacts in English; docs/ in German;
-  UI texts in German and English from resources (decision 0001).
+  Language: everything in English (UI, server messages, manual, README, code,
+  OpenSpec); only docs/decisions/ stays German (decision 0018).
+
+  Family: structure, CI check names, release (signed, Velopack setup, portable zip,
+  manual PDF, SHA256SUMS) and repository setup follow trosinde/AzDO-mcp,
+  trosinde/SonarQube-mcp and trosinde/polarion-mcp (change align-with-mcp-family).
 
   Work: five milestones, each a change here; code only after the owner approved
   the change; openspec validate before every PR, openspec archive after merge.

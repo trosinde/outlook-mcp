@@ -5,8 +5,17 @@ public static class ProductInfo
 {
     public const string DisplayName = "Outlook MCP Manager";
 
-    /// <summary>Folder name under %APPDATA% and %LOCALAPPDATA% (spec section 7).</summary>
+    /// <summary>Folder name of the settings under %APPDATA% (spec section 7).</summary>
     public const string FolderName = "OutlookMcp";
+
+    /// <summary>
+    /// Folder name of audit database and logs under %LOCALAPPDATA%. Kept apart from <see cref="InstallFolderName"/>
+    /// because Velopack deletes the install folder on uninstall (same layout as the other MCP servers).
+    /// </summary>
+    public const string DataFolderName = "OutlookMcpData";
+
+    /// <summary>Velopack package id; the installer puts the program into %LOCALAPPDATA%\OutlookMcp.</summary>
+    public const string InstallFolderName = "OutlookMcp";
 
     public const string ManagerExeName = "OutlookMcpManager.exe";
 

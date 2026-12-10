@@ -1,4 +1,5 @@
 using OutlookMcp.Core;
+using OutlookMcp.Core.Autostart;
 using OutlookMcp.Core.Hosting;
 using OutlookMcp.Manager.Hosting;
 using OutlookMcp.Manager.Platform;
@@ -6,6 +7,7 @@ using OutlookMcp.Manager.Tray;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
+using Velopack;
 
 namespace OutlookMcp.Manager;
 
@@ -14,6 +16,15 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Velopack must run first: during install, update and uninstall it starts the exe with its own arguments,
+        // runs the hook and exits before anything else happens (same as the other MCP servers).
+        // Autostart stays off after install (spec: only when chosen); uninstall removes the entry of this copy.
+        VelopackApp.Build()
+            .OnBeforeUninstallFastCallback(_ =>
+                new AutostartManager(new RegistryAutostartStore()).DisableIfPointsTo(Environment.ProcessPath!))
+            .SetArgs(args)
+            .Run();
+
         var sid = CurrentUser.Sid();
         var instance = InstanceName.FromEnvironment();
 
@@ -25,10 +36,15 @@ internal static class Program
         }
 
         var paths = AppPaths.ForCurrentUser(instance);
+        var migrated = LegacyDataMigration.Run(paths, LegacyDataMigration.LegacyDirectoryFor(instance));
         Log.Logger = ManagerLogging.Create(paths);
         try
         {
             Log.Information("Manager {Version} starting ({Reason})", McpSession.ServerVersion, StartReason(args));
+            if (migrated)
+            {
+                Log.Information("Audit data and logs moved to {Folder}", paths.DataDirectory);
+            }
 
             var app = new App();
             app.InitializeComponent();

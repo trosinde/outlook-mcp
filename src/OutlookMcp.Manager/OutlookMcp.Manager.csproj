@@ -27,6 +27,8 @@
     <PackageReference Include="H.NotifyIcon.Wpf" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" />
+    <!-- Per-user installer and its install/uninstall hooks (spec: per-user installer), as in the other MCP servers. -->
+    <PackageReference Include="Velopack" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\OutlookMcp.Core\OutlookMcp.Core.csproj" />

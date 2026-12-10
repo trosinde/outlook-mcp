@@ -9,7 +9,7 @@ public enum ApprovalSource
     /// <summary>Approved in the dialog or the toast.</summary>
     User,
 
-    /// <summary>Allowed by "Für diese Sitzung immer erlauben".</summary>
+    /// <summary>Allowed by "Always allow for this session".</summary>
     Session,
 
     DeniedByPolicy,

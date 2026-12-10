@@ -4,7 +4,7 @@ using System.Text;
 
 namespace OutlookMcp.Manager.Resources;
 
-/// <summary>All user-visible texts (spec section 6: DE and EN from resources). German is the neutral language.</summary>
+/// <summary>All user-visible texts, from resources. English only (decision 0018).</summary>
 internal static class Strings
 {
     private static readonly ResourceManager Manager = new("OutlookMcp.Manager.Resources.Strings", typeof(Strings).Assembly);
@@ -47,7 +47,7 @@ internal static class Strings
 
     public static string ExpiresIn(TimeSpan left) => Format("ApprovalExpiresFormat", left.ToString(@"mm\:ss", CultureInfo.InvariantCulture));
 
-    /// <summary>"Claude Code möchte eine Mail senden".</summary>
+    /// <summary>"Claude Code wants to send a mail".</summary>
     public static string Headline(string? client, string tool) =>
         Format("ApprovalHeadlineFormat", string.IsNullOrWhiteSpace(client) || client == "unknown" ? Get("ApprovalUnknownClient") : client,
             Manager.GetString("Action_" + tool, CultureInfo.CurrentUICulture) ?? tool);
