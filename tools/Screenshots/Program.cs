@@ -115,13 +115,10 @@ internal static class Program
         icon.Dispose();
 
         // README pictures (docs/assets): the same views on a light background, as in the other MCP servers.
-        Save(Compose(1500, 930,
+        Save(Compose(1700, 930,
             (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30),
-            (Shadowed(trayShot), 1170, 40),
-            (Framed(popupShot, "Vacation decline"), 900, 420)), Path.Combine(assets, "hero.png"));
-        Save(Compose(900, 560,
-            (Shadowed(trayShot), 30, 40),
-            (Framed(dialogShot, "Approval required"), 380, 40)), Path.Combine(assets, "feature-approval.png"));
+            (Framed(popupShot, "Vacation decline"), 1100, 360)), Path.Combine(assets, "hero.png"));
+        Save(Compose(560, 460, (Framed(dialogShot, "Approval required"), 40, 40)), Path.Combine(assets, "feature-approval.png"));
         Save(Compose(1140, 890, (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30)), Path.Combine(assets, "feature-vacation.png"));
         Save(Compose(620, 560, (Framed(popupShot, "Vacation decline"), 30, 30)), Path.Combine(assets, "feature-ask.png"));
         Save(Compose(360, 440, (Shadowed(trayShot), 30, 30)), Path.Combine(assets, "feature-tray.png"));

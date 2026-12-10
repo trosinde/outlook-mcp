@@ -4,7 +4,7 @@
 
 **Your Outlook for your AI assistant – you decide what it may do.**
 
-<img src="docs/assets/hero.png" width="860" alt="Outlook MCP Manager: tray menu with Outlook ready, the page Vacation decline with the vacation found, the invitations in it and the preview of the decline text, and the pop-up that asks before an invitation is declined">
+<img src="docs/assets/hero.png" width="860" alt="Outlook MCP Manager: the page Vacation decline with the vacation found, the invitations in it and the preview of the decline text, and the pop-up that asks before an invitation is declined">
 
 </div>
 
@@ -30,7 +30,7 @@ Sending, replying, invitations, declining and deleting are set to **Ask**: a dia
 client wants to do what, with sender, recipients and subject. Nothing happens until you click **Approve**. Every tool
 can be **Allowed**, **Ask** or **Blocked**, and **Read only** in the tray menu stops every change with one click.
 
-<img src="docs/assets/feature-approval.png" width="720" alt="Tray menu with Read only and pending approvals next to the approval dialog: Claude Code wants to send a mail to max.muster@example.com with the subject Angebot Projekt X">
+<img src="docs/assets/feature-approval.png" width="480" alt="Approval dialog: Claude Code wants to send a mail to max.muster@example.com with the subject Angebot Projekt X">
 
 ### Invitations in your vacation declined for you
 
