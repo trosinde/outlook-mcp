@@ -1,0 +1,235 @@
+<Window x:Class="OutlookMcp.Manager.Vacation.VacationDeclineWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:OutlookMcp.Manager.Resources"
+        Title="{x:Static res:Strings.VacationTitle}"
+        Width="1080" Height="760" MinWidth="820" MinHeight="560"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="True">
+  <!-- Artboard 11 "Vacation decline". First page of the milestone 4 window; until then its own window. -->
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible" />
+    <Style x:Key="Section" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,16,0,6" />
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+      <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+    </Style>
+  </Window.Resources>
+
+  <Grid Margin="24,16,24,16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Header -->
+    <Grid Grid.Row="0" Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0">
+        <TextBlock Text="{x:Static res:Strings.VacationTitle}" FontSize="24" FontWeight="SemiBold" />
+        <TextBlock Text="{x:Static res:Strings.VacationIntro}" Style="{StaticResource Hint}" />
+      </StackPanel>
+      <Button Grid.Column="1" AutomationProperties.AutomationId="CheckNowButton" Content="{x:Static res:Strings.VacationCheckNow}"
+              Command="{Binding CheckNowCommand}" MinWidth="110" Margin="0,0,8,0" VerticalAlignment="Center" />
+      <Button Grid.Column="2" AutomationProperties.AutomationId="SaveButton" Content="{x:Static res:Strings.VacationSave}"
+              Command="{Binding SaveCommand}" MinWidth="110" VerticalAlignment="Center" Style="{DynamicResource AccentButtonStyle}" />
+    </Grid>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3*" />
+          <ColumnDefinition Width="24" />
+          <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: settings -->
+        <StackPanel Grid.Column="0">
+          <TextBlock Text="{x:Static res:Strings.VacationMode}" Style="{StaticResource Section}" />
+          <ItemsControl ItemsSource="{Binding Modes}" AutomationProperties.AutomationId="Modes">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton GroupName="VacationMode" Content="{Binding Label}" Margin="0,0,16,0" Tag="{Binding Value}"
+                             Checked="OnModeChecked" Loaded="OnModeLoaded" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding Status}" Style="{StaticResource Hint}" Margin="0,6,0,0" AutomationProperties.AutomationId="Status" />
+          <TextBlock Text="{x:Static res:Strings.VacationReadOnlyHint}" Style="{StaticResource Hint}"
+                     Visibility="{Binding IsReadOnly, Converter={StaticResource Visible}}" />
+
+          <Grid Margin="0,16,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Static res:Strings.VacationRules}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{x:Static res:Strings.VacationAddRule}" Command="{Binding AddRuleCommand}" />
+          </Grid>
+          <TextBlock Text="{x:Static res:Strings.VacationRulesHint}" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+          <ItemsControl ItemsSource="{Binding Rules}" AutomationProperties.AutomationId="Rules">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,0,0,6">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <ComboBox Grid.Column="0" ItemsSource="{Binding DataContext.RuleKinds, RelativeSource={RelativeSource AncestorType=Window}}"
+                            DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Kind}"
+                            ToolTip="{x:Static res:Strings.VacationRuleKind}" Margin="0,0,8,0" />
+                  <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" ToolTip="{x:Static res:Strings.VacationRuleValue}" Margin="0,0,8,0" />
+                  <CheckBox Grid.Column="2" Content="{x:Static res:Strings.VacationAllDayOnly}" IsChecked="{Binding AllDayOnly}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <CheckBox Grid.Column="3" Content="{x:Static res:Strings.VacationOutOfOfficeOnly}" IsChecked="{Binding OutOfOfficeOnly}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <Button Grid.Column="4" Content="✕" ToolTip="{x:Static res:Strings.VacationRemove}"
+                          Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="140" />
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="120" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.VacationLookAhead}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding LookAheadChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding LookAheadDays}" />
+            <TextBlock Grid.Column="3" Text="{x:Static res:Strings.VacationInterval}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox Grid.Column="4" ItemsSource="{Binding IntervalChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding IntervalMinutes}" />
+          </Grid>
+
+          <Grid Margin="0,16,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Static res:Strings.VacationTemplate}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{x:Static res:Strings.VacationRestoreDefault}" Command="{Binding RestoreDefaultCommand}" />
+          </Grid>
+          <TextBox x:Name="TemplateBox" AutomationProperties.AutomationId="Template" Text="{Binding Template, UpdateSourceTrigger=PropertyChanged}"
+                   AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="200" />
+          <TextBlock Text="{Binding UnknownWarning}" Foreground="{DynamicResource SystemFillColorCautionBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+          <TextBlock Text="{x:Static res:Strings.VacationInsertPlaceholder}" Style="{StaticResource Hint}" Margin="0,6,0,4" />
+          <ItemsControl ItemsSource="{Binding Placeholders}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Content="{Binding}" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,0,6,6" Padding="6,2" Click="OnInsertPlaceholder" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding SaveMessage}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+        </StackPanel>
+
+        <!-- Right: what the helper found -->
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="{x:Static res:Strings.VacationPeriods}" Style="{StaticResource Section}" />
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding Periods}" AutomationProperties.AutomationId="Periods" />
+              <TextBlock Text="{x:Static res:Strings.VacationNoPeriods}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding HasPeriods}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="{x:Static res:Strings.VacationCandidates}" Style="{StaticResource Section}" />
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding Candidates}" AutomationProperties.AutomationId="Candidates">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,3">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.7" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding State}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{x:Static res:Strings.VacationNoCandidates}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding HasCandidates}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="{x:Static res:Strings.VacationPreview}" Style="{StaticResource Section}" />
+          <Border Style="{StaticResource Card}">
+            <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" AutomationProperties.AutomationId="Preview" />
+          </Border>
+
+          <TextBlock Text="{x:Static res:Strings.VacationRecent}" Style="{StaticResource Section}" />
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding Recent}" AutomationProperties.AutomationId="Recent" />
+              <TextBlock Text="{x:Static res:Strings.VacationNoRecent}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding HasRecent}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</Window>

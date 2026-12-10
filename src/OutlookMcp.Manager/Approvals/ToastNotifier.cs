@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Toolkit.Uwp.Notifications;
 using OutlookMcp.Core.Tools;
+using OutlookMcp.Core.Vacation;
 using OutlookMcp.Manager.Resources;
 
 namespace OutlookMcp.Manager.Approvals;
@@ -23,6 +24,38 @@ internal sealed partial class ToastNotifier : IDisposable
 
     /// <summary>Raised when the toast body (not a button) is clicked.</summary>
     public event EventHandler? Opened;
+
+    /// <summary>Raised when "Edit text" of a vacation toast is clicked: the pop-up comes to the front.</summary>
+    public event EventHandler<Guid>? EditRequested;
+
+    /// <summary>Vacation helper (artboard 12): Decline, Edit text, Reject.</summary>
+    public void ShowVacation(VacationPrompt prompt)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        try
+        {
+            Subscribe();
+            var id = prompt.Id.ToString("N");
+            var start = TimeZoneInfo.ConvertTime(prompt.Candidate.Start, TimeZoneInfo.Local);
+            new ToastContentBuilder()
+                .AddArgument("id", id)
+                .AddText(Strings.VacationToast(prompt.Candidate.Subject))
+                .AddText($"{prompt.Candidate.Organizer} · {start:dd.MM. HH:mm}")
+                .AddButton(new ToastButton().SetContent(Strings.VacationToastDecline).AddArgument("id", id).AddArgument("action", "approve").SetBackgroundActivation())
+                .AddButton(new ToastButton().SetContent(Strings.VacationToastEdit).AddArgument("id", id).AddArgument("action", "edit").SetBackgroundActivation())
+                .AddButton(new ToastButton().SetContent(Strings.ApprovalDeny).AddArgument("id", id).AddArgument("action", "deny").SetBackgroundActivation())
+                .Show(toast =>
+                {
+                    toast.Tag = Tag(prompt.Id);
+                    toast.Group = Group;
+                    toast.ExpirationTime = prompt.ExpiresAt;
+                });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException or ArgumentException)
+        {
+            LogToastFailed(_logger, ex);
+        }
+    }
 
     public void Show(ApprovalRequest request)
     {
@@ -96,13 +129,17 @@ internal sealed partial class ToastNotifier : IDisposable
             return;
         }
 
-        if (args.TryGetValue("action", out var action))
+        if (!args.TryGetValue("action", out var action))
         {
-            Answered?.Invoke(this, new ToastAnswer(id, action == "approve"));
+            Opened?.Invoke(this, EventArgs.Empty);
+        }
+        else if (action == "edit")
+        {
+            EditRequested?.Invoke(this, id);
         }
         else
         {
-            Opened?.Invoke(this, EventArgs.Empty);
+            Answered?.Invoke(this, new ToastAnswer(id, action == "approve"));
         }
     }
 

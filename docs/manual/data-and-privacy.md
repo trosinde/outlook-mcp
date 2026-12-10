@@ -26,6 +26,7 @@ next start. Unknown keys are kept. If the file is damaged, the Manager starts wi
 | `audit_retention_days` | `30` | Audit entries older than this are deleted |
 | `log_level` | `information` | `information`, `warning` or `debug`. Debug falls back to information after 24 hours. |
 | `rights.tools` | – | Level per tool, overriding its group: `allowed`, `ask` or `blocked` |
+| `vacation_decline` | mode `off` | The vacation helper, see [Vacation decline](vacation-decline.md) |
 
 Example: never offer sending, always ask before creating appointments:
 
@@ -46,7 +47,9 @@ The default level of each group is listed in [Tools](tools.md).
 
 Every tool call is recorded: time, client, tool, parameters, result or error code, and who approved it. **Mail and
 appointment texts are not stored**, and recipient lists are reduced to their count. Other parameters (for example a
-subject or a search term) are stored. Entries are deleted after `audit_retention_days`.
+subject or a search term) are stored. Entries are deleted after `audit_retention_days`. The vacation helper writes
+its actions there too, without the decline text; what it handled is kept in the same database until the
+retention has passed after the invitation's start.
 
 ## Technical log
 

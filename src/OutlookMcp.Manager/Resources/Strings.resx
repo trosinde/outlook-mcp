@@ -41,4 +41,72 @@
   <data name="Action_outlook_calendar_decline" xml:space="preserve"><value>decline a meeting</value></data>
   <data name="Action_outlook_calendar_delete" xml:space="preserve"><value>delete an appointment</value></data>
   <data name="Action_outlook_calendar_delete_safe" xml:space="preserve"><value>delete an appointment</value></data>
+  <data name="Health_Checking" xml:space="preserve"><value>Checking Outlook …</value></data>
+  <data name="Health_Ready" xml:space="preserve"><value>Outlook is ready</value></data>
+  <data name="Health_NotInstalled" xml:space="preserve"><value>Classic Outlook is not installed</value></data>
+  <data name="Health_NotRunning" xml:space="preserve"><value>Outlook is not running</value></data>
+  <data name="Health_NewOutlookOnly" xml:space="preserve"><value>Only the new Outlook is running – start classic Outlook</value></data>
+  <data name="Health_NoProfile" xml:space="preserve"><value>Outlook has no profile open</value></data>
+  <data name="Health_SecurityPrompt" xml:space="preserve"><value>Outlook asks for access – answer the prompt in Outlook</value></data>
+  <data name="Health_Unreachable" xml:space="preserve"><value>Outlook does not answer – close open dialogs in Outlook</value></data>
+  <data name="Mode_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Mode_ReportOnly" xml:space="preserve"><value>Report only</value></data>
+  <data name="Mode_Ask" xml:space="preserve"><value>Ask</value></data>
+  <data name="Mode_Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="RuleKind_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="RuleKind_Tag" xml:space="preserve"><value>Tag in subject/text</value></data>
+  <data name="TrayVacationFormat" xml:space="preserve"><value>Vacation decline: {0}</value></data>
+  <data name="TrayVacationDetailFormat" xml:space="preserve"><value>Last check {0} · {1} declined today</value></data>
+  <data name="TrayVacationNever" xml:space="preserve"><value>not checked yet</value></data>
+  <data name="TrayVacationOn" xml:space="preserve"><value>Vacation decline on</value></data>
+  <data name="TrayVacationOpen" xml:space="preserve"><value>Vacation decline…</value></data>
+  <data name="TrayVacationRecent" xml:space="preserve"><value>Recent declines</value></data>
+  <data name="VacationTitle" xml:space="preserve"><value>Vacation decline</value></data>
+  <data name="VacationIntro" xml:space="preserve"><value>Declines invitations of others during your vacation. Your own appointments are never touched.</value></data>
+  <data name="VacationCheckNow" xml:space="preserve"><value>Check now</value></data>
+  <data name="VacationSave" xml:space="preserve"><value>Save</value></data>
+  <data name="VacationSaved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="VacationMode" xml:space="preserve"><value>Mode</value></data>
+  <data name="VacationStatusFormat" xml:space="preserve"><value>Last check {0} · next {1} · {2} declined today</value></data>
+  <data name="VacationStatusSkippedFormat" xml:space="preserve"><value>Last check skipped: {0}</value></data>
+  <data name="VacationStatusRunning" xml:space="preserve"><value>Checking …</value></data>
+  <data name="VacationReadOnlyHint" xml:space="preserve"><value>Read only is on: the helper only reports.</value></data>
+  <data name="VacationRules" xml:space="preserve"><value>Detect vacation</value></data>
+  <data name="VacationAddRule" xml:space="preserve"><value>+ Rule</value></data>
+  <data name="VacationRulesHint" xml:space="preserve"><value>An own appointment without other attendees counts as vacation as soon as a rule matches.</value></data>
+  <data name="VacationRuleKind" xml:space="preserve"><value>Type</value></data>
+  <data name="VacationRuleValue" xml:space="preserve"><value>Value</value></data>
+  <data name="VacationAllDayOnly" xml:space="preserve"><value>all-day only</value></data>
+  <data name="VacationOutOfOfficeOnly" xml:space="preserve"><value>only “Out of office”</value></data>
+  <data name="VacationRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="VacationLookAhead" xml:space="preserve"><value>Look ahead</value></data>
+  <data name="VacationInterval" xml:space="preserve"><value>Check every</value></data>
+  <data name="DaysFormat" xml:space="preserve"><value>{0} days</value></data>
+  <data name="MinutesFormat" xml:space="preserve"><value>{0} min</value></data>
+  <data name="VacationTemplate" xml:space="preserve"><value>Decline template</value></data>
+  <data name="VacationRestoreDefault" xml:space="preserve"><value>Restore default</value></data>
+  <data name="VacationInsertPlaceholder" xml:space="preserve"><value>Insert placeholder:</value></data>
+  <data name="VacationUnknownFormat" xml:space="preserve"><value>Unknown placeholders stay as written: {0}</value></data>
+  <data name="VacationPeriods" xml:space="preserve"><value>Vacation found</value></data>
+  <data name="VacationNoPeriods" xml:space="preserve"><value>No vacation found in the look-ahead.</value></data>
+  <data name="VacationCandidates" xml:space="preserve"><value>Invitations in the vacation</value></data>
+  <data name="VacationNoCandidates" xml:space="preserve"><value>No invitations of others in your vacation.</value></data>
+  <data name="VacationPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="VacationPreviewNone" xml:space="preserve"><value>The preview shows the text for the first invitation found.</value></data>
+  <data name="VacationRecent" xml:space="preserve"><value>Recent declines in the log</value></data>
+  <data name="VacationNoRecent" xml:space="preserve"><value>No declines yet.</value></data>
+  <data name="CandidateOpen" xml:space="preserve"><value>open</value></data>
+  <data name="CandidateReported" xml:space="preserve"><value>reported</value></data>
+  <data name="CandidateAsked" xml:space="preserve"><value>asked today</value></data>
+  <data name="VacationApprovalTitle" xml:space="preserve"><value>Vacation decline</value></data>
+  <data name="VacationApprovalHeadline" xml:space="preserve"><value>Decline the invitation in your vacation?</value></data>
+  <data name="VacationApprovalInvitation" xml:space="preserve"><value>Invitation</value></data>
+  <data name="VacationApprovalFrom" xml:space="preserve"><value>From</value></data>
+  <data name="VacationApprovalWhen" xml:space="preserve"><value>Date</value></data>
+  <data name="VacationApprovalVacation" xml:space="preserve"><value>Vacation</value></data>
+  <data name="VacationApprovalText" xml:space="preserve"><value>Decline text (editable)</value></data>
+  <data name="VacationApprovalSend" xml:space="preserve"><value>Send decline</value></data>
+  <data name="VacationToastFormat" xml:space="preserve"><value>Vacation decline: decline «{0}»?</value></data>
+  <data name="VacationToastDecline" xml:space="preserve"><value>Decline</value></data>
+  <data name="VacationToastEdit" xml:space="preserve"><value>Edit text</value></data>
 </root>

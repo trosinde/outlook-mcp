@@ -141,7 +141,7 @@ internal sealed partial class OutlookConnection : IDisposable
         com = null;
     }
 
-    private static bool IsRunning(string processName)
+    internal static bool IsRunning(string processName)
     {
         var processes = Process.GetProcessesByName(processName);
         foreach (var p in processes)
@@ -151,6 +151,9 @@ internal sealed partial class OutlookConnection : IDisposable
 
         return processes.Length > 0;
     }
+
+    /// <summary>Read-only registry check of the Outlook class (HKCR); starts nothing.</summary>
+    internal static bool IsInstalled() => Type.GetTypeFromProgID("Outlook.Application") is not null;
 
     internal static bool IsDisconnected(COMException ex) => unchecked((uint)ex.HResult) is
         0x80010108 // RPC_E_DISCONNECTED

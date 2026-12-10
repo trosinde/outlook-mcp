@@ -5,6 +5,19 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Added
+- Vacation decline (OpenSpec change `add-vacation-decline`, decision 0021): the Manager declines invitations of others
+  that start in your vacation. Vacation by rules (category or tag, optionally all-day / out of office only; default
+  category `Ferien`), periods merged across weekends, modes Off (default), Report only, Ask (pop-up with editable text
+  and toast) and Automatic; Read only only reports. Decline template with placeholders, page "Vacation decline" from
+  the tray, every action in the audit log without the decline text, no double handling after a restart.
+- Outlook health in the tray: checked every 30 s without starting Outlook; the icon is red unless Outlook is ready and
+  the status line names the reason (not running, only new Outlook, not installed, no profile, security prompt).
+- Tray: vacation helper line, switch on/off, "Vacation decline…" and "Recent declines".
+
+### Changed
+- `settings.json` schema 2: new section `vacation_decline`; older files are migrated on start.
+
 ## [0.2.0] - 2026-12-10
 
 ### Changed

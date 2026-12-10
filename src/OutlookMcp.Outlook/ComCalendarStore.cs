@@ -74,7 +74,9 @@ internal sealed class ComCalendarStore(OutlookConnection outlook) : ICalendarSto
                     }));
             }
 
-            return new CalendarItem(Summary(item, storeId), attendees, (string)item.Body, BodyFormat.Text, IsOrganizer(item));
+            var organizer = IsOrganizer(item);
+            return new CalendarItem(Summary(item, storeId), attendees, (string)item.Body, BodyFormat.Text, organizer,
+                organizer ? AttendeeResponse.Organizer : MyResponse((int)item.ResponseStatus));
         }, cancellationToken);
 
     public Task<IReadOnlyList<AttendeeAvailability>> GetAvailabilityAsync(AvailabilityQuery query, CancellationToken cancellationToken)
@@ -133,6 +135,17 @@ internal sealed class ComCalendarStore(OutlookConnection outlook) : ICalendarSto
 
     /// <summary>olNonMeeting 0, olMeeting 1, olMeetingCanceled 5 are the user's own; 3 and 7 were received.</summary>
     internal static bool IsOrganizer(dynamic item) => (int)item.MeetingStatus is 0 or 1 or 5;
+
+    /// <summary>OlResponseStatus of the user's own answer.</summary>
+    internal static AttendeeResponse MyResponse(int responseStatus) => responseStatus switch
+    {
+        1 => AttendeeResponse.Organizer,
+        2 => AttendeeResponse.Tentative,
+        3 => AttendeeResponse.Accepted,
+        4 => AttendeeResponse.Declined,
+        5 => AttendeeResponse.NotResponded,
+        _ => AttendeeResponse.None,
+    };
 
     internal static string StoreOf(string id) =>
         OutlookIds.TryParseItem(id, out var storeId, out _, out _) ? storeId : throw OutlookException.NotFound("Appointment");

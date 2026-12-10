@@ -5,14 +5,20 @@ using Microsoft.Extensions.Logging;
 using OutlookMcp.Core;
 using OutlookMcp.Core.Autostart;
 using OutlookMcp.Core.Configuration;
+using OutlookMcp.Core.Health;
+using OutlookMcp.Core.Stores;
 using OutlookMcp.Manager.Approvals;
 using OutlookMcp.Manager.Hosting;
 using OutlookMcp.Manager.Platform;
 using OutlookMcp.Manager.Resources;
+using OutlookMcp.Manager.Vacation;
 
 namespace OutlookMcp.Manager.Tray;
 
-/// <summary>State and commands of the tray menu (UI template screen 7; window entries follow in milestone 4).</summary>
+/// <summary>
+/// State and commands of the tray menu (UI template screen 7; window entries follow in milestone 4).
+/// Shows the Outlook health (red/yellow/green) and the vacation helper (ui spec).
+/// </summary>
 internal sealed partial class TrayViewModel : ObservableObject
 {
     private readonly AutostartManager _autostart;
@@ -22,6 +28,8 @@ internal sealed partial class TrayViewModel : ObservableObject
     private readonly IAppShutdown _shutdown;
     private readonly UiDispatcher _ui;
     private readonly ManagerEnvironment _environment;
+    private readonly OutlookHealthMonitor _health;
+    private readonly VacationDeclineService _vacation;
     private readonly ILogger<TrayViewModel> _logger;
 
     public TrayViewModel(
@@ -32,6 +40,8 @@ internal sealed partial class TrayViewModel : ObservableObject
         IAppShutdown shutdown,
         UiDispatcher ui,
         ManagerEnvironment environment,
+        OutlookHealthMonitor health,
+        VacationDeclineService vacation,
         ILogger<TrayViewModel> logger)
     {
         _autostart = autostart;
@@ -41,6 +51,8 @@ internal sealed partial class TrayViewModel : ObservableObject
         _shutdown = shutdown;
         _ui = ui;
         _environment = environment;
+        _health = health;
+        _vacation = vacation;
         _logger = logger;
 
         IsAutostartEnabled = ReadAutostart();
@@ -48,7 +60,13 @@ internal sealed partial class TrayViewModel : ObservableObject
         Refresh();
         server.SessionsChanged += (_, _) => _ui.Post(Refresh);
         approvals.PendingChanged += (_, _) => _ui.Post(Refresh);
-        settings.Changed += (_, _) => _ui.Post(() => IsReadOnly = _settings.Current.ReadOnly);
+        settings.Changed += (_, _) => _ui.Post(() =>
+        {
+            IsReadOnly = _settings.Current.ReadOnly;
+            Refresh();
+        });
+        health.Changed += (_, _) => _ui.Post(Refresh);
+        vacation.Changed += (_, _) => _ui.Post(Refresh);
     }
 
     /// <summary>Shown as checked only when the Run entry points at this very exe (decision 0007).</summary>
@@ -65,6 +83,19 @@ internal sealed partial class TrayViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string PendingText { get; private set; } = Strings.Pending(0);
+
+    /// <summary>Red for every Outlook state but Ready, yellow for open approvals, green otherwise (ui spec).</summary>
+    [ObservableProperty]
+    public partial TrayColor Color { get; private set; } = TrayColor.Red;
+
+    [ObservableProperty]
+    public partial string VacationText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string VacationDetail { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool IsVacationOn { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ToolTip))]
@@ -115,6 +146,23 @@ internal sealed partial class TrayViewModel : ObservableObject
     private void ShowApprovals() => _approvals.ShowAll();
 
     [RelayCommand]
+    private void ToggleVacation()
+    {
+        try
+        {
+            _vacation.SetEnabled(!IsVacationOn);
+        }
+        catch (IOException ex)
+        {
+            LogSettingsFailed(_logger, ex);
+        }
+    }
+
+    /// <summary>"Vacation decline…" and "Recent declines": the page lists the last declines from the log.</summary>
+    [RelayCommand]
+    private void OpenVacation() => _ui.Post(() => VacationDeclineWindow.ShowSingle(() => new VacationDeclineViewModel(_settings, _vacation, _ui, _logger)));
+
+    [RelayCommand]
     private void Exit() => _shutdown.Request();
 
     private void Refresh()
@@ -122,8 +170,20 @@ internal sealed partial class TrayViewModel : ObservableObject
         var pending = _approvals.PendingCount;
         HasPendingApprovals = pending > 0;
         PendingText = Strings.Pending(pending);
+        var state = _health.State;
+        Color = state is { } s ? OutlookHealth.Color(s, pending > 0) : TrayColor.Red;
         var clients = _server.ActiveSessions == 0 ? Strings.TrayStatusReady : Strings.Clients(_server.ActiveSessions);
-        StatusText = pending > 0 ? $"{Strings.StatusPending(pending)} · {clients}" : clients;
+        StatusText = state != AdapterState.Ready
+            ? Strings.Health(state)
+            : pending > 0 ? $"{Strings.StatusPending(pending)} · {clients}" : clients;
+
+        var mode = _settings.Current.VacationDecline.EffectiveMode(_settings.Current.ReadOnly);
+        IsVacationOn = _settings.Current.VacationDecline.Mode != VacationMode.Off;
+        VacationText = Strings.TrayVacation(mode);
+        var last = _vacation.LastScan is { } scan
+            ? TimeZoneInfo.ConvertTime(scan, _vacation.Zone).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+            : Strings.TrayVacationNever;
+        VacationDetail = Strings.TrayVacationDetail(last, _vacation.DeclinedToday);
     }
 
     private bool ReadAutostart() => _autostart.GetState(_environment.ExecutablePath) == AutostartState.On;

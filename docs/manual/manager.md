@@ -8,11 +8,24 @@ Outlook, checks permissions, asks for approvals and writes the audit log. Every 
 
 | Icon | Meaning |
 |---|---|
-| Blue envelope, green dot | Ready |
-| Yellow | At least one approval is waiting for you |
+| Blue envelope, green dot | Outlook is ready |
+| Yellow | Outlook is ready and at least one approval is waiting for you |
+| Red | Outlook cannot be used right now; the status line says why |
 
-The tooltip and the first line of the menu show the state and the number of connected clients. If `settings.json`
-was damaged and had to be reset, the menu says so.
+The Manager checks Outlook at start and every 30 seconds, without ever starting it. The tooltip and the first line of
+the menu name the state:
+
+| Status line | What to do |
+|---|---|
+| Outlook is not running | Start classic Outlook. |
+| Only the new Outlook is running – start classic Outlook | Switch **New Outlook** off in Outlook. |
+| Classic Outlook is not installed | Install classic Outlook (Microsoft 365 Apps). |
+| Outlook has no profile open | Open Outlook with your profile. |
+| Outlook asks for access – answer the prompt in Outlook | Answer the security prompt in Outlook. |
+| Outlook does not answer – close open dialogs in Outlook | Close open dialogs in Outlook. |
+
+When Outlook is ready, the status line shows the number of connected clients. If `settings.json` was damaged and had
+to be reset, the menu says so.
 
 ## Tray menu
 
@@ -20,7 +33,11 @@ was damaged and had to be reset, the menu says so.
 |---|---|
 | Status line | Ready, number of active clients, or pending approvals |
 | **Pending approvals (n)** | Brings all open approval dialogs to the front |
-| **Read only** | Blocks every tool that changes something. Clients are told at once and no longer see those tools. |
+| **Read only** | Blocks every tool that changes something. Clients are told at once and no longer see those tools. The vacation helper only reports. |
+| Vacation decline line | Mode of the [vacation helper](vacation-decline.md), last check, declines today |
+| **Vacation decline on** | Switches the vacation helper on (last mode) or off |
+| **Vacation decline…** | Opens the page of the vacation helper |
+| **Recent declines** | Opens the same page; it lists the last declines from the audit log |
 | **Start with Windows** | Starts the Manager in the tray when you sign in (registry `HKCU\…\Run`, off by default) |
 | **Exit** | Stops the Manager. Clients get no answers until the next client start launches it again. |
 
@@ -39,4 +56,5 @@ wait for you:
 
 The full window (overview, accounts, MCP clients, tools and permissions, log, settings) is planned for the next
 milestone. Until then the settings are changed in `settings.json`, see
-[Settings, data and privacy](data-and-privacy.md).
+[Settings, data and privacy](data-and-privacy.md). The page **Vacation decline** is already available as its own
+window from the tray menu.

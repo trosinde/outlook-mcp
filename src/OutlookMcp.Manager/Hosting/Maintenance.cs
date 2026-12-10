@@ -2,14 +2,17 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using OutlookMcp.Core.Audit;
 using OutlookMcp.Core.Configuration;
+using OutlookMcp.Core.Vacation;
 
 namespace OutlookMcp.Manager.Hosting;
 
 /// <summary>
-/// Daily housekeeping (spec section 7): audit entries older than the retention are deleted;
-/// log level Debug falls back to Information after 24 hours.
+/// Daily housekeeping (spec section 7): audit entries older than the retention are deleted, and so are the vacation
+/// helper's entries of occurrences that started before it (design D6); log level Debug falls back to Information
+/// after 24 hours.
 /// </summary>
-internal sealed partial class Maintenance(SettingsStore settings, SqliteAuditLog audit, TimeProvider time, ILogger<Maintenance> logger) : BackgroundService
+internal sealed partial class Maintenance(
+    SettingsStore settings, SqliteAuditLog audit, SqliteVacationHandledStore vacation, TimeProvider time, ILogger<Maintenance> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -20,7 +23,9 @@ internal sealed partial class Maintenance(SettingsStore settings, SqliteAuditLog
             try
             {
                 var days = Math.Clamp(settings.Current.AuditRetentionDays, 1, 3650);
-                var removed = await audit.DeleteOlderThanAsync(time.GetUtcNow().AddDays(-days), stoppingToken).ConfigureAwait(false);
+                var cutoff = time.GetUtcNow().AddDays(-days);
+                var removed = await audit.DeleteOlderThanAsync(cutoff, stoppingToken).ConfigureAwait(false);
+                removed += await vacation.DeleteStartedBeforeAsync(cutoff, stoppingToken).ConfigureAwait(false);
                 LogRetention(logger, removed, days);
             }
             catch (Microsoft.Data.Sqlite.SqliteException ex)

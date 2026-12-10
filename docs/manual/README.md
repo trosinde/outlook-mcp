@@ -8,7 +8,8 @@ service, nothing leaves your computer except what your MCP client sends to its A
 | Chapter | Contents |
 |---|---|
 | [Installation](installation.md) | Requirements, setup or portable zip, register in Claude Code and other clients, update, uninstall |
-| [Outlook MCP Manager](manager.md) | Tray icon and menu, approvals, read only, start with Windows |
+| [Outlook MCP Manager](manager.md) | Tray icon and menu, Outlook state, approvals, read only, start with Windows |
+| [Vacation decline](vacation-decline.md) | Decline invitations of others during your vacation: rules, modes, template, log |
 | [Tools](tools.md) | All 24 tools with parameters, answers, permissions and error codes |
 | [Settings, data and privacy](data-and-privacy.md) | settings.json, permissions per tool, audit log, technical log, folders |
 | [Troubleshooting](troubleshooting.md) | Every error code, its cause and the fix |

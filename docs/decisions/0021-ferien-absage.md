@@ -21,3 +21,14 @@ installiert, gestartet und erreichbar ist.
 ## Alternativen
 - Eigene Tray-App: doppelte Outlook-Verbindung, eigene Freigaben und Protokoll.
 - Über MCP von einem KI-Client aus: läuft nur, solange ein Client offen ist.
+
+## Nachtrag Umsetzung (2026-12-10)
+- Das Hauptfenster (Meilenstein 4) gibt es noch nicht. Die Seite «Vacation decline» ist bis dahin ein eigenes Fenster
+  aus dem Tray (`Vacation/VacationDeclineWindow.xaml`) und wird später die Seite zwischen «Log» und «Settings».
+- «Recent declines» im Tray öffnet bis zur Protokollseite (M4) dieselbe Seite; sie zeigt die letzten Absagen aus dem
+  Protokoll.
+- Schliesst der Owner das Pop-up ohne Antwort, gilt das wie ein Timeout (morgen erneut fragen), nicht als «Ablehnen».
+- «Nur melden»-Funde werden pro Termin einmal protokolliert, nicht bei jeder Prüfung.
+- Prüft nur Konten, die keine Datendatei (PST) sind: aus einer PST kann Outlook keine Antwort senden.
+- Fehler, die «Outlook gerade nicht da» bedeuten (nicht gestartet, neues Outlook, Sicherheitsabfrage, beschäftigt),
+  brechen den Lauf ab und zählen nicht als Fehlversuch; andere Fehler zählen, nach drei gilt der Termin als erledigt.

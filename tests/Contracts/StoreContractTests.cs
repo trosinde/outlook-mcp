@@ -206,6 +206,18 @@ public abstract class StoreContractTests(ContractWorld? world, string? skipReaso
     }
 
     [Fact]
+    public async Task Own_appointment_has_the_user_as_organizer()
+    {
+        var page = await W.Adapter.Calendar.ListAsync(Window(), Ct);
+
+        var item = await W.Adapter.Calendar.GetAsync(page.Items[0].Id, Ct);
+
+        Assert.True(item.UserIsOrganizer);
+        Assert.Equal(AttendeeResponse.Organizer, item.MyResponse);
+        Assert.False(item.OthersAffected);
+    }
+
+    [Fact]
     public async Task Adapter_reports_ready()
     {
         var status = await W.Adapter.GetStatusAsync(Ct);

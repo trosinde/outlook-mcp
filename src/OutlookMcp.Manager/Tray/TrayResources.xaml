@@ -2,8 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:tb="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
                     xmlns:core="clr-namespace:OutlookMcp.Core;assembly=OutlookMcp.Core"
+                    xmlns:health="clr-namespace:OutlookMcp.Core.Health;assembly=OutlookMcp.Core"
                     xmlns:res="clr-namespace:OutlookMcp.Manager.Resources">
-  <!-- UI template screen 7. Entries that open the window follow in milestone 4. -->
+  <!-- UI template screen 7 plus Outlook health and the vacation helper (change add-vacation-decline). -->
   <tb:TaskbarIcon x:Key="TrayIcon"
                   x:Shared="False"
                   ToolTipText="{Binding ToolTip}"
@@ -12,9 +13,12 @@
       <Style TargetType="tb:TaskbarIcon">
         <Setter Property="IconSource" Value="pack://application:,,,/OutlookMcpManager;component/Assets/tray-ready.ico" />
         <Style.Triggers>
-          <!-- Yellow while an approval is open (spec section 6). -->
-          <DataTrigger Binding="{Binding HasPendingApprovals}" Value="True">
+          <!-- Outlook health (ui spec): red unless Outlook is ready, yellow while an approval is open. -->
+          <DataTrigger Binding="{Binding Color}" Value="{x:Static health:TrayColor.Yellow}">
             <Setter Property="IconSource" Value="pack://application:,,,/OutlookMcpManager;component/Assets/tray-attention.ico" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding Color}" Value="{x:Static health:TrayColor.Red}">
+            <Setter Property="IconSource" Value="pack://application:,,,/OutlookMcpManager;component/Assets/tray-error.ico" />
           </DataTrigger>
         </Style.Triggers>
       </Style>
@@ -48,6 +52,20 @@
         <MenuItem Header="{Binding PendingText}"
                   Command="{Binding ShowApprovalsCommand}"
                   IsEnabled="{Binding HasPendingApprovals}" />
+        <Separator />
+        <MenuItem Focusable="False" StaysOpenOnClick="True" IsTabStop="False">
+          <MenuItem.Header>
+            <StackPanel Margin="0,2">
+              <TextBlock FontWeight="SemiBold" Text="{Binding VacationText}" />
+              <TextBlock FontSize="12" Text="{Binding VacationDetail}" />
+            </StackPanel>
+          </MenuItem.Header>
+        </MenuItem>
+        <MenuItem Header="{x:Static res:Strings.TrayVacationOn}"
+                  IsChecked="{Binding IsVacationOn, Mode=OneWay}"
+                  Command="{Binding ToggleVacationCommand}" />
+        <MenuItem Header="{x:Static res:Strings.TrayVacationOpen}" Command="{Binding OpenVacationCommand}" />
+        <MenuItem Header="{x:Static res:Strings.TrayVacationRecent}" Command="{Binding OpenVacationCommand}" />
         <Separator />
         <MenuItem Header="{x:Static res:Strings.TrayAutostart}"
                   IsChecked="{Binding IsAutostartEnabled, Mode=OneWay}"
