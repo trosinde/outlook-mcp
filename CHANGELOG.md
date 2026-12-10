@@ -5,6 +5,16 @@ come from the Git tag.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-10
+
+### Added
+- Screenshots in the manual (tray menu, approval dialog, vacation page and pop-up), rendered from the real views with
+  placeholder data by `tools/Screenshots`; workflow `screenshots.yml` renders them on every Manager change.
+
+### Fixed
+- Vacation page: placeholder buttons lost their underscore (`{organizer_first_name}` showed as
+  `{organizerfirst_name}`); the rule type list is found without depending on the window.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added
@@ -66,6 +76,7 @@ come from the Git tag.
 - `OutlookMcpManager.exe` with tray icon, one instance per user, pipe for the own user only, MCP server and file log.
 - Tray menu "Start with Windows" (HKCU\…\Run) and "Exit".
 
-[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/trosinde/outlook-mcp/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/trosinde/outlook-mcp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/trosinde/outlook-mcp/releases/tag/v0.2.0

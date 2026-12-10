@@ -20,6 +20,9 @@ internal sealed partial class VacationDeclineWindow : Window
         };
     }
 
+    /// <summary>The open page, if any (screenshot tool).</summary>
+    internal static VacationDeclineWindow? Current => _open;
+
     private VacationDeclineViewModel ViewModel => (VacationDeclineViewModel)DataContext;
 
     /// <summary>Shows the page or brings the open one to the front. UI thread only.</summary>
@@ -59,7 +62,7 @@ internal sealed partial class VacationDeclineWindow : Window
     /// <summary>Inserts the placeholder at the caret of the template box.</summary>
     private void OnInsertPlaceholder(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Content: string placeholder })
+        if (sender is Button { Tag: string placeholder })
         {
             var caret = TemplateBox.CaretIndex;
             TemplateBox.SelectedText = placeholder;
