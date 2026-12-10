@@ -1,7 +1,7 @@
 <#
   Coverage gate (deployment spec: Core at least 80 % line coverage).
   Merges all Cobertura files below -Results: a line counts as covered if any test run hit it.
-  Used by CI; also runs locally: pwsh tools/coverage-gate.ps1 -Results TestResults
+  Used by CI; also runs locally: pwsh build/coverage-gate.ps1 -Results TestResults
 #>
 param(
     [string] $Results = "TestResults",
