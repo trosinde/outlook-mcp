@@ -6,6 +6,10 @@ come from the Git tag.
 ## [Unreleased]
 
 ### Changed
+- Tray menu like the other MCP servers: coloured status dot under the title, **Classic Outlook** and
+  **Vacation decline** with coloured state labels, ✓ for switches; opens with a left or right click.
+- Vacation page: **Check now** shows a progress bar (appointments read, matches of the vacation rules, invitations
+  checked and handled) and then what it found. In mode Off it lists periods and invitations without declining.
 - README in the style of the other MCP servers: picture first, features with screenshots, get started in four
   steps. `tools/Screenshots` also renders the README pictures to `docs/assets`.
 

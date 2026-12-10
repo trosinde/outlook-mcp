@@ -69,12 +69,14 @@ public sealed class VacationDeclineRunner(
     private static readonly HashSet<string> Transient =
         [ErrorCodes.OutlookNotRunning, ErrorCodes.NewOutlookUnsupported, ErrorCodes.SecurityPrompt, ErrorCodes.OutlookBusy];
 
-    public async Task<VacationRunResult> RunAsync(AppSettings settings, CancellationToken cancellationToken)
+    /// <param name="scanWhenOff">"Check now" in mode Off: scan and show periods and candidates, but act on none.</param>
+    public async Task<VacationRunResult> RunAsync(
+        AppSettings settings, CancellationToken cancellationToken, IProgress<VacationProgress>? progress = null, bool scanWhenOff = false)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var vacation = settings.VacationDecline;
         var mode = vacation.EffectiveMode(settings.ReadOnly);
-        if (mode == VacationMode.Off)
+        if (mode == VacationMode.Off && !scanWhenOff)
         {
             return new VacationRunResult(VacationRunStatus.Off, mode, null, AdapterState.Ready);
         }
@@ -85,20 +87,37 @@ public sealed class VacationDeclineRunner(
             return new VacationRunResult(VacationRunStatus.Skipped, mode, null, status.State, ErrorCode: status.ErrorCode);
         }
 
+        var entries = 0;
+        var read = 0;
+        var relay = progress is null ? null : new Relay(p =>
+        {
+            entries = p.VacationEntries;
+            read = p.AppointmentsRead;
+            progress.Report(p);
+        });
         VacationScan scan;
         try
         {
-            scan = await scanner.ScanAsync(vacation, handled, cancellationToken).ConfigureAwait(false);
+            scan = await scanner.ScanAsync(vacation, handled, cancellationToken, relay).ConfigureAwait(false);
         }
         catch (OutlookException ex)
         {
             return new VacationRunResult(VacationRunStatus.Aborted, mode, null, AdapterStatus.FromError(ex.Code, ex.Message).State, ErrorCode: ex.Code);
         }
 
+        if (mode == VacationMode.Off)
+        {
+            return new VacationRunResult(VacationRunStatus.Off, mode, scan, AdapterState.Ready);
+        }
+
         var result = new VacationRunResult(VacationRunStatus.Done, mode, scan, AdapterState.Ready);
+        var done = 0;
+        progress?.Report(new VacationProgress(VacationScanPhase.Declining, 0, scan.Candidates.Count, entries, read));
         foreach (var candidate in scan.Candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            done++;
+            progress?.Report(new VacationProgress(VacationScanPhase.Declining, done, scan.Candidates.Count, entries, read));
             result = mode switch
             {
                 VacationMode.ReportOnly => await ReportAsync(candidate, result, cancellationToken).ConfigureAwait(false),
@@ -231,4 +250,10 @@ public sealed class VacationDeclineRunner(
 
     private static bool Edited(string rendered, string text) =>
         !string.Equals(rendered.ReplaceLineEndings("\n").Trim(), text.ReplaceLineEndings("\n").Trim(), StringComparison.Ordinal);
+
+    /// <summary>Passes progress on synchronously; the run keeps the counts of the scan for its own steps.</summary>
+    private sealed class Relay(Action<VacationProgress> report) : IProgress<VacationProgress>
+    {
+        public void Report(VacationProgress value) => report(value);
+    }
 }

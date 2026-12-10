@@ -101,6 +101,21 @@ internal sealed partial class TrayViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ToolTip))]
     public partial string StatusText { get; private set; } = string.Empty;
 
+    /// <summary>Dot under the title: green ready, yellow approval waiting, red Outlook not usable.</summary>
+    [ObservableProperty]
+    public partial TrayPill StatusDot { get; private set; } = new(string.Empty, TrayTone.Error);
+
+    /// <summary>Row "Classic Outlook": OK, or the short reason it cannot be used.</summary>
+    [ObservableProperty]
+    public partial TrayPill OutlookPill { get; private set; } = new(Strings.HealthShort(null), TrayTone.Neutral);
+
+    /// <summary>Row "Vacation decline": the mode in colour (Automatic green, Ask yellow, Report only and Off grey).</summary>
+    [ObservableProperty]
+    public partial TrayPill VacationPill { get; private set; } = new(Strings.Mode(VacationMode.Off), TrayTone.Neutral);
+
+    [ObservableProperty]
+    public partial TrayPill PendingPill { get; private set; } = new("0", TrayTone.Attention);
+
     public string ToolTip => $"{ProductInfo.DisplayName} – {StatusText}";
 
     /// <summary>Hint when settings.json was unreadable at start and replaced by defaults.</summary>
@@ -170,8 +185,22 @@ internal sealed partial class TrayViewModel : ObservableObject
         var pending = _approvals.PendingCount;
         HasPendingApprovals = pending > 0;
         PendingText = Strings.Pending(pending);
+        PendingPill = new TrayPill(pending.ToString(System.Globalization.CultureInfo.CurrentCulture), TrayTone.Attention);
         var state = _health.State;
         Color = state is { } s ? OutlookHealth.Color(s, pending > 0) : TrayColor.Red;
+        StatusDot = new TrayPill(string.Empty, Color switch
+        {
+            TrayColor.Green => TrayTone.Ok,
+            TrayColor.Yellow => TrayTone.Attention,
+            _ => TrayTone.Error,
+        });
+        OutlookPill = new TrayPill(Strings.HealthShort(state), state switch
+        {
+            AdapterState.Ready => TrayTone.Ok,
+            null => TrayTone.Neutral,
+            AdapterState.SecurityPrompt => TrayTone.Attention,
+            _ => TrayTone.Error,
+        });
         var clients = _server.ActiveSessions == 0 ? Strings.TrayStatusReady : Strings.Clients(_server.ActiveSessions);
         StatusText = state != AdapterState.Ready
             ? Strings.Health(state)
@@ -180,6 +209,18 @@ internal sealed partial class TrayViewModel : ObservableObject
         var mode = _settings.Current.VacationDecline.EffectiveMode(_settings.Current.ReadOnly);
         IsVacationOn = _settings.Current.VacationDecline.Mode != VacationMode.Off;
         VacationText = Strings.TrayVacation(mode);
+        VacationPill = new TrayPill(Strings.Mode(mode), mode switch
+        {
+            VacationMode.Automatic => TrayTone.Ok,
+            VacationMode.Ask => TrayTone.Attention,
+            _ => TrayTone.Neutral,
+        });
+        if (_vacation.IsScanning)
+        {
+            VacationDetail = _vacation.Progress is { } progress ? Strings.VacationProgress(progress) : Strings.VacationStatusRunning;
+            return;
+        }
+
         var last = _vacation.LastScan is { } scan
             ? TimeZoneInfo.ConvertTime(scan, _vacation.Zone).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
             : Strings.TrayVacationNever;
@@ -194,3 +235,15 @@ internal sealed partial class TrayViewModel : ObservableObject
     [LoggerMessage(Level = LogLevel.Warning, Message = "Settings could not be saved")]
     private static partial void LogSettingsFailed(ILogger logger, Exception exception);
 }
+
+/// <summary>Colour of a state in the tray menu.</summary>
+internal enum TrayTone
+{
+    Neutral,
+    Ok,
+    Attention,
+    Error,
+}
+
+/// <summary>A coloured state label (dot and text) in the tray menu, like the pills of the other MCP servers.</summary>
+internal sealed record TrayPill(string Text, TrayTone Tone);

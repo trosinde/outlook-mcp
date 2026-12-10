@@ -104,6 +104,33 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
     [ObservableProperty]
     public partial string SaveMessage { get; private set; } = string.Empty;
 
+    /// <summary>A run is in progress: progress bar visible, "Check now" disabled.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CheckButtonText))]
+    [NotifyCanExecuteChangedFor(nameof(CheckNowCommand))]
+    public partial bool IsChecking { get; private set; }
+
+    /// <summary>True while reading the calendar: the total is not known yet.</summary>
+    [ObservableProperty]
+    public partial bool IsProgressIndeterminate { get; private set; }
+
+    [ObservableProperty]
+    public partial double ProgressValue { get; private set; }
+
+    [ObservableProperty]
+    public partial double ProgressMaximum { get; private set; } = 1;
+
+    [ObservableProperty]
+    public partial string ProgressText { get; private set; } = string.Empty;
+
+    /// <summary>What the last "Check now" found (or why it did not run).</summary>
+    [ObservableProperty]
+    public partial string ResultText { get; private set; } = string.Empty;
+
+    public string CheckButtonText => IsChecking ? Strings.VacationCheckingButton : Strings.VacationCheckNow;
+
+    private VacationProgress? _lastProgress;
+
     public bool IsReadOnly => _settings.Current.ReadOnly;
 
     public bool HasPeriods => Periods.Count > 0;
@@ -164,8 +191,18 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
         }
     }
 
-    [RelayCommand]
-    private void CheckNow() => _service.TriggerNow();
+    [RelayCommand(CanExecute = nameof(CanCheckNow))]
+    private void CheckNow()
+    {
+        // Immediate feedback; the service confirms within milliseconds.
+        IsChecking = true;
+        IsProgressIndeterminate = true;
+        ProgressText = Strings.VacationStatusRunning;
+        ResultText = string.Empty;
+        _service.CheckNow();
+    }
+
+    private bool CanCheckNow() => !IsChecking;
 
     private VacationDeclineSettings Build() => new()
     {
@@ -196,6 +233,7 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
     {
         OnPropertyChanged(nameof(IsReadOnly));
         Status = StatusText();
+        UpdateProgress();
         var scan = _service.LastResult?.Scan;
         if (scan is not null)
         {
@@ -222,6 +260,65 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
         }
 
         _ = LoadRecentAsync();
+    }
+
+    private void UpdateProgress()
+    {
+        if (_service.IsScanning)
+        {
+            IsChecking = true;
+            if (_service.Progress is { } p)
+            {
+                _lastProgress = p;
+                IsProgressIndeterminate = p.Total is null;
+                ProgressMaximum = Math.Max(1, p.Total ?? 1);
+                ProgressValue = p.Done;
+                ProgressText = Strings.VacationProgress(p);
+            }
+
+            return;
+        }
+
+        if (!IsChecking)
+        {
+            return;
+        }
+
+        // The run started by "Check now" has ended: say what it found.
+        IsChecking = false;
+        ProgressText = string.Empty;
+        ResultText = ResultOf(_service.LastResult);
+        _lastProgress = null;
+    }
+
+    private string ResultOf(VacationRunResult? result)
+    {
+        if (result is null)
+        {
+            return string.Empty;
+        }
+
+        if (result.Status is VacationRunStatus.Skipped or VacationRunStatus.Aborted)
+        {
+            return Strings.VacationStatusSkipped(Strings.Health(result.Health));
+        }
+
+        if (result.Scan is not { } scan)
+        {
+            return Strings.VacationResultOff;
+        }
+
+        var read = _lastProgress?.AppointmentsRead ?? 0;
+        var entries = _lastProgress?.VacationEntries ?? 0;
+        var text = Strings.VacationResult(Time(_service.LastScan), read, entries, scan.Periods.Count, scan.Candidates.Count);
+        if (entries == 0)
+        {
+            text += " " + Strings.VacationResultNoRules;
+        }
+
+        return result.Status == VacationRunStatus.Off
+            ? text + " " + Strings.VacationResultOff
+            : text + " " + Strings.VacationResultActions(result.Declined, result.Reported, result.Rejected, result.Failed);
     }
 
     private string StatusText()

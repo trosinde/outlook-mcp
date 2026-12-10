@@ -21,13 +21,32 @@ public sealed record VacationCandidate(
 
 public sealed record VacationScan(IReadOnlyList<VacationPeriod> Periods, IReadOnlyList<VacationCandidate> Candidates);
 
+/// <summary>Step of a run, shown as progress while the helper works.</summary>
+public enum VacationScanPhase
+{
+    /// <summary>Reading the calendar and matching the vacation rules; the total is not known yet.</summary>
+    Reading,
+
+    /// <summary>Checking the invitations that start in a vacation period.</summary>
+    Checking,
+
+    /// <summary>Reporting, asking or declining the candidates.</summary>
+    Declining,
+}
+
+/// <summary>Progress of a run: <paramref name="Done"/> of <paramref name="Total"/> (null while unknown).</summary>
+/// <param name="VacationEntries">Own appointments that matched a vacation rule so far.</param>
+/// <param name="AppointmentsRead">Calendar items read so far.</param>
+public sealed record VacationProgress(VacationScanPhase Phase, int Done, int? Total, int VacationEntries, int AppointmentsRead);
+
 /// <summary>Finds vacation periods and candidates in the default calendar of every visible account (design D2, D3).</summary>
 public sealed class VacationScanner(IOutlookAdapter adapter, AccountVisibility visibility, TimeZoneInfo zone, TimeProvider time)
 {
     /// <summary>Own entries that ended this long ago still count, so a running vacation keeps its first day.</summary>
     private static readonly TimeSpan LookBack = TimeSpan.FromDays(14);
 
-    public async Task<VacationScan> ScanAsync(VacationDeclineSettings settings, IVacationHandledStore handled, CancellationToken cancellationToken)
+    public async Task<VacationScan> ScanAsync(
+        VacationDeclineSettings settings, IVacationHandledStore handled, CancellationToken cancellationToken, IProgress<VacationProgress>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(handled);
@@ -39,6 +58,8 @@ public sealed class VacationScanner(IOutlookAdapter adapter, AccountVisibility v
 
         var entries = new List<VacationEntry>();
         var meetings = new List<(MailAccount Account, CalendarItemSummary Item)>();
+        var read = 0;
+        progress?.Report(new VacationProgress(VacationScanPhase.Reading, 0, null, 0, 0));
         foreach (var account in accounts)
         {
             await foreach (var item in ListAsync(account.Id, now - LookBack, until, cancellationToken).ConfigureAwait(false))
@@ -51,18 +72,24 @@ public sealed class VacationScanner(IOutlookAdapter adapter, AccountVisibility v
                 {
                     meetings.Add((account, item));
                 }
+
+                read++;
+                progress?.Report(new VacationProgress(VacationScanPhase.Reading, read, null, entries.Count, read));
             }
         }
 
         var periods = VacationPeriods.Build(entries, zone);
+        var inVacation = meetings
+            .Select(m => (m.Account, m.Item, Period: periods.FirstOrDefault(p => p.Contains(m.Item.Start))))
+            .Where(m => m.Period is not null)
+            .ToList();
         var candidates = new List<VacationCandidate>();
-        foreach (var (account, summary) in meetings)
+        var checkedCount = 0;
+        progress?.Report(new VacationProgress(VacationScanPhase.Checking, 0, inVacation.Count, entries.Count, read));
+        foreach (var (account, summary, period) in inVacation)
         {
-            if (periods.FirstOrDefault(p => p.Contains(summary.Start)) is not { } period)
-            {
-                continue;
-            }
-
+            checkedCount++;
+            progress?.Report(new VacationProgress(VacationScanPhase.Checking, checkedCount, inVacation.Count, entries.Count, read));
             var item = await adapter.Calendar.GetAsync(summary.Id, cancellationToken).ConfigureAwait(false);
             if (item.UserIsOrganizer || item.MyResponse == AttendeeResponse.Declined)
             {
@@ -77,7 +104,7 @@ public sealed class VacationScanner(IOutlookAdapter adapter, AccountVisibility v
 
             candidates.Add(new VacationCandidate(
                 summary.Id, account.Id, summary.Subject, summary.Organizer, summary.Start, summary.End, summary.IsRecurring,
-                period, item.Body, account.DisplayName, state));
+                period!, item.Body, account.DisplayName, state));
         }
 
         return new VacationScan([.. periods.Where(p => p.End > now)], candidates);

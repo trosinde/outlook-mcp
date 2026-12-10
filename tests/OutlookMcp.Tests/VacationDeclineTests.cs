@@ -71,6 +71,49 @@ public sealed class VacationDeclineTests : IDisposable
     }
 
     [Fact]
+    public async Task Scan_reports_progress_until_every_meeting_is_checked()
+    {
+        var progress = new CollectProgress();
+
+        await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct, progress);
+
+        Assert.Equal(VacationScanPhase.Reading, progress.Items[0].Phase);
+        Assert.Null(progress.Items[0].Total);
+        var checking = progress.Items.Where(p => p.Phase == VacationScanPhase.Checking).ToList();
+        Assert.NotEmpty(checking);
+        Assert.All(checking, p => Assert.InRange(p.Done, 0, p.Total!.Value));
+        Assert.Equal(checking[^1].Total, checking[^1].Done);
+        Assert.True(progress.Items.Where(p => p.Phase == VacationScanPhase.Reading).Max(p => p.Done) >= checking[^1].Total);
+    }
+
+    [Fact]
+    public async Task Run_reports_one_step_per_candidate()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        var progress = new CollectProgress();
+
+        var result = await Runner().RunAsync(Settings, Ct, progress);
+
+        var declining = progress.Items.Where(p => p.Phase == VacationScanPhase.Declining).ToList();
+        Assert.Equal(result.Scan!.Candidates.Count, declining[^1].Total);
+        Assert.Equal(declining[^1].Total, declining[^1].Done);
+        Assert.Equal(VacationScanPhase.Reading, progress.Items[0].Phase);
+    }
+
+    [Fact]
+    public async Task Check_now_in_mode_off_scans_but_acts_on_nothing()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Off;
+
+        var result = await Runner().RunAsync(Settings, Ct, scanWhenOff: true);
+
+        Assert.Equal(VacationRunStatus.Off, result.Status);
+        Assert.Equal(3, result.Scan!.Candidates.Count);
+        Assert.Equal(0, result.Declined + result.Reported);
+        Assert.Empty(_audit.Entries);
+    }
+
+    [Fact]
     public async Task Automatic_declines_each_occurrence_alone_with_the_rendered_text()
     {
         Settings.VacationDecline.Mode = VacationMode.Automatic;
@@ -396,6 +439,13 @@ public sealed class VacationDeclineTests : IDisposable
         var adapter = new FakeOutlookAdapter(_world);
         return new VacationDeclineRunner(adapter, new VacationScanner(adapter, new SettingsAccountVisibility(() => Settings), ToolHarness.Zone, _time),
             _store, _audit, _approver, ToolHarness.Zone, _time);
+    }
+
+    private sealed class CollectProgress : IProgress<VacationProgress>
+    {
+        public List<VacationProgress> Items { get; } = [];
+
+        public void Report(VacationProgress value) => Items.Add(value);
     }
 
     private sealed class ScriptedApprover : IVacationApprover
