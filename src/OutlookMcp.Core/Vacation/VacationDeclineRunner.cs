@@ -230,5 +230,5 @@ public sealed class VacationDeclineRunner(
     private DateOnly Today(DateTimeOffset value) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(value, zone).DateTime);
 
     private static bool Edited(string rendered, string text) =>
-        !string.Equals(rendered.Replace("\r\n", "\n", StringComparison.Ordinal).Trim(), text.Replace("\r\n", "\n", StringComparison.Ordinal).Trim(), StringComparison.Ordinal);
+        !string.Equals(rendered.ReplaceLineEndings("\n").Trim(), text.ReplaceLineEndings("\n").Trim(), StringComparison.Ordinal);
 }

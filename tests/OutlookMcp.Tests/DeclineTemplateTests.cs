@@ -73,6 +73,7 @@ public sealed class DeclineTemplateTests
     [Fact]
     public void Default_is_recognised_also_with_other_line_endings()
     {
+        Assert.DoesNotContain("\r", DeclineTemplate.Default, StringComparison.Ordinal);
         Assert.True(DeclineTemplate.IsDefault(DeclineTemplate.Default.Replace("\n", "\r\n", StringComparison.Ordinal)));
         Assert.False(DeclineTemplate.IsDefault("Hallo"));
     }

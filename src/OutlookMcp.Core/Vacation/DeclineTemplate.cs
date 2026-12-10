@@ -28,7 +28,10 @@ public static partial class DeclineTemplate
 {
     public const int ExcerptLength = 300;
 
-    public const string Default = """
+    /// <summary>Default text with "\n" line ends, whatever the checkout uses for this source file.</summary>
+    public static string Default { get; } = DefaultRaw.ReplaceLineEndings("\n");
+
+    private const string DefaultRaw = """
         Hallo {organizer_first_name},
 
         vielen Dank für die Einladung zu «{subject}» am {start}. Leider kann ich den Termin nicht wahrnehmen, da ich vom {vacation_start} bis {vacation_end} in den Ferien bin.
@@ -120,7 +123,7 @@ public static partial class DeclineTemplate
 
     private static string Date(DateOnly day) => day.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 
-    private static string Normalize(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Trim().Normalize(NormalizationForm.FormC);
+    private static string Normalize(string text) => text.ReplaceLineEndings("\n").Trim().Normalize(NormalizationForm.FormC);
 
     [GeneratedRegex(@"\{([A-Za-z_]+)\}")]
     private static partial Regex Placeholder();
