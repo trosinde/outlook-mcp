@@ -10,6 +10,8 @@ using OutlookMcp.Manager.Approvals;
 using OutlookMcp.Core.Hosting;
 using OutlookMcp.Manager.Platform;
 using OutlookMcp.Manager.Tray;
+using OutlookMcp.Manager.Vacation;
+using OutlookMcp.Core.Vacation;
 using Serilog;
 
 namespace OutlookMcp.Manager.Hosting;
@@ -40,6 +42,7 @@ internal static class ManagerHost
         builder.Services.AddSingleton(new PolicyEngine(() => settings.Current));
         builder.Services.AddSingleton(new SqliteAuditLog(paths.AuditDatabase));
         builder.Services.AddSingleton<IAuditLog>(sp => sp.GetRequiredService<SqliteAuditLog>());
+        builder.Services.AddSingleton(new SqliteVacationHandledStore(paths.AuditDatabase));
         builder.Services.AddSingleton<ToastNotifier>();
         builder.Services.AddSingleton<ApprovalService>();
         builder.Services.AddSingleton<IApprovalService>(sp => sp.GetRequiredService<ApprovalService>());
@@ -55,6 +58,12 @@ internal static class ManagerHost
         builder.Services.AddHostedService(sp => sp.GetRequiredService<AdapterHost>());
         builder.Services.AddSingleton<PipeServer>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<PipeServer>());
+
+        // After AdapterHost: both use the adapter it loads at start.
+        builder.Services.AddSingleton<OutlookHealthMonitor>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<OutlookHealthMonitor>());
+        builder.Services.AddSingleton<VacationDeclineService>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<VacationDeclineService>());
 
         builder.Services.AddSingleton<IAutostartStore>(new RegistryAutostartStore());
         builder.Services.AddSingleton(sp => new AutostartManager(sp.GetRequiredService<IAutostartStore>()));

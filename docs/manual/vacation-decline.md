@@ -1,0 +1,97 @@
+# Vacation decline
+
+The Manager can decline invitations of other people that start during your vacation, with a polite text that refers
+to the invitation. It runs in the background as long as the Manager runs; no MCP client is needed. **Your own
+appointments and meetings are never touched.** It is off until you switch it on.
+
+Open the page with **Vacation decline…** in the tray menu.
+
+## How vacation is detected
+
+An own appointment without other attendees counts as vacation as soon as a rule matches. A rule is either
+
+- a **Category**: the Outlook category name on the appointment (exact, upper and lower case do not matter), or
+- a **Tag in subject/text**: a text that occurs in the subject or the text of the appointment, for example `#ferien`
+  or `[OOO]`.
+
+Each rule can also require **all-day only** and/or **only "Out of office"**, so that a normal meeting called
+"Ferienplanung" does not count. The default rule is the category `Ferien`.
+
+Vacation entries that overlap, touch each other or are separated only by a weekend form one period. Example: Monday
+to Friday of one week and Monday to Friday of the next is one period, and the return date is the Monday after.
+
+The page lists the periods found under **Vacation found**.
+
+## Which invitations are declined
+
+An invitation is declined when all of this holds:
+
+- someone else organized it (never your own meetings),
+- it **starts** inside a vacation period (a meeting that started before your vacation is left alone),
+- you have not declined it already,
+- it lies within the **look ahead** (default 90 days),
+- it is in the default calendar of an account that is visible in the settings,
+- the helper did not handle it before.
+
+For a series, each occurrence in your vacation is declined on its own; the other occurrences stay as they are.
+
+## Modes
+
+| Mode | What happens |
+|---|---|
+| **Off** (default) | Nothing is checked. |
+| **Report only** | Invitations are listed on the page and written to the audit log once, nothing is sent. Use it to try your rules. |
+| **Ask** | For each invitation a pop-up and a Windows toast appear. The decline text in the pop-up can be edited. **Send decline** sends the text as shown, **Reject** keeps the invitation and never asks again. Without an answer (or when you close the pop-up) it asks again the next day. The toast has **Decline**, **Edit text** (brings the pop-up to the front) and **Reject**. |
+| **Automatic** | Declines without asking. |
+
+While **Read only** is on, every mode except Off only reports. The helper has its own mode; the level of
+`outlook_calendar_decline` for MCP clients does not change it.
+
+## When it checks
+
+30 seconds after the Manager starts, then every 15 minutes (5, 15 or 60 on the page; 5 to 240 in `settings.json`),
+right after you save the page, and when you click **Check now**. A check is skipped while Outlook is closed, only the
+new Outlook runs or Outlook shows its security prompt; the next check runs normally once Outlook is back. The helper
+never starts Outlook.
+
+## Decline template
+
+The text comes from a template with placeholders. Click a placeholder below the text box to insert it at the cursor.
+**Restore default** brings back the default text.
+
+| Placeholder | Becomes |
+|---|---|
+| `{organizer}` | Display name of the organizer |
+| `{organizer_first_name}` | First name of the organizer (first word; for "Muster, Max" the word after the comma) |
+| `{subject}` | Subject of the invitation |
+| `{start}` | Start of the invitation, e.g. `14.07.2027 10:00` |
+| `{vacation_start}`, `{vacation_end}` | First and last day of the vacation period |
+| `{return_date}` | First weekday after the vacation |
+| `{my_name}` | Display name of your account |
+| `{invitation_excerpt}` | The first 300 characters of the invitation text |
+
+Unknown placeholders stay in the text as written; the page warns about them. **Preview** shows the text for the
+first invitation found.
+
+## Tray menu and log
+
+The tray menu shows the mode, the time of the last check and the number of declines today. **Vacation decline on**
+switches the helper on (in its last mode, the first time **Report only**) or off. **Recent declines** opens the page,
+which lists the last declines from the audit log.
+
+Every action of the helper is in the audit log with client `Vacation decline`, tool `outlook_calendar_decline`,
+subject, organizer, start, mode (`automatic`, `approved`, `report_only` or `ask`), whether the text was edited and
+whether the default or an own template was used. **The decline text itself is not stored.** Invitations it handled
+are remembered in the audit database, so it never declines or asks twice, also after a restart.
+
+## Settings
+
+The page saves to the section `vacation_decline` of `settings.json`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `mode` | `off` | `off`, `report_only`, `ask` or `automatic` |
+| `rules` | category `Ferien` | List of `{ "kind": "category" \| "tag", "value": "…", "all_day_only": false, "out_of_office_only": false }` |
+| `look_ahead_days` | `90` | 7 to 366 |
+| `interval_minutes` | `15` | 5 to 240 |
+| `template` | – | Own template; missing means the default text |

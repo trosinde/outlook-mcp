@@ -149,11 +149,17 @@ public sealed partial class FakeOutlookAdapter : IMailWriter, ICalendarWriter
     public Task DeclineAsync(string id, string? message, bool sendResponse, CancellationToken cancellationToken)
     {
         Guard();
+        if (World.FailDeclineWith is { } code)
+        {
+            throw new OutlookException(code, "Decline failed.");
+        }
+
         var (account, appointment) = FindAppointment(id);
-        account.Appointments.Remove(appointment);
+        RemoveOccurrenceOrItem(account, appointment, id);
         if (sendResponse)
         {
             World.Outbox.Add($"decline:{appointment.Subject}");
+            World.DeclineResponses.Add((id, message));
         }
 
         return Task.CompletedTask;
@@ -181,6 +187,22 @@ public sealed partial class FakeOutlookAdapter : IMailWriter, ICalendarWriter
     }
 
     /// <summary>Occurrence ids ("id#n") address their series in the fake.</summary>
+    /// <summary>An occurrence id ("series#week") removes only that occurrence, like Outlook's exception.</summary>
+    private static void RemoveOccurrenceOrItem(FakeAccount account, FakeAppointment appointment, string id)
+    {
+        var hash = id.IndexOf('#', StringComparison.Ordinal);
+        if (hash > 0 && int.TryParse(id[(hash + 1)..], System.Globalization.CultureInfo.InvariantCulture, out var week))
+        {
+            appointment.RemovedOccurrences.Add(week);
+            if (appointment.RemovedOccurrences.Count < appointment.WeeklyOccurrences)
+            {
+                return;
+            }
+        }
+
+        account.Appointments.Remove(appointment);
+    }
+
     private (FakeAccount Account, FakeAppointment Appointment) FindAppointment(string id)
     {
         var seriesId = id.Split('#')[0];

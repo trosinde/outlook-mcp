@@ -33,16 +33,37 @@ public sealed class ComOutlookAdapter : IOutlookAdapter
 
     public ICalendarWriter CalendarWriter { get; }
 
+    /// <summary>
+    /// Health check (outlook-adapter spec, design D8): registry, process list and prompt detector first, so a
+    /// closed or new Outlook is reported without a COM call; never starts Outlook.
+    /// </summary>
     public async Task<AdapterStatus> GetStatusAsync(CancellationToken cancellationToken)
     {
+        if (!OutlookConnection.IsRunning("OUTLOOK"))
+        {
+            if (OutlookConnection.IsRunning("olk"))
+            {
+                return new AdapterStatus(AdapterState.NewOutlookOnly, ErrorCodes.NewOutlookUnsupported, "Only the new Outlook is running.");
+            }
+
+            return OutlookConnection.IsInstalled()
+                ? new AdapterStatus(AdapterState.NotRunning, ErrorCodes.OutlookNotRunning, "Classic Outlook is not running.")
+                : new AdapterStatus(AdapterState.NotInstalled, ErrorCodes.NewOutlookUnsupported, "Classic Outlook is not installed.");
+        }
+
+        if (SecurityPromptDetector.IsShowing())
+        {
+            return new AdapterStatus(AdapterState.SecurityPrompt, ErrorCodes.SecurityPrompt, "Outlook is showing a security prompt.");
+        }
+
         try
         {
             var signedIn = await _connection.RunAsync(session => (int)session.Stores.Count > 0, cancellationToken).ConfigureAwait(false);
-            return signedIn ? AdapterStatus.Ready : new AdapterStatus(AdapterState.NotSignedIn, ErrorCodes.OutlookNotRunning, "No Outlook profile is open.");
+            return signedIn ? AdapterStatus.Ready : new AdapterStatus(AdapterState.NoProfile, ErrorCodes.OutlookNotRunning, "No Outlook profile is open.");
         }
         catch (OutlookException ex)
         {
-            return new AdapterStatus(AdapterState.Unreachable, ex.Code, ex.Message);
+            return AdapterStatus.FromError(ex.Code, ex.Message);
         }
     }
 

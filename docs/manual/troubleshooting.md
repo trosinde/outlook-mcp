@@ -13,6 +13,19 @@
 | `DENIED_BY_POLICY` | The tool is blocked in the settings. | Change its level in `settings.json` if you want to allow it. |
 | `DENIED_BY_USER` | You rejected the approval, or it expired. | Approve in the dialog or toast within the timeout. |
 
+## The tray icon is red
+
+The status line in the tray menu names the reason, see [Outlook MCP Manager](manager.md). The icon turns green
+within 30 seconds after the cause is fixed.
+
+## The vacation helper does not decline
+
+- Check the mode on the page **Vacation decline**: Off and Report only never send; Read only switches to Report only.
+- The page lists the vacation it found. If none is listed, check the rule: the appointment must be your own, without
+  other attendees, and match the category or tag (and the all-day / out-of-office condition, if set).
+- Only invitations that **start** inside the vacation and lie within the look ahead are declined.
+- If Outlook shows a security prompt while sending, the decline is retried at the next check.
+
 ## The client does not show the server
 
 - Check the path in the client configuration: it must point to `OutlookMcp.exe`, not to the Manager.

@@ -28,10 +28,27 @@ public interface ICalendarStore
     Task<IReadOnlyList<AttendeeAvailability>> GetAvailabilityAsync(AvailabilityQuery query, CancellationToken cancellationToken);
 }
 
+/// <summary>Outlook health (outlook-adapter spec, design D8). Checked read-only; never starts Outlook.</summary>
 public enum AdapterState
 {
     Ready,
-    NotSignedIn,
+
+    /// <summary>No classic Outlook is registered on this computer.</summary>
+    NotInstalled,
+
+    /// <summary>Classic Outlook is installed but not running for this user.</summary>
+    NotRunning,
+
+    /// <summary>Only the new Outlook (olk.exe) runs; it has no programming interface.</summary>
+    NewOutlookOnly,
+
+    /// <summary>Outlook runs, but no profile with a store is open.</summary>
+    NoProfile,
+
+    /// <summary>Outlook shows its security prompt for programmatic access.</summary>
+    SecurityPrompt,
+
+    /// <summary>Outlook runs but did not answer (busy, dialog open, rights differ).</summary>
     Unreachable,
 }
 
@@ -39,6 +56,15 @@ public enum AdapterState
 public sealed record AdapterStatus(AdapterState State, string? ErrorCode = null, string? Message = null)
 {
     public static AdapterStatus Ready { get; } = new(AdapterState.Ready);
+
+    /// <summary>Maps the error of a failed call to the health state it shows.</summary>
+    public static AdapterStatus FromError(string code, string? message) => new(code switch
+    {
+        ErrorCodes.OutlookNotRunning => AdapterState.NotRunning,
+        ErrorCodes.NewOutlookUnsupported => AdapterState.NewOutlookOnly,
+        ErrorCodes.SecurityPrompt => AdapterState.SecurityPrompt,
+        _ => AdapterState.Unreachable,
+    }, code, message);
 }
 
 [Flags]

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Outlook MCP Manager – Ferien-Absage: Freigabe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#005FB8}a:hover{color:#003E92}
+.nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:6px;color:#1B1B1B;text-decoration:none;font-size:14px;position:relative}
+.nav:hover{background:rgba(0,0,0,.04)}
+.navon{background:rgba(0,0,0,.06);font-weight:600}
+.bar{position:absolute;left:0;top:12px;width:3px;height:16px;border-radius:2px;background:#005FB8}
+.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:8px}
+.th{font-size:12px;font-weight:600;color:#5C5C5C;text-align:left;padding:8px 14px;border-bottom:1px solid #E5E5E5;white-space:nowrap}
+.td{font-size:13.5px;color:#1B1B1B;padding:10px 14px;border-bottom:1px solid #F0F0F0;vertical-align:middle}
+.mono{font-family:'Cascadia Mono',Consolas,ui-monospace,monospace;font-size:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 14px;border-radius:4px;border:1px solid #D1D1D1;border-bottom-color:#BDBDBD;background:#FBFBFB;color:#1B1B1B;font:400 14px 'Segoe UI Variable','Segoe UI',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btnp{background:#005FB8;border-color:#005FB8;color:#FFFFFF}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.g{background:#DFF6DD;color:#0E5C0E}.y{background:#FFF4CE;color:#6B4E00}.r{background:#FDE7E9;color:#A4262C}.n{background:#F0F0F0;color:#4D4D4D}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.cap{width:46px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:none;background:transparent;color:#1B1B1B;cursor:pointer}
+.sw{width:40px;height:20px;border-radius:10px;border:1px solid #8A8A8A;background:#FFFFFF;position:relative;padding:0;cursor:pointer;flex-shrink:0}
+.sw::after{content:'';position:absolute;left:4px;top:4px;width:10px;height:10px;border-radius:50%;background:#5C5C5C}
+.swon{background:#005FB8;border-color:#005FB8}
+.swon::after{left:24px;top:3px;width:12px;height:12px;background:#FFFFFF}
+.seg{display:inline-flex;border:1px solid #D1D1D1;border-radius:4px;overflow:hidden}
+.sb{height:28px;padding:0 10px;border:none;border-right:1px solid #D1D1D1;background:#FFFFFF;font:400 13px 'Segoe UI Variable','Segoe UI',sans-serif;color:#1B1B1B;cursor:pointer}
+.sb:last-child{border-right:none}
+.sg{background:#107C10;color:#FFFFFF;font-weight:600}
+.sy{background:#F7D44A;color:#1B1B1B;font-weight:600}
+.sr{background:#C42B1C;color:#FFFFFF;font-weight:600}
+.fn{font-size:12px;color:#5C5C5C}
+.lbl{font-size:13px;font-weight:600}
+.inp{height:32px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;padding:0 10px;font:400 13.5px 'Segoe UI Variable','Segoe UI',sans-serif;color:#1B1B1B;background:#FFFFFF;box-sizing:border-box}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid #F0F0F0}
+.row:last-child{border-bottom:none}
+.mi{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border:none;background:transparent;border-radius:4px;font:400 14px 'Segoe UI Variable','Segoe UI',sans-serif;color:#1B1B1B;text-align:left;width:100%;cursor:pointer}
+.mi:hover{background:rgba(0,0,0,.05)}
+.kb{margin-left:auto;font-size:12px;color:#5C5C5C}
+</style>
+</helmet>
+<div style="width: 820px; height: 620px; box-sizing: border-box; font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; color: #1B1B1B; background: #DCE3EA; position: relative; overflow: hidden; border-radius: 8px">
+  <div role="dialog" aria-label="Ferien-Absage freigeben" style="position: absolute; left: 28px; top: 24px; width: 480px; background: #F9F9F9; border: 1px solid #CFCFCF; border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,.22); display: flex; flex-direction: column; overflow: hidden">
+    <div style="height: 32px; display: flex; align-items: center; gap: 10px; padding-left: 14px; font-size: 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#005FB8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Ferien-Absage</div>
+    <div style="padding: 6px 20px 16px; display: flex; flex-direction: column; gap: 10px">
+      <strong style="font-size: 18px; font-weight: 600">Einladung in Ihren Ferien absagen?</strong>
+      <div style="display: grid; grid-template-columns: 96px 1fr; row-gap: 5px; column-gap: 10px; font-size: 13.5px">
+        <span class="fn">Einladung</span><span>[Review]</span>
+        <span class="fn">Von</span><span>[Max Muster]</span>
+        <span class="fn">Termin</span><span>14.07.2027 10:00–11:00</span>
+        <span class="fn">Ferien</span><span>12.07.–23.07.2027 · Kategorie Ferien</span>
+      </div>
+      <label class="fn" for="txt">Absagetext (änderbar)</label>
+      <textarea id="txt" class="inp" style="height: 230px; padding: 8px 10px; font-size: 13px; line-height: 1.45; resize: none">Hallo [Max],
+
+vielen Dank für die Einladung zu «[Review]» am 14.07.2027 10:00. Leider kann ich den Termin nicht wahrnehmen, da ich vom 12.07.2027 bis 23.07.2027 in den Ferien bin.
+
+Falls ich vorab etwas zum Termin klären kann, lass es mich gerne wissen. Ab 26.07.2027 bin ich wieder da.
+
+Viele Grüsse
+[Ihr Name]</textarea>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span class="pill y">läuft ab in 01:47</span>
+        <div style="flex-grow: 1"></div>
+        <button class="btn" type="button">Ablehnen</button>
+        <button class="btn btnp" type="button">Absage senden</button>
+      </div>
+    </div>
+  </div>
+  <div role="alertdialog" aria-label="Benachrichtigung" style="position: absolute; right: 16px; bottom: 64px; width: 280px; background: #F9F9F9; border: 1px solid #D6D6D6; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5C5C5C"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#005FB8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Outlook MCP Manager · jetzt</div>
+    <strong style="font-size: 14px">Ferien-Absage: «[Review]» absagen?</strong>
+    <span style="font-size: 13px; color: #333333">[Max Muster] · 14.07. 10:00</span>
+    <div style="display: flex; gap: 6px"><button class="btn btnp" type="button" style="flex: 1 1 0; padding: 0 8px">Absagen</button><button class="btn" type="button" style="flex: 1 1 0; padding: 0 8px">Text ändern</button><button class="btn" type="button" style="flex: 1 1 0; padding: 0 8px">Ablehnen</button></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: #EEF1F4; border-top: 1px solid #CBD2DA"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

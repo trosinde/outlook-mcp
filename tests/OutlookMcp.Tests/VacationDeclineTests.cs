@@ -1,0 +1,413 @@
+using System.Text.Json;
+using OutlookMcp.Core;
+using OutlookMcp.Core.Audit;
+using OutlookMcp.Core.Configuration;
+using OutlookMcp.Core.Stores;
+using OutlookMcp.Core.Tools;
+using OutlookMcp.Core.Vacation;
+using OutlookMcp.Fake;
+
+namespace OutlookMcp.Tests;
+
+/// <summary>Scan and run of the vacation helper against the fake adapter (vacation-decline spec).</summary>
+public sealed class VacationDeclineTests : IDisposable
+{
+    private static readonly TimeSpan Plus1 = TimeSpan.FromHours(1);
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "vacation-" + Guid.NewGuid().ToString("N"));
+    private readonly ManualTime _time = new(); // 2026-11-12 08:00 UTC, a Thursday
+    private readonly FakeWorld _world = new();
+    private readonly FakeAccount _main;
+    private readonly MemoryAudit _audit = new();
+    private readonly ScriptedApprover _approver = new();
+    private SqliteVacationHandledStore _store;
+
+    public VacationDeclineTests()
+    {
+        _store = new SqliteVacationHandledStore(Path.Combine(_dir, "audit.db"));
+        _main = _world.Add(new FakeAccount(new MailAccount("main", "Erika Beispiel", "erika@example.com", AccountKind.Exchange, IsDefault: true)));
+
+        // Vacation Monday 30.11. to Friday 11.12.2026.
+        _main.Appointments.Add(new FakeAppointment
+        {
+            Subject = "Winterferien", Start = Local(11, 30), End = Local(12, 12), AllDay = true, Status = BusyStatus.OutOfOffice, Categories = ["Ferien"],
+        });
+        Invitation("Review", Local(12, 2, 10), "Max Muster", body: "Agenda: Architektur");
+        _main.Appointments.Add(new FakeAppointment
+        {
+            Id = "series", Subject = "Weekly Team", Start = Local(11, 23, 9), End = Local(11, 23, 10), IsMeeting = true, UserIsOrganizer = false,
+            Organizer = "Muster, Max", WeeklyOccurrences = 4,
+        });
+        _main.Appointments.Add(new FakeAppointment
+        {
+            Subject = "Eigenes Meeting", Start = Local(12, 3, 14), End = Local(12, 3, 15), IsMeeting = true, Organizer = "Erika Beispiel",
+            Attendees = [new Attendee("Kollege", "kollege@example.com", AttendeeType.Required, AttendeeResponse.Accepted)],
+        });
+        Invitation("Nachtschicht", Local(11, 29, 23), "Max Muster", end: Local(11, 30, 1));
+        Invitation("Schon abgesagt", Local(12, 4, 9), "Max Muster", response: AttendeeResponse.Declined);
+        Invitation("Nach den Ferien", Local(12, 14, 9), "Max Muster");
+
+        var shared = _world.Add(new FakeAccount(new MailAccount("team", "Postfach Team", "team@example.com", AccountKind.Shared, IsDefault: false)));
+        shared.Appointments.Add(new FakeAppointment { Subject = "Team-Einladung", Start = Local(12, 2, 11), End = Local(12, 2, 12), IsMeeting = true, UserIsOrganizer = false, Organizer = "Max Muster" });
+    }
+
+    private AppSettings Settings { get; } = new();
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static DateTimeOffset Local(int month, int day, int hour = 0) => new(2026, month, day, hour, 0, 0, Plus1);
+
+    [Fact]
+    public async Task Scan_finds_the_period_and_only_invitations_of_others_that_start_in_it()
+    {
+        var scan = await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct);
+
+        var period = Assert.Single(scan.Periods);
+        Assert.Equal(new DateOnly(2026, 11, 30), period.FirstDay);
+        Assert.Equal(new DateOnly(2026, 12, 11), period.LastDay);
+        Assert.Equal(new DateOnly(2026, 12, 14), period.ReturnDate);
+        Assert.Equal(["Weekly Team", "Review", "Weekly Team"], scan.Candidates.OrderBy(c => c.Start).Select(c => c.Subject));
+        Assert.Equal(["series#1", "series#2"], scan.Candidates.Where(c => c.IsRecurring).Select(c => c.Id).Order());
+        Assert.All(scan.Candidates, c => Assert.Equal("Erika Beispiel", c.MyName));
+    }
+
+    [Fact]
+    public async Task Automatic_declines_each_occurrence_alone_with_the_rendered_text()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+
+        var result = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(VacationRunStatus.Done, result.Status);
+        Assert.Equal(3, result.Declined);
+        var review = Assert.Single(_world.DeclineResponses, r => _world.Outbox.Contains("decline:Review") && r.Message!.Contains("«Review»", StringComparison.Ordinal));
+        Assert.StartsWith("Hallo Max,", review.Message, StringComparison.Ordinal);
+        Assert.Contains("am 02.12.2026 10:00", review.Message, StringComparison.Ordinal);
+        Assert.Contains("vom 30.11.2026 bis 11.12.2026", review.Message, StringComparison.Ordinal);
+        Assert.Contains("Ab 14.12.2026 bin ich wieder da.", review.Message, StringComparison.Ordinal);
+        Assert.EndsWith("Erika Beispiel", review.Message, StringComparison.Ordinal);
+
+        var series = _main.Appointments.Single(a => a.Id == "series");
+        Assert.Equal([1, 2], series.RemovedOccurrences.Order());
+        Assert.Contains(_main.Appointments, a => a.Subject == "Eigenes Meeting");
+        Assert.Contains(_main.Appointments, a => a.Subject == "Nachtschicht");
+    }
+
+    [Fact]
+    public async Task Automatic_decline_is_audited_without_the_text()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+
+        await Runner().RunAsync(Settings, Ct);
+
+        var entry = _audit.Entries.Single(e => e.Parameters.Contains("\"Review\"", StringComparison.Ordinal));
+        Assert.Equal("Vacation decline", entry.Client);
+        Assert.Equal("outlook_calendar_decline", entry.Tool);
+        Assert.Equal("ok", entry.Result);
+        Assert.Equal(ApprovalSource.Policy, entry.Approval);
+        using var json = JsonDocument.Parse(entry.Parameters);
+        Assert.Equal("Max Muster", json.RootElement.GetProperty("organizer").GetString());
+        Assert.Equal("2026-12-02T10:00:00+01:00", json.RootElement.GetProperty("start").GetString());
+        Assert.Equal("automatic", json.RootElement.GetProperty("mode").GetString());
+        Assert.False(json.RootElement.GetProperty("text_edited").GetBoolean());
+        Assert.Equal("default", json.RootElement.GetProperty("template").GetString());
+        Assert.DoesNotContain("Hallo", entry.Parameters, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task After_a_restart_nothing_is_declined_or_reported_twice()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        await Runner().RunAsync(Settings, Ct);
+        _world.Outbox.Clear();
+        _audit.Entries.Clear();
+        _store.Dispose();
+        _store = new SqliteVacationHandledStore(Path.Combine(_dir, "audit.db"));
+        Invitation("Review", Local(12, 2, 10), "Max Muster", id: _world.Accounts[0].Appointments.Count + "-again"); // Outlook keeps showing it
+
+        var again = await Runner().RunAsync(Settings, Ct);
+        Settings.VacationDecline.Mode = VacationMode.ReportOnly;
+        var reported = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(1, again.Declined); // only the new item, not the handled ones
+        Assert.Equal(0, reported.Reported);
+    }
+
+    [Fact]
+    public async Task Report_only_lists_and_logs_once_but_declines_nothing()
+    {
+        Settings.VacationDecline.Mode = VacationMode.ReportOnly;
+
+        var first = await Runner().RunAsync(Settings, Ct);
+        var second = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(3, first.Reported);
+        Assert.Equal(0, second.Reported);
+        Assert.Equal(3, second.Scan!.Candidates.Count); // still listed on the page
+        Assert.Empty(_world.Outbox);
+        Assert.All(_audit.Entries, e => Assert.Equal("reported", e.Result));
+        Assert.Equal(3, _audit.Entries.Count);
+    }
+
+    [Fact]
+    public async Task Read_only_wins_over_automatic()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        Settings.ReadOnly = true;
+
+        var result = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(VacationMode.ReportOnly, result.Mode);
+        Assert.Equal(3, result.Reported);
+        Assert.Empty(_world.Outbox);
+    }
+
+    [Fact]
+    public async Task Off_scans_nothing()
+    {
+        _world.FailWith = ErrorCodes.OutlookNotRunning;
+
+        var result = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(VacationRunStatus.Off, result.Status);
+        Assert.Null(result.Scan);
+        Assert.Empty(_audit.Entries);
+    }
+
+    [Fact]
+    public async Task Edited_text_is_sent_and_marked_in_the_audit()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Ask;
+        _approver.Answer = p => p.Candidate.Subject == "Review"
+            ? new VacationAnswer(ApprovalAnswer.Approved, "Hallo Max, bin weg.")
+            : new VacationAnswer(ApprovalAnswer.Approved);
+
+        var result = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(3, result.Declined);
+        Assert.Equal(3, _approver.Prompts.Count);
+        Assert.Contains(_approver.Prompts, p => p.Text.StartsWith("Hallo Max,", StringComparison.Ordinal) && p.ExpiresAt == _time.GetUtcNow().AddSeconds(120));
+        Assert.Contains(_world.DeclineResponses, r => r.Message == "Hallo Max, bin weg.");
+        var entry = _audit.Entries.Single(e => e.Parameters.Contains("\"Review\"", StringComparison.Ordinal));
+        Assert.Equal(ApprovalSource.User, entry.Approval);
+        using var json = JsonDocument.Parse(entry.Parameters);
+        Assert.Equal("approved", json.RootElement.GetProperty("mode").GetString());
+        Assert.True(json.RootElement.GetProperty("text_edited").GetBoolean());
+        Assert.Equal(2, _audit.Entries.Count(e => e.Parameters.Contains("\"text_edited\":false", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task Reject_sends_nothing_and_is_not_offered_again()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Ask;
+        _approver.Answer = _ => new VacationAnswer(ApprovalAnswer.Denied);
+
+        var first = await Runner().RunAsync(Settings, Ct);
+        _time.Advance(TimeSpan.FromDays(1));
+        var second = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(3, first.Rejected);
+        Assert.Empty(second.Scan!.Candidates);
+        Assert.Empty(_world.Outbox);
+        Assert.Equal(3, _approver.Prompts.Count);
+        Assert.All(_audit.Entries, e => Assert.Equal(ErrorCodes.DeniedByUser, e.Result));
+        Assert.All(_audit.Entries, e => Assert.Equal(ApprovalSource.DeniedByUser, e.Approval));
+    }
+
+    [Fact]
+    public async Task Timeout_asks_again_only_the_next_day()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Ask;
+        _approver.Answer = _ => new VacationAnswer(ApprovalAnswer.TimedOut);
+
+        await Runner().RunAsync(Settings, Ct);
+        _time.Advance(TimeSpan.FromMinutes(15));
+        await Runner().RunAsync(Settings, Ct);
+        Assert.Equal(3, _approver.Prompts.Count);
+
+        _time.Advance(TimeSpan.FromDays(1));
+        await Runner().RunAsync(Settings, Ct);
+        Assert.Equal(6, _approver.Prompts.Count);
+        Assert.Empty(_world.Outbox);
+        Assert.Contains(_audit.Entries, e => e.Approval == ApprovalSource.TimedOut);
+    }
+
+    [Fact]
+    public async Task Closed_outlook_skips_the_scan_without_error()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        _world.FailWith = ErrorCodes.OutlookNotRunning;
+
+        var closed = await Runner().RunAsync(Settings, Ct);
+        _world.FailWith = null;
+        var back = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(VacationRunStatus.Skipped, closed.Status);
+        Assert.Equal(AdapterState.NotRunning, closed.Health);
+        Assert.Equal(3, back.Declined);
+        Assert.DoesNotContain(_audit.Entries, e => e.Result == ErrorCodes.OutlookNotRunning);
+    }
+
+    [Fact]
+    public async Task Open_security_prompt_skips_the_scan()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        _world.State = AdapterState.SecurityPrompt;
+
+        var result = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(VacationRunStatus.Skipped, result.Status);
+        Assert.Empty(_world.Outbox);
+    }
+
+    [Fact]
+    public async Task Security_prompt_while_sending_stops_the_run_and_retries_later()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        _world.FailDeclineWith = ErrorCodes.SecurityPrompt;
+
+        var blocked = await Runner().RunAsync(Settings, Ct);
+        _world.FailDeclineWith = null;
+        var retried = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(VacationRunStatus.Aborted, blocked.Status);
+        Assert.Equal(ErrorCodes.SecurityPrompt, blocked.ErrorCode);
+        Assert.Single(_audit.Entries, e => e.Result == ErrorCodes.SecurityPrompt);
+        Assert.Equal(3, retried.Declined);
+    }
+
+    [Fact]
+    public async Task Three_failures_mark_the_occurrence_as_handled()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        _world.FailDeclineWith = ErrorCodes.NotFound;
+
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Equal(3, (await Runner().RunAsync(Settings, Ct)).Failed);
+        }
+
+        _world.FailDeclineWith = null;
+        var after = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Empty(after.Scan!.Candidates);
+        Assert.Equal(0, after.Declined);
+    }
+
+    [Fact]
+    public async Task Tag_in_the_body_of_an_own_appointment_marks_vacation()
+    {
+        _main.Appointments.RemoveAll(a => a.Subject == "Winterferien");
+        _main.Appointments.Add(new FakeAppointment { Subject = "Weg", Start = Local(12, 1), End = Local(12, 3), AllDay = true, Body = "Bin weg [OOO]" });
+        Settings.VacationDecline.Rules = [new VacationRule { Kind = VacationRuleKind.Tag, Value = "[ooo]" }];
+
+        var scan = await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct);
+
+        var period = Assert.Single(scan.Periods);
+        Assert.Equal(["Tag [ooo]"], period.Rules);
+        Assert.Equal(["Review"], scan.Candidates.Select(c => c.Subject));
+    }
+
+    [Fact]
+    public async Task Vacation_beyond_the_look_ahead_is_not_scanned()
+    {
+        Settings.VacationDecline.LookAheadDays = 7;
+
+        var scan = await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct);
+
+        Assert.Empty(scan.Candidates);
+    }
+
+    [Fact]
+    public async Task Meeting_organised_by_the_user_with_attendees_is_never_vacation()
+    {
+        _main.Appointments.RemoveAll(a => a.Subject == "Winterferien");
+        _main.Appointments.Add(new FakeAppointment
+        {
+            Subject = "Ferien-Übergabe", Start = Local(12, 1), End = Local(12, 3), AllDay = true, IsMeeting = true, Categories = ["Ferien"],
+            Attendees = [new Attendee("Kollege", "kollege@example.com", AttendeeType.Required, AttendeeResponse.Accepted)],
+        });
+
+        var scan = await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct);
+
+        Assert.Empty(scan.Periods);
+    }
+
+    [Fact]
+    public async Task Handled_store_keeps_state_counts_declines_and_forgets_old_entries()
+    {
+        var start = Local(12, 2, 10);
+        var now = _time.GetUtcNow();
+
+        Assert.Null(await _store.GetAsync("x", start, Ct));
+        Assert.Equal(1, await _store.AddFailureAsync("x", start, now, Ct));
+        Assert.Equal(2, await _store.AddFailureAsync("x", start, now, Ct));
+        await _store.SetAskedAsync("x", start, now, Ct);
+        await _store.SetReportedAsync("x", start, now, Ct);
+        await _store.SetOutcomeAsync("x", start, VacationOutcome.Declined, now, Ct);
+        await _store.SetOutcomeAsync("y", start.AddDays(30), VacationOutcome.Declined, now.AddDays(-2), Ct);
+
+        var state = await _store.GetAsync("x", start, Ct);
+        Assert.Equal(new HandledState(VacationOutcome.Declined, 2, now, true), state);
+        Assert.Null(await _store.GetAsync("x", start.AddDays(7), Ct)); // another occurrence of the same series
+        Assert.Equal(1, await _store.CountDeclinedSinceAsync(now.AddHours(-1), Ct));
+        Assert.Equal(1, await _store.DeleteStartedBeforeAsync(start.AddDays(1), Ct));
+        Assert.Null(await _store.GetAsync("x", start, Ct));
+    }
+
+    [Fact]
+    public void Preview_renders_a_custom_template_and_reports_unknown_placeholders()
+    {
+        Settings.VacationDecline.Template = "Hi {organizer_first_name}, {foo} bis {vacation_end}";
+        var period = new VacationPeriod(new DateOnly(2026, 11, 30), new DateOnly(2026, 12, 11), Local(11, 30), Local(12, 12), ["Category Ferien"]);
+        var candidate = new VacationCandidate("id", "main", "Review", "Muster, Max", Local(12, 2, 10), Local(12, 2, 11), false, period, null, "Erika", null);
+
+        var text = Runner().Render(Settings.VacationDecline, candidate);
+
+        Assert.Equal("Hi Max, {foo} bis 11.12.2026", text.Text);
+        Assert.Equal(["foo"], text.Unknown);
+        Assert.False(Settings.VacationDecline.UsesDefaultTemplate);
+    }
+
+    public void Dispose()
+    {
+        _store.Dispose();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, recursive: true);
+        }
+    }
+
+    private void Invitation(
+        string subject, DateTimeOffset start, string organizer, DateTimeOffset? end = null, AttendeeResponse response = AttendeeResponse.Accepted, string body = "", string? id = null) =>
+        _main.Appointments.Add(new FakeAppointment
+        {
+            Id = id ?? "a-" + Guid.NewGuid().ToString("N"),
+            Subject = subject, Start = start, End = end ?? start.AddHours(1), IsMeeting = true, UserIsOrganizer = false, Organizer = organizer,
+            MyResponse = response, Body = body,
+            Attendees = [new Attendee(organizer, "max.muster@example.com", AttendeeType.Required, AttendeeResponse.Organizer)],
+        });
+
+    private VacationScanner Scanner() =>
+        new(new FakeOutlookAdapter(_world), new SettingsAccountVisibility(() => Settings), ToolHarness.Zone, _time);
+
+    private VacationDeclineRunner Runner()
+    {
+        var adapter = new FakeOutlookAdapter(_world);
+        return new VacationDeclineRunner(adapter, new VacationScanner(adapter, new SettingsAccountVisibility(() => Settings), ToolHarness.Zone, _time),
+            _store, _audit, _approver, ToolHarness.Zone, _time);
+    }
+
+    private sealed class ScriptedApprover : IVacationApprover
+    {
+        public Func<VacationPrompt, VacationAnswer> Answer { get; set; } = _ => new VacationAnswer(ApprovalAnswer.Approved);
+
+        public List<VacationPrompt> Prompts { get; } = [];
+
+        public Task<VacationAnswer> AskAsync(VacationPrompt prompt, CancellationToken cancellationToken)
+        {
+            Prompts.Add(prompt);
+            return Task.FromResult(Answer(prompt));
+        }
+    }
+}

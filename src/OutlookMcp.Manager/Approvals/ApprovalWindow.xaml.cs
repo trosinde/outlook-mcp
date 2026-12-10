@@ -3,7 +3,7 @@ using System.Windows;
 namespace OutlookMcp.Manager.Approvals;
 
 /// <summary>View only: opening, closing and bringing to front. Decisions are in <see cref="ApprovalViewModel"/>.</summary>
-internal sealed partial class ApprovalWindow : Window
+internal sealed partial class ApprovalWindow : Window, IApprovalWindow
 {
     private bool _closedByService;
 

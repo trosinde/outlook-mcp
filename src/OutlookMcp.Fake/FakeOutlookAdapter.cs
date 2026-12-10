@@ -29,7 +29,9 @@ public sealed partial class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapte
     public ICalendarStore Calendar => this;
 
     public Task<AdapterStatus> GetStatusAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(World.FailWith is { } code ? new AdapterStatus(AdapterState.Unreachable, code) : AdapterStatus.Ready);
+        Task.FromResult(World.FailWith is { } code
+            ? AdapterStatus.FromError(code, "Outlook is not available.")
+            : World.State == AdapterState.Ready ? AdapterStatus.Ready : new AdapterStatus(World.State));
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
@@ -123,7 +125,9 @@ public sealed partial class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapte
         {
             if (Occurrences(account).FirstOrDefault(o => o.Summary.Id == id) is { Source: not null } hit)
             {
-                return Task.FromResult(new CalendarItem(hit.Summary, hit.Source.Attendees, hit.Source.Body, BodyFormat.Text, hit.Source.UserIsOrganizer));
+                return Task.FromResult(new CalendarItem(
+                    hit.Summary, hit.Source.Attendees, hit.Source.Body, BodyFormat.Text, hit.Source.UserIsOrganizer,
+                    hit.Source.UserIsOrganizer ? AttendeeResponse.Organizer : hit.Source.MyResponse));
             }
         }
 
@@ -146,6 +150,11 @@ public sealed partial class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapte
         {
             for (var week = 0; week < Math.Max(1, a.WeeklyOccurrences); week++)
             {
+                if (a.RemovedOccurrences.Contains(week))
+                {
+                    continue;
+                }
+
                 var shift = TimeSpan.FromDays(7 * week);
                 var id = a.WeeklyOccurrences > 1 ? $"{a.Id}#{week}" : a.Id;
                 yield return (a, new CalendarItemSummary(

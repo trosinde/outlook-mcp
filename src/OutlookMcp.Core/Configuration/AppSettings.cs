@@ -10,7 +10,7 @@ namespace OutlookMcp.Core.Configuration;
 /// </summary>
 public sealed class AppSettings
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
     public const int DefaultApprovalTimeoutSeconds = 120;
     public const int DefaultAuditRetentionDays = 30;
 
@@ -34,6 +34,9 @@ public sealed class AppSettings
     public string LogLevel { get; set; } = "information";
 
     public DateTimeOffset? DebugUntil { get; set; }
+
+    /// <summary>Vacation helper (schema 2); missing in older files means Off with the default rule and template.</summary>
+    public VacationDeclineSettings VacationDecline { get; set; } = new();
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }

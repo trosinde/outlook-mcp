@@ -2,15 +2,25 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using OutlookMcp.Core;
 using OutlookMcp.Core.Tools;
+using OutlookMcp.Core.Vacation;
 using OutlookMcp.Manager.Platform;
 
 namespace OutlookMcp.Manager.Approvals;
 
+/// <summary>A window that shows one open approval.</summary>
+internal interface IApprovalWindow
+{
+    void CloseQuietly();
+
+    void BringToFront();
+}
+
 /// <summary>
 /// Shows each approval request as dialog and toast; the first answer wins (decision 0014).
 /// Without an answer the request expires at <see cref="ApprovalRequest.ExpiresAt"/> (spec section 5: 120 s).
+/// Also asks for the vacation helper (artboard 12): pop-up with editable decline text and a toast.
 /// </summary>
-internal sealed partial class ApprovalService : IApprovalService
+internal sealed partial class ApprovalService : IApprovalService, IVacationApprover
 {
     private readonly UiDispatcher _ui;
     private readonly ToastNotifier _toast;
@@ -24,6 +34,7 @@ internal sealed partial class ApprovalService : IApprovalService
         _time = time;
         _logger = logger;
         toast.Answered += (_, a) => Answer(a.Id, a.Approved ? ApprovalAnswer.Approved : ApprovalAnswer.Denied);
+        toast.EditRequested += (_, id) => Show(id);
         toast.Opened += (_, _) => ShowAll();
     }
 
@@ -50,7 +61,7 @@ internal sealed partial class ApprovalService : IApprovalService
             return test;
         }
 
-        var pending = new Pending(request);
+        var pending = new Pending();
         _pending[request.Id] = pending;
         PendingChanged?.Invoke(this, EventArgs.Empty);
         LogRequested(_logger, request.Tool, request.Client);
@@ -58,22 +69,53 @@ internal sealed partial class ApprovalService : IApprovalService
         _ui.Post(() => pending.Window = ApprovalWindow.Open(new ApprovalViewModel(request, this, _time, _ui)));
         _toast.Show(request);
 
-        using var expiry = new CancellationTokenSource(Remaining(request), _time);
-        using var onExpiry = expiry.Token.Register(() => Answer(request.Id, ApprovalAnswer.TimedOut));
-        using var onCancel = cancellationToken.Register(() => Answer(request.Id, ApprovalAnswer.Denied));
-        var answer = await pending.Answer.Task.ConfigureAwait(false);
+        var answer = await WaitAsync(request.Id, pending, request.ExpiresAt, cancellationToken).ConfigureAwait(false);
         LogAnswered(_logger, request.Tool, answer);
         return answer;
     }
 
+    /// <summary>Vacation helper, mode Ask: the text the user leaves in the pop-up is sent on Approve.</summary>
+    public async Task<VacationAnswer> AskAsync(VacationPrompt prompt, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        if (TestAnswer() is { } test)
+        {
+            if (test == ApprovalAnswer.TimedOut)
+            {
+                await Task.Delay(Remaining(prompt.ExpiresAt), _time, cancellationToken).ConfigureAwait(false);
+            }
+
+            return new VacationAnswer(test);
+        }
+
+        var pending = new Pending();
+        _pending[prompt.Id] = pending;
+        PendingChanged?.Invoke(this, EventArgs.Empty);
+        LogRequested(_logger, VacationDeclineRunner.AuditTool, VacationDeclineRunner.AuditClient);
+
+        _ui.Post(() =>
+        {
+            var viewModel = new VacationApprovalViewModel(prompt, this, _time, _ui);
+            pending.CurrentText = () => viewModel.Text;
+            pending.Window = VacationApprovalWindow.Open(viewModel);
+        });
+        _toast.ShowVacation(prompt);
+
+        var answer = await WaitAsync(prompt.Id, pending, prompt.ExpiresAt, cancellationToken).ConfigureAwait(false);
+        LogAnswered(_logger, VacationDeclineRunner.AuditTool, answer);
+        return new VacationAnswer(answer, answer is ApprovalAnswer.Approved or ApprovalAnswer.ApprovedForSession ? pending.FinalText : null);
+    }
+
     /// <summary>Called by the dialog, the toast, expiry or cancellation; only the first call counts.</summary>
-    public void Answer(Guid id, ApprovalAnswer answer)
+    /// <param name="text">Vacation pop-up: the decline text as shown; null takes it from the open pop-up.</param>
+    public void Answer(Guid id, ApprovalAnswer answer, string? text = null)
     {
         if (!_pending.TryRemove(id, out var pending))
         {
             return;
         }
 
+        pending.FinalText = text ?? pending.CurrentText?.Invoke();
         pending.Answer.TrySetResult(answer);
         _toast.Remove(id);
         _ui.Post(() => pending.Window?.CloseQuietly());
@@ -89,9 +131,27 @@ internal sealed partial class ApprovalService : IApprovalService
         }
     });
 
-    private TimeSpan Remaining(ApprovalRequest request)
+    private void Show(Guid id) => _ui.Post(() =>
     {
-        var left = request.ExpiresAt - _time.GetUtcNow();
+        if (_pending.TryGetValue(id, out var pending))
+        {
+            pending.Window?.BringToFront();
+        }
+    });
+
+    private async Task<ApprovalAnswer> WaitAsync(Guid id, Pending pending, DateTimeOffset expiresAt, CancellationToken cancellationToken)
+    {
+        using var expiry = new CancellationTokenSource(Remaining(expiresAt), _time);
+        using var onExpiry = expiry.Token.Register(() => Answer(id, ApprovalAnswer.TimedOut));
+        using var onCancel = cancellationToken.Register(() => Answer(id, ApprovalAnswer.Denied));
+        return await pending.Answer.Task.ConfigureAwait(false);
+    }
+
+    private TimeSpan Remaining(ApprovalRequest request) => Remaining(request.ExpiresAt);
+
+    private TimeSpan Remaining(DateTimeOffset expiresAt)
+    {
+        var left = expiresAt - _time.GetUtcNow();
         return left > TimeSpan.Zero ? left : TimeSpan.Zero;
     }
 
@@ -110,13 +170,16 @@ internal sealed partial class ApprovalService : IApprovalService
         };
     }
 
-    private sealed class Pending(ApprovalRequest request)
+    private sealed class Pending
     {
-        public ApprovalRequest Request { get; } = request;
-
         public TaskCompletionSource<ApprovalAnswer> Answer { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public ApprovalWindow? Window { get; set; }
+        public IApprovalWindow? Window { get; set; }
+
+        /// <summary>Reads the text of an open vacation pop-up (toast answers come from another thread).</summary>
+        public Func<string?>? CurrentText { get; set; }
+
+        public string? FinalText { get; set; }
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Approval requested for {Tool} by {Client}")]

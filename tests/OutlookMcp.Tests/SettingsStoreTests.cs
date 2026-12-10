@@ -83,7 +83,45 @@ public sealed class SettingsStoreTests : IDisposable
         var settings = new SettingsStore(File, _time).Load();
 
         Assert.True(settings.ReadOnly);
-        Assert.Equal(1, JsonNode.Parse(System.IO.File.ReadAllText(File))!["schema_version"]!.GetValue<int>());
+        Assert.Equal(AppSettings.CurrentSchemaVersion, JsonNode.Parse(System.IO.File.ReadAllText(File))!["schema_version"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void File_without_vacation_section_means_helper_off_with_defaults()
+    {
+        Directory.CreateDirectory(_dir);
+        System.IO.File.WriteAllText(File, """{ "schema_version": 1, "read_only": false }""");
+
+        var settings = new SettingsStore(File, _time).Load();
+
+        Assert.Equal(VacationMode.Off, settings.VacationDecline.Mode);
+        Assert.Equal("Ferien", Assert.Single(settings.VacationDecline.Rules).Value);
+        Assert.Null(settings.VacationDecline.Template);
+        Assert.True(settings.VacationDecline.UsesDefaultTemplate);
+        Assert.Equal(90, settings.VacationDecline.LookAheadDays);
+        Assert.Equal(15, settings.VacationDecline.IntervalMinutes);
+        Assert.Equal(2, JsonNode.Parse(System.IO.File.ReadAllText(File))!["schema_version"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void Vacation_section_is_saved_in_snake_case()
+    {
+        var store = new SettingsStore(File, _time);
+        store.Load();
+
+        store.Update(s =>
+        {
+            s.VacationDecline.Mode = VacationMode.ReportOnly;
+            s.VacationDecline.Rules.Add(new VacationRule { Kind = VacationRuleKind.Tag, Value = "#ferien", AllDayOnly = true });
+        });
+        var json = JsonNode.Parse(System.IO.File.ReadAllText(File))!["vacation_decline"]!;
+        var again = new SettingsStore(File, _time).Load().VacationDecline;
+
+        Assert.Equal("report_only", json["mode"]!.GetValue<string>());
+        Assert.Equal("tag", json["rules"]![1]!["kind"]!.GetValue<string>());
+        Assert.True(json["rules"]![1]!["all_day_only"]!.GetValue<bool>());
+        Assert.Equal(VacationMode.ReportOnly, again.Mode);
+        Assert.Equal(2, again.Rules.Count);
     }
 
     [Fact]

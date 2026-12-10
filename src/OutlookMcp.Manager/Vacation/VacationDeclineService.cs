@@ -1,0 +1,219 @@
+using System.IO;
+using System.Text.Json;
+using System.Threading.Channels;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using OutlookMcp.Core.Audit;
+using OutlookMcp.Core.Configuration;
+using OutlookMcp.Core.Stores;
+using OutlookMcp.Core.Vacation;
+using OutlookMcp.Manager.Approvals;
+using OutlookMcp.Manager.Hosting;
+
+namespace OutlookMcp.Manager.Vacation;
+
+/// <summary>One decline the helper wrote to the audit log (page "Last declines").</summary>
+internal sealed record RecentDecline(DateTimeOffset Time, string? Subject, string? Organizer);
+
+/// <summary>
+/// Schedules the vacation helper (design D1, D7): 30 s after start, then every interval, and right after the vacation
+/// settings change or "Check now". Runs never overlap. All decisions are in <see cref="VacationDeclineRunner"/>.
+/// </summary>
+internal sealed partial class VacationDeclineService(
+    AdapterHost host,
+    SettingsStore settings,
+    SqliteVacationHandledStore store,
+    SqliteAuditLog audit,
+    ApprovalService approvals,
+    TimeProvider time,
+    ILogger<VacationDeclineService> logger) : BackgroundService
+{
+    private static readonly TimeSpan FirstDelay = TimeSpan.FromSeconds(30);
+
+    private readonly Channel<bool> _trigger = Channel.CreateBounded<bool>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite });
+    private readonly SemaphoreSlim _running = new(1, 1);
+    private string _lastSnapshot = string.Empty;
+
+    /// <summary>Raised on a background thread after every run and when the schedule changes.</summary>
+    public event EventHandler? Changed;
+
+    public VacationRunResult? LastResult { get; private set; }
+
+    public DateTimeOffset? LastScan { get; private set; }
+
+    public DateTimeOffset? NextScan { get; private set; }
+
+    public int DeclinedToday { get; private set; }
+
+    public bool IsScanning { get; private set; }
+
+    public TimeZoneInfo Zone { get; } = TimeZoneInfo.Local;
+
+    /// <summary>Starts a run now (page "Check now", settings saved). Ignored while a run is in progress.</summary>
+    public void TriggerNow() => _trigger.Writer.TryWrite(true);
+
+    /// <summary>Tray switch: on restores the last mode (Report only the first time), off remembers it.</summary>
+    public void SetEnabled(bool enabled) => settings.Update(s =>
+    {
+        var v = s.VacationDecline;
+        if (enabled)
+        {
+            v.Mode = v.Mode != VacationMode.Off ? v.Mode : v.LastActiveMode ?? VacationMode.ReportOnly;
+        }
+        else
+        {
+            if (v.Mode != VacationMode.Off)
+            {
+                v.LastActiveMode = v.Mode;
+            }
+
+            v.Mode = VacationMode.Off;
+        }
+    });
+
+    /// <summary>Text for a candidate with the current template (page preview).</summary>
+    public RenderedText? Preview(VacationDeclineSettings vacation, VacationCandidate candidate) =>
+        Runner() is { } runner ? runner.Render(vacation, candidate) : null;
+
+    public async Task<IReadOnlyList<RecentDecline>> RecentDeclinesAsync(int max, CancellationToken cancellationToken)
+    {
+        var since = time.GetUtcNow().AddDays(-Math.Clamp(settings.Current.AuditRetentionDays, 1, 3650));
+        var entries = await audit.ReadAsync(since, 1000, cancellationToken).ConfigureAwait(false);
+        return [.. entries
+            .Where(e => e.Client == VacationDeclineRunner.AuditClient && e.Result == "ok")
+            .Take(max)
+            .Select(e => Describe(e))];
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _lastSnapshot = Snapshot(settings.Current);
+        settings.Changed += OnSettingsChanged;
+        try
+        {
+            NextScan = time.GetUtcNow() + FirstDelay;
+            Changed?.Invoke(this, EventArgs.Empty);
+            await WaitAsync(FirstDelay, stoppingToken).ConfigureAwait(false);
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                await RunOnceAsync(stoppingToken).ConfigureAwait(false);
+                var current = settings.Current.VacationDecline;
+                NextScan = current.Mode == VacationMode.Off ? null : time.GetUtcNow() + current.Interval;
+                Changed?.Invoke(this, EventArgs.Empty);
+                await WaitAsync(current.Interval, stoppingToken).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // stopping
+        }
+        finally
+        {
+            settings.Changed -= OnSettingsChanged;
+        }
+    }
+
+    public override void Dispose()
+    {
+        _running.Dispose();
+        base.Dispose();
+    }
+
+    private async Task RunOnceAsync(CancellationToken cancellationToken)
+    {
+        if (Runner() is not { } runner || !await _running.WaitAsync(0, cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        IsScanning = true;
+        Changed?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            var result = await runner.RunAsync(settings.Current, cancellationToken).ConfigureAwait(false);
+            LastResult = result;
+            if (result.Status != VacationRunStatus.Off)
+            {
+                LastScan = time.GetUtcNow();
+            }
+
+            DeclinedToday = await store.CountDeclinedSinceAsync(LocalMidnight(), cancellationToken).ConfigureAwait(false);
+            LogRun(logger, result.Status, result.Mode, result.Scan?.Candidates.Count ?? 0, result.Declined, result.Reported, result.Rejected, result.Failed);
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException or OutlookException or InvalidOperationException)
+        {
+            LogRunFailed(logger, ex);
+        }
+        finally
+        {
+            IsScanning = false;
+            _running.Release();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private VacationDeclineRunner? Runner()
+    {
+        if (host.Adapter is not { } adapter)
+        {
+            return null;
+        }
+
+        var scanner = new VacationScanner(adapter, new SettingsAccountVisibility(() => settings.Current), Zone, time);
+        return new VacationDeclineRunner(adapter, scanner, store, audit, approvals, Zone, time);
+    }
+
+    private async Task WaitAsync(TimeSpan delay, CancellationToken cancellationToken)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var delayTask = Task.Delay(delay, time, linked.Token);
+        var triggerTask = _trigger.Reader.ReadAsync(linked.Token).AsTask();
+        await Task.WhenAny(delayTask, triggerTask).ConfigureAwait(false);
+        await linked.CancelAsync().ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Only changes of the vacation section or of Read only start a run (design D7).</summary>
+    private void OnSettingsChanged(object? sender, EventArgs e)
+    {
+        var snapshot = Snapshot(settings.Current);
+        if (snapshot != _lastSnapshot)
+        {
+            _lastSnapshot = snapshot;
+            TriggerNow();
+        }
+    }
+
+    private static string Snapshot(AppSettings s) => s.ReadOnly + JsonSerializer.Serialize(s.VacationDecline, SettingsStore.Json);
+
+    private DateTimeOffset LocalMidnight()
+    {
+        var local = TimeZoneInfo.ConvertTime(time.GetUtcNow(), Zone);
+        var midnight = local.Date;
+        return new DateTimeOffset(midnight, Zone.GetUtcOffset(midnight));
+    }
+
+    private static RecentDecline Describe(AuditEntry entry)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(entry.Parameters);
+            var root = json.RootElement;
+            return new RecentDecline(entry.Time, Text(root, "subject"), Text(root, "organizer"));
+        }
+        catch (JsonException)
+        {
+            return new RecentDecline(entry.Time, null, null);
+        }
+
+        static string? Text(JsonElement root, string name) =>
+            root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Vacation helper run: {Status}, mode {Mode}, {Candidates} candidates, {Declined} declined, {Reported} reported, {Rejected} rejected, {Failed} failed")]
+    private static partial void LogRun(ILogger logger, VacationRunStatus status, VacationMode mode, int candidates, int declined, int reported, int rejected, int failed);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Vacation helper run failed")]
+    private static partial void LogRunFailed(ILogger logger, Exception exception);
+}
