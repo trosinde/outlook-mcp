@@ -21,7 +21,7 @@ namespace OutlookMcp.Screenshots;
 /// Renders the real Manager views with placeholder data (see <see cref="Fixture"/>) to docs/manual/images/*.png.
 /// Usage: OutlookMcp.Screenshots.exe [repository root]. Exit code 1 when a view fails to render.
 /// </summary>
-internal static class Program
+internal static partial class Program
 {
     /// <summary>Pixels per DIP: 2 gives sharp images; the manual shows them at half size.</summary>
     private const double Scale = 2.0;
@@ -103,6 +103,7 @@ internal static class Program
                     break;
                 case LogViewModel log:
                     await Fixture.WaitAsync(() => log.Rows.Count > 0, "log rows");
+                    log.Selected = log.Rows.FirstOrDefault(r => r.Tool == "outlook_mail_send") ?? log.Rows[0];
                     break;
                 case PermissionsViewModel permissions:
                     permissions.Groups[2].IsExpanded = true;
@@ -110,9 +111,9 @@ internal static class Program
             }
 
             await SettleAsync();
-            ReplacePaths(window, fx.PlaceholderPaths);
+            ReplacePaths(window);
             await SettleAsync();
-            shots[key] = await RenderDetachedAsync(window, 1120, key == PageKey.Vacation ? 900 : 760, Path.Combine(images, file));
+            shots[key] = await RenderDetachedAsync(window, key == PageKey.Log ? 1400 : 1120, key == PageKey.Vacation ? 900 : 760, Path.Combine(images, file));
         }
 
         window.AllowClose = true;
@@ -263,18 +264,19 @@ internal static class Program
         return shot;
     }
 
-    /// <summary>Shows placeholder paths instead of the temporary folder of this run (texts only, nothing is written).</summary>
-    private static void ReplacePaths(DependencyObject root, IReadOnlyList<(string From, string To)> paths)
+    /// <summary>
+    /// Shows placeholder paths instead of the temporary folder of this run (texts only, nothing is written). Matched by
+    /// pattern: the runner reports its temp folder with a short 8.3 name, the views with the long one.
+    /// </summary>
+    private static void ReplacePaths(DependencyObject root)
     {
-        static string Swap(string text, IReadOnlyList<(string From, string To)> paths)
+        static string Swap(string text) => TempPath().Replace(text, m => m.Groups["rest"].Value.ToUpperInvariant() switch
         {
-            foreach (var (from, to) in paths)
-            {
-                text = text.Replace(from, to, StringComparison.OrdinalIgnoreCase);
-            }
-
-            return text;
-        }
+            @"PROFILE\ROAMING" => @"C:\Users\max.muster\AppData\Roaming",
+            "PROFILE" => @"C:\Users\max.muster",
+            "SETTINGS" => @"C:\Users\max.muster\AppData\Roaming\OutlookMcp",
+            _ => @"C:\Users\max.muster\AppData\Local\OutlookMcpData",
+        });
 
         var stack = new Stack<DependencyObject>();
         stack.Push(root);
@@ -283,10 +285,10 @@ internal static class Program
             var node = stack.Pop();
             switch (node)
             {
-                case TextBlock { Text: { Length: > 0 } text } block when Swap(text, paths) is var swapped && swapped != text:
+                case TextBlock { Text: { Length: > 0 } text } block when Swap(text) is var swapped && swapped != text:
                     block.Text = swapped;
                     break;
-                case TextBox { Text: { Length: > 0 } text } box when Swap(text, paths) is var swapped && swapped != text:
+                case TextBox { Text: { Length: > 0 } text } box when Swap(text) is var swapped && swapped != text:
                     box.Text = swapped;
                     break;
             }
@@ -298,6 +300,9 @@ internal static class Program
             }
         }
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"[A-Za-z]:\\[^\s""]*?outlookmcp-screenshots\\[0-9a-f]{32}\\(?<rest>profile\\Roaming|profile|settings|data)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex TempPath();
 
     private static async Task SettleAsync()
     {

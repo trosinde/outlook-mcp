@@ -103,18 +103,6 @@ internal sealed class Fixture : IAsyncDisposable
         new NoWindow(),
         NullLogger<TrayViewModel>.Instance);
 
-    /// <summary>The temporary folder of this run; pictures show placeholder paths instead (see <see cref="PlaceholderPaths"/>).</summary>
-    public string Dir => _dir;
-
-    /// <summary>Temporary paths and the placeholder paths a real user would see, longest first.</summary>
-    public IReadOnlyList<(string From, string To)> PlaceholderPaths =>
-    [
-        (Path.Combine(_dir, "profile", "Roaming"), @"C:\Users\max.muster\AppData\Roaming"),
-        (Path.Combine(_dir, "profile"), @"C:\Users\max.muster"),
-        (Path.Combine(_dir, "settings"), @"C:\Users\max.muster\AppData\Roaming\OutlookMcp"),
-        (Path.Combine(_dir, "data"), @"C:\Users\max.muster\AppData\Local\OutlookMcpData"),
-    ];
-
     /// <summary>Placeholder install folder; first start, so the MCP clients page shows its welcome banner.</summary>
     public ManagerEnvironment Environment { get; } = new(@"C:\Users\max.muster\AppData\Local\OutlookMcp\current\OutlookMcpManager.exe", FirstStart: true);
 
