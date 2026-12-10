@@ -6,7 +6,8 @@ trosinde/SonarQube-mcp, trosinde/polarion-mcp (OpenSpec change `align-with-mcp-f
 
 ## Source of truth
 - Specification: https://claude.ai/artifact/ScMNFcYpcK3xncHtR9NWV9
-- UI template (8 screens): https://claude.ai/artifact/8196XXjEWe5UGdDEyyFxtT
+- UI template (8 screens): https://claude.ai/artifact/8196XXjEWe5UGdDEyyFxtT – copy, mapping to WPF views and
+  completeness check in `docs/ui-proposal/` (as in the other MCP servers).
 - `openspec/specs/` is the transferred baseline; changes to the links come in as a change.
 - Owner decisions that deviate from the links are in `docs/decisions/` (e.g. 0018 English only, 0019 signed releases).
 - No old code as template. Section 2 of the specification is mandatory; deviations only after asking.

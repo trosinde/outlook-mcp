@@ -15,7 +15,7 @@ change to it comes in as an OpenSpec change and is copied here again.
 | `Protokoll.dc.html` | 5 · Protokoll | Log | `Views/LogView.xaml` | M4 |
 | `Einstellungen.dc.html` | 6 · Einstellungen | Settings | `Views/SettingsView.xaml` | M4 |
 | `Tray.dc.html` | 7 · Tray-Menü | Tray menu and icon | `Tray/TrayIconHost.cs` | partly (M1/M3) |
-| `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3) except "View in window" (needs the window, M4) |
+| `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3) except the first lines of the mail text and "View in window" (M4) |
 
 Frame of artboards 1–6 (title, navigation on the left, footer "User installation · no admin", "v… · Updates: …"):
 `MainWindow.xaml`.
@@ -59,6 +59,6 @@ Checked against `openspec/specs/` and the decisions. ✓ = covered by an artboar
 | Settings: data folder `%LOCALAPPDATA%\OutlookMcp` | 6 | ✗ outdated: `%LOCALAPPDATA%\OutlookMcpData` (decision 0020) |
 | Uninstall "remove everything" (former deployment text) | – | ✗ no artboard; change `align-with-mcp-family` drops it, the manual says which folders to delete |
 | Tray: status line, open settings on a page, read only, open approvals, log, autostart, restart, exit; green/yellow/red (ui) | 7 | ✓ drawn; code has status, read only, approvals, autostart, exit – the rest is M4 |
-| Approval: dialog and toast for the same request, session allow, countdown, "view in window" (permissions) | 8 | ✓ drawn; code has all but "view in window" |
+| Approval: dialog and toast for the same request, session allow, countdown, "view in window" (permissions) | 8 | ✓ drawn; code lacks the mail text preview and "view in window" |
 
 Open for the owner: fill the ✗ rows in the canvas before milestone 4, or decide them in the M4 change.
