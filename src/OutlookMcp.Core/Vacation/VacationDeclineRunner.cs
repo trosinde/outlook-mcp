@@ -36,6 +36,8 @@ public enum VacationRunStatus
     Aborted,
 }
 
+/// <param name="Scan">What the page lists after the run: open invitations only (declined and failed ones left).</param>
+/// <param name="Found">Invitations the scan found before the run acted on them (result line).</param>
 public sealed record VacationRunResult(
     VacationRunStatus Status,
     VacationMode Mode,
@@ -45,7 +47,8 @@ public sealed record VacationRunResult(
     int Reported = 0,
     int Rejected = 0,
     int Failed = 0,
-    string? ErrorCode = null);
+    string? ErrorCode = null,
+    int Found = 0);
 
 /// <summary>
 /// One run of the vacation helper (design D4, D6, D9): scan, then per candidate report, ask or decline,
@@ -63,6 +66,7 @@ public sealed class VacationDeclineRunner(
     public const string AuditClient = "Vacation decline";
     public const string AuditTool = "outlook_calendar_decline";
     public const string ReportedResult = "reported";
+    public const string ResetResult = "reset";
     public const int MaxFailures = 3;
 
     /// <summary>Errors that mean "Outlook is not there right now": stop and retry at the next scan, no failure counted.</summary>
@@ -107,15 +111,23 @@ public sealed class VacationDeclineRunner(
 
         if (mode == VacationMode.Off)
         {
-            return new VacationRunResult(VacationRunStatus.Off, mode, scan, AdapterState.Ready);
+            return new VacationRunResult(VacationRunStatus.Off, mode, scan, AdapterState.Ready, Found: scan.Candidates.Count);
         }
 
-        var result = new VacationRunResult(VacationRunStatus.Done, mode, scan, AdapterState.Ready);
+        var result = new VacationRunResult(VacationRunStatus.Done, mode, scan, AdapterState.Ready, Found: scan.Candidates.Count);
         var done = 0;
+        var open = new List<VacationCandidate>();
+        var rejected = new List<VacationCandidate>(scan.Rejected);
         progress?.Report(new VacationProgress(VacationScanPhase.Declining, 0, scan.Candidates.Count, entries, read));
         foreach (var candidate in scan.Candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (result.Status == VacationRunStatus.Aborted)
+            {
+                open.Add(candidate); // not handled in this run
+                continue;
+            }
+
             done++;
             progress?.Report(new VacationProgress(VacationScanPhase.Declining, done, scan.Candidates.Count, entries, read));
             result = mode switch
@@ -124,13 +136,20 @@ public sealed class VacationDeclineRunner(
                 VacationMode.Ask => await AskAsync(candidate, vacation, settings.ApprovalTimeout, result, cancellationToken).ConfigureAwait(false),
                 _ => await DeclineAsync(candidate, vacation, Render(vacation, candidate).Text, "automatic", false, ApprovalSource.Policy, result, cancellationToken).ConfigureAwait(false),
             };
-            if (result.Status == VacationRunStatus.Aborted)
+            // The page lists what is still open after the run: declined and failed ones leave, rejected ones move.
+            var state = await handled.GetAsync(candidate.Id, candidate.Start, cancellationToken).ConfigureAwait(false);
+            switch (state?.Outcome)
             {
-                break;
+                case null:
+                    open.Add(candidate with { State = state });
+                    break;
+                case VacationOutcome.Rejected:
+                    rejected.Add(candidate with { State = state });
+                    break;
             }
         }
 
-        return result;
+        return result with { Scan = scan with { Candidates = open, Rejected = rejected } };
     }
 
     /// <summary>
@@ -148,9 +167,31 @@ public sealed class VacationDeclineRunner(
             return result with { ErrorCode = ErrorCodes.DeniedByPolicy };
         }
 
+        // A stale page (the row was declined meanwhile, e.g. by a run): nothing is sent twice; the row leaves the list.
+        if ((await handled.GetAsync(candidate.Id, candidate.Start, cancellationToken).ConfigureAwait(false))?.Outcome == VacationOutcome.Declined)
+        {
+            return result with { Declined = 1 };
+        }
+
         var rendered = Render(vacation, candidate).Text;
         var final = string.IsNullOrWhiteSpace(text) ? rendered : text;
         return await DeclineAsync(candidate, vacation, final, "manual", Edited(rendered, final), ApprovalSource.User, result, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// "Offer again" on the page (design D3): forgets that the owner rejected this occurrence and audits it. Sends
+    /// nothing, so it works in every mode and with Read only. False when the occurrence was not rejected.
+    /// </summary>
+    public async Task<bool> OfferAgainAsync(VacationCandidate candidate, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+        if (!await handled.ResetRejectedAsync(candidate.Id, candidate.Start, cancellationToken).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        await AuditAsync(candidate, "offer_again", false, null, ResetResult, ApprovalSource.User, 0, cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>The decline text for a candidate, also used for the page preview.</summary>

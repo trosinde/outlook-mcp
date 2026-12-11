@@ -43,7 +43,7 @@ For a series, each occurrence in your vacation is declined on its own; the other
 |---|---|
 | **Off** (default) | Nothing is checked. |
 | **Report only** | Invitations are listed on the page and written to the audit log once, nothing is sent. Use it to try your rules. |
-| **Ask** | For each invitation a pop-up and a Windows toast appear. The decline text in the pop-up can be edited. **Send decline** sends the text as shown, **Reject** keeps the invitation and never asks again. Without an answer (or when you close the pop-up) it asks again the next day. The toast has **Decline**, **Edit text** (brings the pop-up to the front) and **Reject**. |
+| **Ask** | For each invitation a pop-up and a Windows toast appear. The decline text in the pop-up can be edited. **Send decline** sends the text as shown, **Reject** keeps the invitation and does not ask again (see [Offer a rejected invitation again](#offer-a-rejected-invitation-again)). Without an answer (or when you close the pop-up) it asks again the next day. The toast has **Decline**, **Edit text** (brings the pop-up to the front) and **Reject**. |
 | **Automatic** | Declines without asking. |
 
 ![Pop-up of mode Ask with the editable decline text](images/vacation-approval.png)
@@ -74,6 +74,14 @@ invitation only. **Decline** sends it now, **Decline all** sends all of them, on
 mode – also in **Off** or **Report only**, if you want to confirm each decline yourself – and counts as approved by
 you. A declined invitation leaves the list and appears under the last declines. With **Read only** on, both buttons are
 disabled.
+
+### Offer a rejected invitation again
+
+Invitations you rejected in the pop-up are listed under **Rejected by you** after a check, as long as they still
+start in your vacation and are not cancelled. **Offer again** forgets the rejection: the invitation moves back to the
+list above, where you can decline it by hand, and the next check handles it like a new one – in mode **Ask** the
+pop-up comes again, in **Automatic** it is declined. Offer again sends nothing, so it also works with **Read only**
+on. The log shows it with mode `offer_again` and result `reset`.
 
 ## Decline template
 

@@ -71,6 +71,11 @@ internal sealed class Fixture : IAsyncDisposable
         }
     }
 
+    /// <summary>An invitation the owner rejected in the pop-up (page section Rejected).</summary>
+    private const string RejectedId = "rejected-budget";
+
+    private static DateTimeOffset RejectedStart => VacationStart.AddDays(4).AddHours(13);
+
     public static async Task<Fixture> CreateAsync(UiDispatcher ui)
     {
         var dir = Path.Combine(Path.GetTempPath(), "outlookmcp-screenshots", Guid.NewGuid().ToString("N"));
@@ -82,6 +87,7 @@ internal sealed class Fixture : IAsyncDisposable
             s.VacationDecline.Rules = [VacationRule.DefaultRule(), new VacationRule { Kind = VacationRuleKind.Tag, Value = "#ferien", AllDayOnly = true }];
         });
         await fixture.SeedLogAsync();
+        await fixture.Handled.SetOutcomeAsync(RejectedId, RejectedStart, VacationOutcome.Rejected, DateTimeOffset.UtcNow, CancellationToken.None);
 
         await fixture.Health.StartAsync(fixture._stop.Token);
         await fixture.Vacation.StartAsync(fixture._stop.Token);
@@ -174,6 +180,7 @@ internal sealed class Fixture : IAsyncDisposable
         });
         Invite(main, "Review Architektur", start.AddDays(2).AddHours(10), "Max Muster");
         Invite(main, "Kick-off Projekt X", start.AddDays(8).AddHours(9), "Max Muster");
+        Invite(main, "Budgetrunde", RejectedStart, "Anna Beispiel", RejectedId);
         main.Appointments.Add(new FakeAppointment
         {
             Subject = "Weekly Team", Start = start.AddDays(-7).AddHours(9), End = start.AddDays(-7).AddHours(10), IsMeeting = true,
@@ -187,9 +194,10 @@ internal sealed class Fixture : IAsyncDisposable
         return world;
     }
 
-    private static void Invite(FakeAccount account, string subject, DateTimeOffset start, string organizer) =>
+    private static void Invite(FakeAccount account, string subject, DateTimeOffset start, string organizer, string? id = null) =>
         account.Appointments.Add(new FakeAppointment
         {
+            Id = id ?? "a-" + Guid.NewGuid().ToString("N"),
             Subject = subject, Start = start, End = start.AddHours(1), IsMeeting = true, UserIsOrganizer = false, Organizer = organizer,
             Body = "Agenda: Stand, offene Punkte, nächste Schritte.",
             Attendees = [new Attendee(organizer, "max.muster@example.com", AttendeeType.Required, AttendeeResponse.Organizer)],

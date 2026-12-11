@@ -23,7 +23,8 @@ public sealed record VacationCandidate(
     PersonName? OrganizerName = null,
     PersonName? Me = null);
 
-public sealed record VacationScan(IReadOnlyList<VacationPeriod> Periods, IReadOnlyList<VacationCandidate> Candidates);
+/// <param name="Rejected">Occurrences the owner rejected that would otherwise be candidates (page section Rejected, Offer again).</param>
+public sealed record VacationScan(IReadOnlyList<VacationPeriod> Periods, IReadOnlyList<VacationCandidate> Candidates, IReadOnlyList<VacationCandidate> Rejected);
 
 /// <summary>Step of a run, shown as progress while the helper works.</summary>
 public enum VacationScanPhase
@@ -88,6 +89,7 @@ public sealed class VacationScanner(IOutlookAdapter adapter, AccountVisibility v
             .Where(m => m.Period is not null)
             .ToList();
         var candidates = new List<VacationCandidate>();
+        var rejected = new List<VacationCandidate>();
         var checkedCount = 0;
         progress?.Report(new VacationProgress(VacationScanPhase.Checking, 0, inVacation.Count, entries.Count, read));
         foreach (var (account, summary, period) in inVacation)
@@ -101,17 +103,17 @@ public sealed class VacationScanner(IOutlookAdapter adapter, AccountVisibility v
             }
 
             var state = await handled.GetAsync(summary.Id, summary.Start, cancellationToken).ConfigureAwait(false);
-            if (state?.Outcome is not null)
+            if (state?.Outcome is not null and not VacationOutcome.Rejected)
             {
                 continue;
             }
 
-            candidates.Add(new VacationCandidate(
+            (state?.Outcome == VacationOutcome.Rejected ? rejected : candidates).Add(new VacationCandidate(
                 summary.Id, account.Id, summary.Subject, summary.Organizer, summary.Start, summary.End, summary.IsRecurring,
                 period!, item.Body, account.DisplayName, state, item.OrganizerName, account.Owner));
         }
 
-        return new VacationScan([.. periods.Where(p => p.End > now)], candidates);
+        return new VacationScan([.. periods.Where(p => p.End > now)], candidates, rejected);
     }
 
     /// <summary>Own appointment without other attendees whose rule matches, or null.</summary>

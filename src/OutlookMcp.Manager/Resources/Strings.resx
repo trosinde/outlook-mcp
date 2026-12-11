@@ -300,4 +300,9 @@
   <data name="CandidateDeclining" xml:space="preserve"><value>Declining …</value></data>
   <data name="VacationDeclinedOneFormat" xml:space="preserve"><value>Declined: {0}.</value></data>
   <data name="VacationDeclineFailedFormat" xml:space="preserve"><value>Not declined: {0} ({1}).</value></data>
+  <data name="VacationRejected" xml:space="preserve"><value>Rejected by you</value></data>
+  <data name="VacationRejectedHint" xml:space="preserve"><value>You clicked Reject for these invitations, so the helper leaves them alone. Offer again lists an invitation again; the next check handles it like a new one.</value></data>
+  <data name="VacationOfferAgain" xml:space="preserve"><value>Offer again</value></data>
+  <data name="VacationOfferedAgainFormat" xml:space="preserve"><value>{0} will be offered again.</value></data>
+  <data name="VacationOfferAgainFailedFormat" xml:space="preserve"><value>Not offered again: {0} ({1}).</value></data>
 </root>

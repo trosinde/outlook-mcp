@@ -96,7 +96,7 @@ internal static partial class Program
             {
                 case VacationDeclineViewModel page:
                     page.Mode = VacationMode.Ask;
-                    await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates, "vacation page data");
+                    await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates && page.HasRejected, "vacation page data");
                     break;
                 case AccountsViewModel accounts:
                     await Fixture.WaitAsync(() => accounts.IsLoaded, "accounts");
@@ -111,7 +111,7 @@ internal static partial class Program
             }
 
             await SettleAsync();
-            shots[key] = await RenderDetachedAsync(window, key switch { PageKey.Log => 1400, PageKey.Vacation => 1240, _ => 1120 }, key == PageKey.Vacation ? 1060 : 760, Path.Combine(images, file));
+            shots[key] = await RenderDetachedAsync(window, key switch { PageKey.Log => 1400, PageKey.Vacation => 1240, _ => 1120 }, key == PageKey.Vacation ? 1200 : 760, Path.Combine(images, file));
         }
 
         window.AllowClose = true;

@@ -5,6 +5,14 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Added
+- Vacation page: invitations you rejected in the pop-up are listed under **Rejected by you**; **Offer again**
+  undoes the rejection, so the invitation can be declined after all. Audited with result `reset`.
+
+### Fixed
+- Vacation page: after **Check now** in mode Ask or Automatic, invitations the check had just declined stayed in the
+  list, and **Decline** on them failed. The list now shows only open invitations, and a decline is never sent twice.
+
 ## [0.5.4] - 2026-12-11
 
 ### Added

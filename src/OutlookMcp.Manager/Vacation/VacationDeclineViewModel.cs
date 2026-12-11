@@ -69,6 +69,25 @@ internal sealed partial class CandidateRow(VacationDeclineViewModel page, Vacati
     private bool CanDecline() => !IsBusy && !page.IsReadOnly;
 }
 
+/// <summary>An invitation the owner rejected in the pop-up, with "Offer again" (change reset-rejected-declines).</summary>
+internal sealed partial class RejectedRow(VacationDeclineViewModel page, VacationCandidate candidate, string subject, string detail) : ObservableObject
+{
+    public VacationCandidate Candidate { get; } = candidate;
+
+    public string Subject { get; } = subject;
+
+    public string Detail { get; } = detail;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OfferAgainCommand))]
+    public partial bool IsBusy { get; set; }
+
+    [RelayCommand(CanExecute = nameof(CanOfferAgain))]
+    private async Task OfferAgainAsync() => await page.OfferAgainAsync(this).ConfigureAwait(true);
+
+    private bool CanOfferAgain() => !IsBusy;
+}
+
 /// <summary>
 /// Page "Vacation decline" (artboard 11): mode, rules, look-ahead and interval, template with placeholders and
 /// preview, found periods and candidates, last declines. Saving writes settings.json; the service then scans.
@@ -109,6 +128,8 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
     public ObservableCollection<string> Periods { get; } = [];
 
     public ObservableCollection<CandidateRow> Candidates { get; } = [];
+
+    public ObservableCollection<RejectedRow> Rejected { get; } = [];
 
     public ObservableCollection<string> Recent { get; } = [];
 
@@ -168,6 +189,8 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
     public bool HasPeriods => Periods.Count > 0;
 
     public bool HasCandidates => Candidates.Count > 0;
+
+    public bool HasRejected => Rejected.Count > 0;
 
     public bool HasRecent => Recent.Count > 0;
 
@@ -292,6 +315,30 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
         }
     }
 
+    /// <summary>"Offer again": forgets the rejection; the service then lists the invitation with the others.</summary>
+    internal async Task OfferAgainAsync(RejectedRow row)
+    {
+        row.IsBusy = true;
+        try
+        {
+            var reset = await _service.OfferAgainAsync(row.Candidate, CancellationToken.None).ConfigureAwait(true);
+            ResultText = reset switch
+            {
+                true => Strings.Text("VacationOfferedAgainFormat", row.Subject),
+                null => Strings.VacationStatusSkipped(Strings.Health(AdapterState.Unreachable)),
+                false => Strings.Text("VacationOfferAgainFailedFormat", row.Subject, "–"),
+            };
+        }
+        catch (Exception ex) when (ex is IOException or SqliteException or InvalidOperationException)
+        {
+            ResultText = Strings.Text("VacationOfferAgainFailedFormat", row.Subject, ex.Message);
+        }
+        finally
+        {
+            row.IsBusy = false;
+        }
+    }
+
     private VacationDeclineSettings Build() => new()
     {
         Mode = Mode,
@@ -334,19 +381,25 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
             Candidates.Clear();
             foreach (var c in scan.Candidates.OrderBy(c => c.Start))
             {
-                var start = TimeZoneInfo.ConvertTime(c.Start, _service.Zone);
                 Candidates.Add(new CandidateRow(
                     this,
                     c,
                     c.Subject ?? "–",
-                    string.Create(CultureInfo.InvariantCulture, $"{c.Organizer} · {start:dd.MM. HH:mm}"),
+                    Detail(c),
                     c.State?.LastAsked is not null ? Strings.CandidateAsked : c.State?.Reported == true ? Strings.CandidateReported : Strings.CandidateOpen,
                     _service.Preview(Build(), c)?.Text ?? string.Empty));
+            }
+
+            Rejected.Clear();
+            foreach (var c in scan.Rejected.OrderBy(c => c.Start))
+            {
+                Rejected.Add(new RejectedRow(this, c, c.Subject ?? "–", Detail(c)));
             }
 
             _previewCandidate = scan.Candidates.OrderBy(c => c.Start).FirstOrDefault();
             OnPropertyChanged(nameof(HasPeriods));
             OnPropertyChanged(nameof(HasCandidates));
+            OnPropertyChanged(nameof(HasRejected));
             DeclineAllCommand.NotifyCanExecuteChanged();
             UpdatePreview();
         }
@@ -402,7 +455,7 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
 
         var read = _lastProgress?.AppointmentsRead ?? 0;
         var entries = _lastProgress?.VacationEntries ?? 0;
-        var text = Strings.VacationResult(Time(_service.LastScan), read, entries, scan.Periods.Count, scan.Candidates.Count);
+        var text = Strings.VacationResult(Time(_service.LastScan), read, entries, scan.Periods.Count, result.Found);
         if (entries == 0)
         {
             text += " " + Strings.VacationResultNoRules;
@@ -426,6 +479,13 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
         }
 
         return Strings.VacationStatus(Time(_service.LastScan), Time(_service.NextScan), _service.DeclinedToday);
+    }
+
+    /// <summary>Organizer · start, the second line of an invitation row.</summary>
+    private string Detail(VacationCandidate c)
+    {
+        var start = TimeZoneInfo.ConvertTime(c.Start, _service.Zone);
+        return string.Create(CultureInfo.InvariantCulture, $"{c.Organizer} · {start:dd.MM. HH:mm}");
     }
 
     private string Time(DateTimeOffset? value) =>
