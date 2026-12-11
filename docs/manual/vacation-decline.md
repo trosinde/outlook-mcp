@@ -31,6 +31,7 @@ An invitation is declined when all of this holds:
 - someone else organized it (never your own meetings),
 - it **starts** inside a vacation period (a meeting that started before your vacation is left alone),
 - you have not declined it already,
+- the organizer has not cancelled it ("Canceled: …" entries are left alone),
 - it lies within the **look ahead** (default 90 days),
 - it is in the default calendar of an account that is visible in the settings,
 - the helper did not handle it before.
