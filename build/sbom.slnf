@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "path": "../OutlookMcp.slnx",
+    "projects": [
+      "src/OutlookMcp.Manager/OutlookMcp.Manager.csproj",
+      "src/OutlookMcp.Stdio/OutlookMcp.Stdio.csproj",
+      "src/OutlookMcp.Outlook/OutlookMcp.Outlook.csproj"
+    ]
+  }
+}
