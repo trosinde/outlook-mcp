@@ -63,6 +63,7 @@ public sealed class VacationDeclineRunner(
     public const string AuditClient = "Vacation decline";
     public const string AuditTool = "outlook_calendar_decline";
     public const string ReportedResult = "reported";
+    public const string ResetResult = "reset";
     public const int MaxFailures = 3;
 
     /// <summary>Errors that mean "Outlook is not there right now": stop and retry at the next scan, no failure counted.</summary>
@@ -151,6 +152,22 @@ public sealed class VacationDeclineRunner(
         var rendered = Render(vacation, candidate).Text;
         var final = string.IsNullOrWhiteSpace(text) ? rendered : text;
         return await DeclineAsync(candidate, vacation, final, "manual", Edited(rendered, final), ApprovalSource.User, result, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// "Offer again" on the page (design D3): forgets that the owner rejected this occurrence and audits it. Sends
+    /// nothing, so it works in every mode and with Read only. False when the occurrence was not rejected.
+    /// </summary>
+    public async Task<bool> OfferAgainAsync(VacationCandidate candidate, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+        if (!await handled.ResetRejectedAsync(candidate.Id, candidate.Start, cancellationToken).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        await AuditAsync(candidate, "offer_again", false, null, ResetResult, ApprovalSource.User, 0, cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>The decline text for a candidate, also used for the page preview.</summary>

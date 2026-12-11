@@ -253,6 +253,36 @@
             </StackPanel>
           </Border>
 
+          <!-- Invitations rejected in the pop-up; "Offer again" forgets the rejection (change reset-rejected-declines). -->
+          <StackPanel Visibility="{Binding HasRejected, Converter={StaticResource Visible}}">
+            <TextBlock Text="{res:Text VacationRejected}" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="{res:Text VacationRejectedHint}" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                <ItemsControl ItemsSource="{Binding Rejected}" AutomationProperties.AutomationId="Rejected">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <StackPanel>
+                            <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.7" />
+                          </StackPanel>
+                          <Button Grid.Column="1" Content="{res:Text VacationOfferAgain}" Command="{Binding OfferAgainCommand}" VerticalAlignment="Center"
+                                  AutomationProperties.AutomationId="OfferAgainButton" AutomationProperties.Name="{Binding Subject}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
           <TextBlock Text="{x:Static res:Strings.VacationPreview}" Style="{StaticResource Section}" />
           <Border Style="{StaticResource Card}">
             <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" AutomationProperties.AutomationId="Preview" />

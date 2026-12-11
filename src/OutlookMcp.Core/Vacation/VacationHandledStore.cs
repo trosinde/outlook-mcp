@@ -33,6 +33,12 @@ public interface IVacationHandledStore
 
     Task SetReportedAsync(string id, DateTimeOffset start, DateTimeOffset now, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// "Offer again": forgets a rejected occurrence completely (outcome, last pop-up, report), so the next scan handles
+    /// it like a new one. Other outcomes stay; returns false when nothing was rejected.
+    /// </summary>
+    Task<bool> ResetRejectedAsync(string id, DateTimeOffset start, CancellationToken cancellationToken);
+
     /// <summary>Declines since <paramref name="since"/> (tray: "declined today").</summary>
     Task<int> CountDeclinedSinceAsync(DateTimeOffset since, CancellationToken cancellationToken);
 
@@ -111,6 +117,26 @@ public sealed class SqliteVacationHandledStore : IVacationHandledStore, IDisposa
         command.Parameters.AddWithValue("$outcome", nameof(VacationOutcome.Declined));
         command.Parameters.AddWithValue("$since", Utc(since));
         return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture);
+    }
+
+    public async Task<bool> ResetRejectedAsync(string id, DateTimeOffset start, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        await _write.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await using var connection = Open();
+            await using var command = connection.CreateCommand();
+            command.CommandText = "DELETE FROM vacation_handled WHERE id = $id AND start_utc = $start AND outcome = $outcome";
+            command.Parameters.AddWithValue("$id", id);
+            command.Parameters.AddWithValue("$start", Utc(start));
+            command.Parameters.AddWithValue("$outcome", nameof(VacationOutcome.Rejected));
+            return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false) > 0;
+        }
+        finally
+        {
+            _write.Release();
+        }
     }
 
     public async Task<int> DeleteStartedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken)

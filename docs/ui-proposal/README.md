@@ -19,7 +19,7 @@ change to it comes in as an OpenSpec change and is copied here again.
 | `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3; "View in window" with the whole text in `add-main-window`) |
 | `Erststart.dc.html` | 9 · Erster Start | MCP clients page on first start (welcome banner, "Register Claude Code") | `Pages/ClientsView.xaml` (banner, no wizard) | done (`add-main-window`) |
 | `Zustaende.dc.html` | 10 · Übersicht: Störung und Hinweise | Overview with "Outlook not reachable", "New Outlook detected", "Program folder moved → Register clients again" | `Pages/OverviewView.xaml` | done (`add-main-window`) |
-| `Ferien.dc.html` | 11 · Ferien-Absage | Page "Vacation decline" (mode, rules, template, periods, candidates) | `Vacation/VacationDeclineView.xaml` (page of the main window) | done |
+| `Ferien.dc.html` | 11 · Ferien-Absage | Page "Vacation decline" (mode, rules, template, periods, candidates) | `Vacation/VacationDeclineView.xaml` (page of the main window); section "Rejected by you" with **Offer again** added by `reset-rejected-declines`, not in the canvas | done |
 | `FerienFreigabe.dc.html` | 12 · Ferien-Absage: Freigabe | Approval pop-up with editable decline text, toast | `Approvals/VacationApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (`add-vacation-decline`) |
 
 Frame of artboards 1–6 (title, navigation on the left, footer "User installation · no admin", "v… · Updates: …"):

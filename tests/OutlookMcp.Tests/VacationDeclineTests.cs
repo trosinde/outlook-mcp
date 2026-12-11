@@ -338,6 +338,118 @@ public sealed class VacationDeclineTests : IDisposable
     }
 
     [Fact]
+    public async Task Rejected_occurrences_are_listed_apart_and_declined_failed_or_cancelled_ones_are_not()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Ask;
+        Invitation("Wird abgesagt", Local(12, 7, 9), "Max Muster", id: "cancel-later");
+        Invitation("Scheitert", Local(12, 8, 9), "Max Muster", id: "fails");
+        await _store.SetOutcomeAsync("fails", Local(12, 8, 9), VacationOutcome.Failed, _time.GetUtcNow(), Ct);
+        _approver.Answer = p => new VacationAnswer(p.Candidate.Subject is "Review" or "Wird abgesagt" ? ApprovalAnswer.Denied : ApprovalAnswer.Approved);
+
+        await Runner().RunAsync(Settings, Ct);
+        _main.Appointments.RemoveAll(a => a.Id == "cancel-later");
+        _main.Appointments.Add(new FakeAppointment
+        {
+            Id = "cancel-later", Subject = "Wird abgesagt", Start = Local(12, 7, 9), End = Local(12, 7, 10), IsMeeting = true, UserIsOrganizer = false,
+            Organizer = "Max Muster", IsCanceled = true,
+        });
+        var scan = await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct);
+
+        var rejected = Assert.Single(scan.Rejected);
+        Assert.Equal("Review", rejected.Subject);
+        Assert.Equal(VacationOutcome.Rejected, rejected.State!.Outcome);
+        Assert.Empty(scan.Candidates); // the series occurrences were declined
+    }
+
+    [Fact]
+    public async Task Offer_again_forgets_the_rejection_and_asks_again_the_same_day()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Ask;
+        _approver.Answer = _ => new VacationAnswer(ApprovalAnswer.Denied);
+        await Runner().RunAsync(Settings, Ct);
+        var review = (await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct)).Rejected.Single(c => c.Subject == "Review");
+        _audit.Entries.Clear();
+
+        Assert.True(await Runner().OfferAgainAsync(review, Ct));
+
+        var entry = Assert.Single(_audit.Entries);
+        Assert.Equal(VacationDeclineRunner.AuditClient, entry.Client);
+        Assert.Equal("reset", entry.Result);
+        Assert.Equal(ApprovalSource.User, entry.Approval);
+        using (var json = JsonDocument.Parse(entry.Parameters))
+        {
+            Assert.Equal("offer_again", json.RootElement.GetProperty("mode").GetString());
+            Assert.Equal("Review", json.RootElement.GetProperty("subject").GetString());
+            Assert.False(json.RootElement.TryGetProperty("text_edited", out _));
+            Assert.False(json.RootElement.TryGetProperty("template", out _));
+        }
+
+        _approver.Prompts.Clear();
+        _approver.Answer = _ => new VacationAnswer(ApprovalAnswer.Approved);
+        _time.Advance(TimeSpan.FromMinutes(15));
+        var next = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal("Review", Assert.Single(_approver.Prompts).Candidate.Subject);
+        Assert.Equal(1, next.Declined);
+        Assert.DoesNotContain(next.Scan!.Rejected, c => c.Subject == "Review");
+    }
+
+    [Fact]
+    public async Task Offer_again_in_automatic_declines_at_the_next_scan_and_works_in_read_only()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Ask;
+        _approver.Answer = _ => new VacationAnswer(ApprovalAnswer.Denied);
+        await Runner().RunAsync(Settings, Ct);
+        var review = (await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct)).Rejected.Single(c => c.Subject == "Review");
+        Settings.ReadOnly = true;
+
+        Assert.True(await Runner().OfferAgainAsync(review, Ct));
+        Assert.Contains((await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct)).Candidates, c => c.Subject == "Review");
+        Assert.Empty(_world.Outbox);
+
+        Settings.ReadOnly = false;
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        var next = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(1, next.Declined);
+        Assert.Contains("decline:Review", _world.Outbox);
+    }
+
+    [Fact]
+    public async Task Offer_again_never_undoes_a_decline()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+        var run = await Runner().RunAsync(Settings, Ct);
+        var review = run.Scan!.Candidates.Single(c => c.Subject == "Review");
+        _audit.Entries.Clear();
+
+        Assert.False(await Runner().OfferAgainAsync(review, Ct));
+
+        Assert.Equal(VacationOutcome.Declined, (await _store.GetAsync(review.Id, review.Start, Ct))!.Outcome);
+        Assert.Empty(_audit.Entries);
+    }
+
+    [Fact]
+    public async Task Handled_store_resets_only_rejected_occurrences()
+    {
+        var start = Local(12, 2, 10);
+        var now = _time.GetUtcNow();
+        await _store.SetAskedAsync("r", start, now, Ct);
+        await _store.SetOutcomeAsync("r", start, VacationOutcome.Rejected, now, Ct);
+        await _store.SetOutcomeAsync("d", start, VacationOutcome.Declined, now, Ct);
+        await _store.SetOutcomeAsync("f", start, VacationOutcome.Failed, now, Ct);
+
+        Assert.True(await _store.ResetRejectedAsync("r", start, Ct));
+        Assert.False(await _store.ResetRejectedAsync("d", start, Ct));
+        Assert.False(await _store.ResetRejectedAsync("f", start, Ct));
+        Assert.False(await _store.ResetRejectedAsync("unknown", start, Ct));
+
+        Assert.Null(await _store.GetAsync("r", start, Ct));
+        Assert.Equal(VacationOutcome.Declined, (await _store.GetAsync("d", start, Ct))!.Outcome);
+        Assert.Equal(VacationOutcome.Failed, (await _store.GetAsync("f", start, Ct))!.Outcome);
+    }
+
+    [Fact]
     public async Task Timeout_asks_again_only_the_next_day()
     {
         Settings.VacationDecline.Mode = VacationMode.Ask;

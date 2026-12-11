@@ -88,11 +88,48 @@ internal sealed partial class VacationDeclineService(
             var result = await runner.DeclineOneAsync(settings.Current, candidate, text, cancellationToken).ConfigureAwait(false);
             if (result.Declined > 0 && LastResult is { Scan: { } scan } last)
             {
-                LastResult = last with { Scan = scan with { Candidates = [.. scan.Candidates.Where(c => !ReferenceEquals(c, candidate) && !(c.Id == candidate.Id && c.Start == candidate.Start))] } };
+                LastResult = last with { Scan = scan with { Candidates = [.. scan.Candidates.Where(c => !Same(c, candidate))] } };
             }
 
             DeclinedToday = await store.CountDeclinedSinceAsync(LocalMidnight(), cancellationToken).ConfigureAwait(false);
             return result;
+        }
+        finally
+        {
+            _running.Release();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>
+    /// "Offer again" on the page: forgets that the owner rejected the occurrence (sends nothing, works in Read only).
+    /// Waits for a running scan; afterwards the occurrence is listed with the invitations. Null when Outlook is not loaded.
+    /// </summary>
+    public async Task<bool?> OfferAgainAsync(VacationCandidate candidate, CancellationToken cancellationToken)
+    {
+        if (Runner() is not { } runner)
+        {
+            return null;
+        }
+
+        await _running.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var reset = await runner.OfferAgainAsync(candidate, cancellationToken).ConfigureAwait(false);
+            if (reset && LastResult is { Scan: { } scan } last)
+            {
+                var open = candidate with { State = null };
+                LastResult = last with
+                {
+                    Scan = scan with
+                    {
+                        Rejected = [.. scan.Rejected.Where(c => !Same(c, candidate))],
+                        Candidates = [.. scan.Candidates.Where(c => !Same(c, candidate)), open],
+                    },
+                };
+            }
+
+            return reset;
         }
         finally
         {
@@ -271,6 +308,8 @@ internal sealed partial class VacationDeclineService(
         var midnight = local.Date;
         return new DateTimeOffset(midnight, Zone.GetUtcOffset(midnight));
     }
+
+    private static bool Same(VacationCandidate a, VacationCandidate b) => ReferenceEquals(a, b) || (a.Id == b.Id && a.Start == b.Start);
 
     private static RecentDecline Describe(AuditEntry entry)
     {

@@ -96,7 +96,7 @@ internal static partial class Program
             {
                 case VacationDeclineViewModel page:
                     page.Mode = VacationMode.Ask;
-                    await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates, "vacation page data");
+                    await Fixture.WaitAsync(() => page.HasRecent && page.HasCandidates && page.HasRejected, "vacation page data");
                     break;
                 case AccountsViewModel accounts:
                     await Fixture.WaitAsync(() => accounts.IsLoaded, "accounts");

@@ -30,6 +30,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\OutlookMcp.Core\OutlookMcp.Core.csproj" />
     <ProjectReference Include="..\..\src\OutlookMcp.Manager\OutlookMcp.Manager.csproj" />
+    <!-- In-process page tests (VacationPageTests) run the manager services on the fake adapter. -->
+    <ProjectReference Include="..\..\src\OutlookMcp.Fake\OutlookMcp.Fake.csproj" />
     <ProjectReference Include="..\..\src\OutlookMcp.Outlook\OutlookMcp.Outlook.csproj" />
     <!-- Built so that OutlookMcp.exe sits next to the manager; not referenced as an assembly. -->
     <ProjectReference Include="..\..\src\OutlookMcp.Stdio\OutlookMcp.Stdio.csproj" ReferenceOutputAssembly="false" />
