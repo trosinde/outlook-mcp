@@ -59,11 +59,31 @@ In mode Ask the pop-up SHALL show the invitation (organizer, subject, start, vac
 
 ### Requirement: Decline template
 
-The decline text SHALL come from a template in the settings with the placeholders {organizer}, {organizer_first_name}, {subject}, {start}, {vacation_start}, {vacation_end}, {return_date}, {my_name} and {invitation_excerpt}. A default template in the owner's wording SHALL be present and editable; "Restore default" SHALL bring it back. Unknown placeholders SHALL stay as written and the page SHALL warn about them.
+The decline text SHALL come from a template in the settings with the placeholders {organizer}, {organizer_first_name}, {organizer_last_name}, {subject}, {start}, {vacation_start}, {vacation_end}, {return_date}, {my_name}, {my_first_name}, {my_last_name} and {invitation_excerpt}. A default template in the owner's wording SHALL be present and editable; "Restore default" SHALL bring it back. Unknown placeholders SHALL stay as written and the page SHALL warn about them.
 
 #### Scenario: Placeholders
 - **WHEN** Max Muster invites to "Review" on 2027-07-14 10:00 and the vacation lasts 2027-07-12 to 2027-07-23
 - **THEN** the text names Max, "Review", 14.07.2027 10:00, 12.07.2027 to 23.07.2027 and return 26.07.2027
+
+### Requirement: Cancelled meetings are skipped
+
+A meeting the organizer has cancelled SHALL never be a candidate: it is not listed, reported or declined.
+
+#### Scenario: Cancelled by the organizer
+- **WHEN** the organizer cancelled a meeting in the vacation and Outlook still shows it as "Canceled: …"
+- **THEN** it is not listed, not reported and not declined
+
+### Requirement: Names in the decline text
+
+First and last names SHALL come from the Exchange address book for the organizer and for the mailbox owner; only without an address book entry SHALL they be guessed from the display name ("Muster, Max" by the comma, a mail address by its parts, else first and last word). {my_name} SHALL be first and last name and never a mail address.
+
+#### Scenario: Display name "Last First Department"
+- **WHEN** the organizer's display name is "Muster Max Abteilung" and the address book knows first name Max and last name Muster
+- **THEN** {organizer_first_name} is Max and {organizer_last_name} is Muster
+
+#### Scenario: Own name
+- **WHEN** Outlook names the mailbox after its mail address and the address book knows the owner as Erika Beispiel
+- **THEN** {my_name} is "Erika Beispiel", {my_first_name} is Erika and {my_last_name} is Beispiel
 
 ### Requirement: No double handling
 

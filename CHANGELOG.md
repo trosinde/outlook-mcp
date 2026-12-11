@@ -5,6 +5,8 @@ come from the Git tag.
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-11
+
 ### Added
 - Vacation template: `{organizer_last_name}`, `{my_first_name}`, `{my_last_name}`.
 
@@ -136,7 +138,8 @@ come from the Git tag.
 - `OutlookMcpManager.exe` with tray icon, one instance per user, pipe for the own user only, MCP server and file log.
 - Tray menu "Start with Windows" (HKCU\…\Run) and "Exit".
 
-[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/trosinde/outlook-mcp/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/trosinde/outlook-mcp/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/trosinde/outlook-mcp/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/trosinde/outlook-mcp/compare/v0.5.0...v0.5.1
