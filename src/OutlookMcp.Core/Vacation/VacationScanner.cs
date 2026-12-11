@@ -6,6 +6,8 @@ namespace OutlookMcp.Core.Vacation;
 /// <summary>An invitation of someone else that starts in a vacation period (design D3). One per occurrence.</summary>
 /// <param name="MyName">Display name of the account the invitation is in ({my_name}).</param>
 /// <param name="State">What the helper did with it before, if anything (never handled: Outcome is null).</param>
+/// <param name="OrganizerName">Organizer's first and last name from the directory, if known.</param>
+/// <param name="Me">The mailbox owner's first and last name from the directory, if known.</param>
 public sealed record VacationCandidate(
     string Id,
     string AccountId,
@@ -17,7 +19,9 @@ public sealed record VacationCandidate(
     VacationPeriod Period,
     string? InvitationText,
     string? MyName,
-    HandledState? State);
+    HandledState? State,
+    PersonName? OrganizerName = null,
+    PersonName? Me = null);
 
 public sealed record VacationScan(IReadOnlyList<VacationPeriod> Periods, IReadOnlyList<VacationCandidate> Candidates);
 
@@ -91,9 +95,9 @@ public sealed class VacationScanner(IOutlookAdapter adapter, AccountVisibility v
             checkedCount++;
             progress?.Report(new VacationProgress(VacationScanPhase.Checking, checkedCount, inVacation.Count, entries.Count, read));
             var item = await adapter.Calendar.GetAsync(summary.Id, cancellationToken).ConfigureAwait(false);
-            if (item.UserIsOrganizer || item.MyResponse == AttendeeResponse.Declined)
+            if (item.UserIsOrganizer || item.MyResponse == AttendeeResponse.Declined || item.IsCanceled)
             {
-                continue; // own meetings are never touched; declined ones are done
+                continue; // own meetings are never touched; declined ones are done; cancelled ones need no answer
             }
 
             var state = await handled.GetAsync(summary.Id, summary.Start, cancellationToken).ConfigureAwait(false);
@@ -104,7 +108,7 @@ public sealed class VacationScanner(IOutlookAdapter adapter, AccountVisibility v
 
             candidates.Add(new VacationCandidate(
                 summary.Id, account.Id, summary.Subject, summary.Organizer, summary.Start, summary.End, summary.IsRecurring,
-                period!, item.Body, account.DisplayName, state));
+                period!, item.Body, account.DisplayName, state, item.OrganizerName, account.Owner));
         }
 
         return new VacationScan([.. periods.Where(p => p.End > now)], candidates);

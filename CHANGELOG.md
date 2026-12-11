@@ -5,6 +5,14 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Added
+- Vacation template: `{organizer_last_name}`, `{my_first_name}`, `{my_last_name}`.
+
+### Fixed
+- First and last names in the decline text come from the Exchange address book, so display names like
+  "Muster Max Department" give the right first name; `{my_name}` is your name, no longer your mail address.
+- Meetings the organizer cancelled ("Canceled: …") are no longer listed as invitations to decline.
+
 ## [0.5.3] - 2026-12-11
 
 ### Fixed

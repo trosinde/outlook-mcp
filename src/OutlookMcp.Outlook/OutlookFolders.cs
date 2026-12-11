@@ -19,9 +19,52 @@ internal static class OutlookFolders
 
     public const int CalendarFolder = 9; // olFolderCalendar
 
+    /// <summary>First and last name of the account's user from the Exchange address book; null when unknown.</summary>
+    private static PersonName? Owner(dynamic account, ComScope scope)
+    {
+        try
+        {
+            dynamic user = scope.Track(account.CurrentUser);
+            dynamic entry = scope.Track(user.AddressEntry);
+            return DirectoryName(entry, scope);
+        }
+        catch (COMException)
+        {
+            return null; // not Exchange, offline address book missing, or blocked by the security prompt
+        }
+    }
+
+    /// <summary>First and last name of an address entry from the Exchange address book; null for external addresses.</summary>
+    internal static PersonName? DirectoryName(dynamic? entry, ComScope scope)
+    {
+        if ((object?)entry is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            dynamic? user = entry.GetExchangeUser();
+            if ((object?)user is null)
+            {
+                return null;
+            }
+
+            scope.Track(user);
+            var first = user.FirstName as string;
+            var last = user.LastName as string;
+            return string.IsNullOrWhiteSpace(first) ? null : new PersonName(first.Trim(), last?.Trim());
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
     public static List<MailAccount> Accounts(dynamic session, ComScope scope)
     {
         var addresses = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var owners = new Dictionary<string, PersonName?>(StringComparer.OrdinalIgnoreCase);
         dynamic accounts = scope.Track(session.Accounts);
         for (var i = 1; i <= (int)accounts.Count; i++)
         {
@@ -29,7 +72,9 @@ internal static class OutlookFolders
             try
             {
                 dynamic delivery = scope.Track(account.DeliveryStore);
-                addresses[(string)delivery.StoreID] = (string)account.SmtpAddress;
+                var deliveryId = (string)delivery.StoreID;
+                addresses[deliveryId] = (string)account.SmtpAddress;
+                owners[deliveryId] = Owner(account, scope);
             }
             catch (COMException)
             {
@@ -59,7 +104,8 @@ internal static class OutlookFolders
                 1 or 4 => own ? AccountKind.Exchange : AccountKind.Shared, // olExchangeMailbox, olAdditionalExchangeMailbox
                 _ => IsPst((string?)SafeFilePath(store)) ? AccountKind.DataFile : AccountKind.Other,
             };
-            result.Add(new MailAccount(OutlookIds.Account(storeId), (string)store.DisplayName, address, kind, storeId == defaultId));
+            result.Add(new MailAccount(OutlookIds.Account(storeId), (string)store.DisplayName, address, kind, storeId == defaultId,
+                owners.GetValueOrDefault(storeId)));
         }
 
         return result;

@@ -166,7 +166,9 @@ public sealed class VacationDeclineRunner(
             candidate.Period.LastDay,
             candidate.Period.ReturnDate,
             candidate.MyName,
-            candidate.InvitationText));
+            candidate.InvitationText,
+            candidate.OrganizerName,
+            candidate.Me));
     }
 
     private async Task<VacationRunResult> ReportAsync(VacationCandidate candidate, VacationRunResult result, CancellationToken cancellationToken)

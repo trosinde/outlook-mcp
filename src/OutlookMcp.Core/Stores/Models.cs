@@ -18,7 +18,14 @@ public enum AccountKind
     Other,
 }
 
-public sealed record MailAccount(string Id, string DisplayName, string? EmailAddress, AccountKind Kind, bool IsDefault);
+/// <param name="Owner">First and last name of the mailbox owner from the directory (Exchange); null when unknown.</param>
+public sealed record MailAccount(string Id, string DisplayName, string? EmailAddress, AccountKind Kind, bool IsDefault, PersonName? Owner = null);
+
+/// <summary>First and last name as the directory keeps them (Exchange address book), not guessed from a display name.</summary>
+public sealed record PersonName(string? First, string? Last)
+{
+    public bool HasFirst => !string.IsNullOrWhiteSpace(First);
+}
 
 public sealed record MailAddress(string? Name, string? Address);
 
@@ -152,7 +159,9 @@ public sealed record CalendarItem(
     string Body,
     BodyFormat BodyFormat,
     bool UserIsOrganizer = true,
-    AttendeeResponse MyResponse = AttendeeResponse.Organizer)
+    AttendeeResponse MyResponse = AttendeeResponse.Organizer,
+    PersonName? OrganizerName = null,
+    bool IsCanceled = false)
 {
     /// <summary>Other people are notified or lose the meeting when this item changes (calendar-tools spec).</summary>
     public bool OthersAffected =>

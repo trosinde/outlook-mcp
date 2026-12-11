@@ -1,3 +1,4 @@
+using OutlookMcp.Core.Stores;
 using OutlookMcp.Core.Vacation;
 
 namespace OutlookMcp.Tests;
@@ -33,7 +34,7 @@ public sealed class DeclineTemplateTests
 
         var rendered = DeclineTemplate.Render(template, Values());
 
-        Assert.Equal("Max Muster|Max|Review|14.07.2027 10:00|12.07.2027|23.07.2027|26.07.2027|Erika Beispiel|Agenda: Punkt 1", rendered.Text);
+        Assert.Equal("Max Muster|Max|Muster|Review|14.07.2027 10:00|12.07.2027|23.07.2027|26.07.2027|Erika Beispiel|Erika|Beispiel|Agenda: Punkt 1", rendered.Text);
         Assert.Empty(rendered.Unknown);
     }
 
@@ -51,11 +52,48 @@ public sealed class DeclineTemplateTests
     [InlineData("Max Muster", "Max")]
     [InlineData("Muster, Max", "Max")]
     [InlineData("  Max  ", "Max")]
-    [InlineData("max.muster@example.com", "max.muster@example.com")]
+    [InlineData("max.muster@example.com", "Max")]
     [InlineData(null, "")]
     public void First_name_is_the_first_word_or_the_part_after_the_comma(string? organizer, string expected)
     {
         Assert.Equal(expected, DeclineTemplate.FirstName(organizer));
+    }
+
+    [Theory]
+    [InlineData("Max Muster", "Muster")]
+    [InlineData("Muster, Max", "Muster")]
+    [InlineData("Max", "")]
+    [InlineData("max.muster@example.com", "Muster")]
+    [InlineData(null, "")]
+    public void Last_name_is_the_last_word_or_the_part_before_the_comma(string? name, string expected)
+    {
+        Assert.Equal(expected, DeclineTemplate.LastName(name));
+    }
+
+    [Fact]
+    public void Names_from_the_directory_win_over_the_display_name()
+    {
+        // Display names like "Muster Max Abteilung" cannot be split by guessing; the directory knows.
+        var values = Values("Muster Max Abteilung") with
+        {
+            MyName = "erika.beispiel@example.com",
+            OrganizerName = new PersonName("Max", "Muster"),
+            Me = new PersonName("Erika", "Beispiel"),
+        };
+
+        var text = DeclineTemplate.Render("{organizer_first_name}|{organizer_last_name}|{my_first_name}|{my_last_name}|{my_name}", values).Text;
+
+        Assert.Equal("Max|Muster|Erika|Beispiel|Erika Beispiel", text);
+    }
+
+    [Fact]
+    public void Own_mail_address_as_name_becomes_first_and_last_name()
+    {
+        var values = Values() with { MyName = "erika.beispiel@example.com" };
+
+        var text = DeclineTemplate.Render("{my_first_name}|{my_last_name}|{my_name}", values).Text;
+
+        Assert.Equal("Erika|Beispiel|Erika Beispiel", text);
     }
 
     [Fact]
