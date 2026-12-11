@@ -5,6 +5,8 @@ come from the Git tag.
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-11
+
 ### Added
 - Vacation page: invitations you rejected in the pop-up are listed under **Rejected by you**; **Offer again**
   undoes the rejection, so the invitation can be declined after all. Audited with result `reset`.
@@ -146,7 +148,8 @@ come from the Git tag.
 - `OutlookMcpManager.exe` with tray icon, one instance per user, pipe for the own user only, MCP server and file log.
 - Tray menu "Start with Windows" (HKCU\…\Run) and "Exit".
 
-[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.5.4...HEAD
+[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.5.5...HEAD
+[0.5.5]: https://github.com/trosinde/outlook-mcp/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/trosinde/outlook-mcp/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/trosinde/outlook-mcp/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/trosinde/outlook-mcp/compare/v0.5.1...v0.5.2
