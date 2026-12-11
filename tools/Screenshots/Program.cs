@@ -111,7 +111,7 @@ internal static partial class Program
             }
 
             await SettleAsync();
-            shots[key] = await RenderDetachedAsync(window, key == PageKey.Log ? 1400 : 1120, key == PageKey.Vacation ? 900 : 760, Path.Combine(images, file));
+            shots[key] = await RenderDetachedAsync(window, key switch { PageKey.Log => 1400, PageKey.Vacation => 1240, _ => 1120 }, key == PageKey.Vacation ? 1060 : 760, Path.Combine(images, file));
         }
 
         window.AllowClose = true;
@@ -143,11 +143,11 @@ internal static partial class Program
         menuWindow.Close();
 
         // README pictures (docs/assets): the same views on a light background, as in the other MCP servers.
-        Save(Compose(1700, 930,
+        Save(Compose(1820, 1000,
             (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30),
-            (Framed(popupShot, "Vacation decline"), 1100, 360)), Path.Combine(assets, "hero.png"));
+            (Framed(popupShot, "Vacation decline"), 1220, 400)), Path.Combine(assets, "hero.png"));
         Save(Compose(560, 460, (Framed(dialogShot, "Approval required"), 40, 40)), Path.Combine(assets, "feature-approval.png"));
-        Save(Compose(1140, 890, (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30)), Path.Combine(assets, "feature-vacation.png"));
+        Save(Compose(1300, 1160, (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30)), Path.Combine(assets, "feature-vacation.png"));
         Save(Compose(1180, 820, (Framed(shots[PageKey.Clients], "Outlook MCP Manager – MCP clients"), 30, 30)), Path.Combine(assets, "feature-clients.png"));
         Save(Compose(1180, 820, (Framed(shots[PageKey.Permissions], "Outlook MCP Manager – Tools & permissions"), 30, 30)), Path.Combine(assets, "feature-permissions.png"));
         Save(Compose(620, 560, (Framed(popupShot, "Vacation decline"), 30, 30)), Path.Combine(assets, "feature-ask.png"));

@@ -5,6 +5,10 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Fixed
+- Screenshots in the manual and the README show the vacation page with **Decline** and **Decline all**; the
+  footer shows the released version.
+
 ## [0.5.2] - 2026-12-11
 
 ### Added
