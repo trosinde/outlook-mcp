@@ -64,7 +64,7 @@ internal sealed partial class CandidateRow(VacationDeclineViewModel page, Vacati
     public partial bool IsBusy { get; set; }
 
     [RelayCommand(CanExecute = nameof(CanDecline))]
-    private Task DeclineAsync() => page.DeclineAsync(this);
+    private async Task DeclineAsync() => await page.DeclineAsync(this).ConfigureAwait(true);
 
     private bool CanDecline() => !IsBusy && !page.IsReadOnly;
 }
