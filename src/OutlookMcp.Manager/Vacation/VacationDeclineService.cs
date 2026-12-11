@@ -71,6 +71,36 @@ internal sealed partial class VacationDeclineService(
         TriggerNow();
     }
 
+    /// <summary>
+    /// "Decline" on the page: declines one listed invitation now, in any mode (not while Read only is on).
+    /// Waits for a running scan; afterwards the invitation leaves the list. Null when Outlook is not loaded.
+    /// </summary>
+    public async Task<VacationRunResult?> DeclineOneAsync(VacationCandidate candidate, string? text, CancellationToken cancellationToken)
+    {
+        if (Runner() is not { } runner)
+        {
+            return null;
+        }
+
+        await _running.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var result = await runner.DeclineOneAsync(settings.Current, candidate, text, cancellationToken).ConfigureAwait(false);
+            if (result.Declined > 0 && LastResult is { Scan: { } scan } last)
+            {
+                LastResult = last with { Scan = scan with { Candidates = [.. scan.Candidates.Where(c => !ReferenceEquals(c, candidate) && !(c.Id == candidate.Id && c.Start == candidate.Start))] } };
+            }
+
+            DeclinedToday = await store.CountDeclinedSinceAsync(LocalMidnight(), cancellationToken).ConfigureAwait(false);
+            return result;
+        }
+        finally
+        {
+            _running.Release();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     /// <summary>Tray switch: on restores the last mode (Report only the first time), off remembers it.</summary>
     public void SetEnabled(bool enabled) => settings.Update(s =>
     {

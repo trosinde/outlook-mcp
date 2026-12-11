@@ -114,6 +114,56 @@ public sealed class VacationDeclineTests : IDisposable
     }
 
     [Fact]
+    public async Task Manual_decline_from_the_page_declines_one_invitation_in_any_mode()
+    {
+        // Mode Off: "Check now" only lists; the user then declines one invitation himself.
+        var listed = await Runner().RunAsync(Settings, Ct, scanWhenOff: true);
+        var review = listed.Scan!.Candidates.Single(c => c.Subject == "Review");
+
+        var result = await Runner().DeclineOneAsync(Settings, review, "Bin in den Ferien. Gruss Erika", Ct);
+
+        Assert.Equal(1, result.Declined);
+        Assert.Contains("decline:Review", _world.Outbox);
+        Assert.Single(_world.DeclineResponses, r => r.Message == "Bin in den Ferien. Gruss Erika");
+        var entry = Assert.Single(_audit.Entries);
+        Assert.Equal(ApprovalSource.User, entry.Approval);
+        using var json = JsonDocument.Parse(entry.Parameters);
+        Assert.Equal("manual", json.RootElement.GetProperty("mode").GetString());
+        Assert.True(json.RootElement.GetProperty("text_edited").GetBoolean());
+        Assert.DoesNotContain("Gruss", entry.Parameters, StringComparison.Ordinal);
+
+        var again = await Runner().RunAsync(Settings, Ct, scanWhenOff: true);
+        Assert.DoesNotContain(again.Scan!.Candidates, c => c.Subject == "Review");
+    }
+
+    [Fact]
+    public async Task Manual_decline_without_own_text_uses_the_template()
+    {
+        var listed = await Runner().RunAsync(Settings, Ct, scanWhenOff: true);
+        var review = listed.Scan!.Candidates.Single(c => c.Subject == "Review");
+
+        await Runner().DeclineOneAsync(Settings, review, null, Ct);
+
+        Assert.Single(_world.DeclineResponses, r => r.Message!.StartsWith("Hallo Max,", StringComparison.Ordinal));
+        using var json = JsonDocument.Parse(Assert.Single(_audit.Entries).Parameters);
+        Assert.False(json.RootElement.GetProperty("text_edited").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Manual_decline_is_refused_in_read_only()
+    {
+        var listed = await Runner().RunAsync(Settings, Ct, scanWhenOff: true);
+        Settings.ReadOnly = true;
+
+        var result = await Runner().DeclineOneAsync(Settings, listed.Scan!.Candidates[0], null, Ct);
+
+        Assert.Equal(0, result.Declined);
+        Assert.Equal(ErrorCodes.DeniedByPolicy, result.ErrorCode);
+        Assert.Empty(_world.Outbox);
+        Assert.Empty(_audit.Entries);
+    }
+
+    [Fact]
     public async Task Automatic_declines_each_occurrence_alone_with_the_rendered_text()
     {
         Settings.VacationDecline.Mode = VacationMode.Automatic;

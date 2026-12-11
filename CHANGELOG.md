@@ -5,6 +5,14 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Added
+- Vacation page: each found invitation shows its decline text (editable) with **Decline**; **Decline all** for the
+  whole list. Works in every mode, not in Read only.
+
+### Fixed
+- **Check now** ran with the last saved mode, so a mode chosen but not yet saved (e.g. Automatic) did nothing.
+  Check now now saves the page first.
+
 ## [0.5.1] - 2026-12-10
 
 ### Fixed

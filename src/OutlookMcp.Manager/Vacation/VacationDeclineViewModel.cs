@@ -3,8 +3,10 @@ using System.Globalization;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
 using OutlookMcp.Core.Configuration;
+using OutlookMcp.Core.Stores;
 using OutlookMcp.Core.Vacation;
 using OutlookMcp.Manager.Approvals;
 using OutlookMcp.Manager.Platform;
@@ -35,7 +37,37 @@ internal sealed partial class RuleRow : ObservableObject
     public VacationRule ToRule() => new() { Kind = Kind, Value = Value.Trim(), AllDayOnly = AllDayOnly, OutOfOfficeOnly = OutOfOfficeOnly };
 }
 
-internal sealed record CandidateRow(string Subject, string Detail, string State);
+/// <summary>
+/// A found invitation with the decline text it would get (editable) and its own "Decline" button.
+/// </summary>
+internal sealed partial class CandidateRow(VacationDeclineViewModel page, VacationCandidate candidate, string subject, string detail, string state, string text)
+    : ObservableObject
+{
+    public VacationCandidate Candidate { get; } = candidate;
+
+    public string Subject { get; } = subject;
+
+    public string Detail { get; } = detail;
+
+    [ObservableProperty]
+    public partial string State { get; set; } = state;
+
+    /// <summary>The decline text; starts from the template and can be changed before declining.</summary>
+    [ObservableProperty]
+    public partial string Text { get; set; } = text;
+
+    [ObservableProperty]
+    public partial bool IsExpanded { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DeclineCommand))]
+    public partial bool IsBusy { get; set; }
+
+    [RelayCommand(CanExecute = nameof(CanDecline))]
+    private async Task DeclineAsync() => await page.DeclineAsync(this).ConfigureAwait(true);
+
+    private bool CanDecline() => !IsBusy && !page.IsReadOnly;
+}
 
 /// <summary>
 /// Page "Vacation decline" (artboard 11): mode, rules, look-ahead and interval, template with placeholders and
@@ -107,7 +139,7 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
     /// <summary>A run is in progress: progress bar visible, "Check now" disabled.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CheckButtonText))]
-    [NotifyCanExecuteChangedFor(nameof(CheckNowCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CheckNowCommand), nameof(DeclineAllCommand))]
     public partial bool IsChecking { get; private set; }
 
     /// <summary>True while reading the calendar: the total is not known yet.</summary>
@@ -191,9 +223,14 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
         }
     }
 
+    /// <summary>
+    /// Saves the page first, so the check runs with the mode and rules shown here – not with the last saved ones.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanCheckNow))]
     private void CheckNow()
     {
+        Save();
+
         // Immediate feedback; the service confirms within milliseconds.
         IsChecking = true;
         IsProgressIndeterminate = true;
@@ -203,6 +240,57 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
     }
 
     private bool CanCheckNow() => !IsChecking;
+
+    /// <summary>"Decline all": every listed invitation with its own (possibly edited) text, one after the other.</summary>
+    [RelayCommand(CanExecute = nameof(CanDeclineAll))]
+    private async Task DeclineAllAsync()
+    {
+        foreach (var row in Candidates.ToList())
+        {
+            if (!await DeclineAsync(row).ConfigureAwait(true))
+            {
+                break;
+            }
+        }
+    }
+
+    private bool CanDeclineAll() => HasCandidates && !IsReadOnly && !IsChecking;
+
+    /// <summary>Declines one invitation now; true when it worked. The row leaves the list on success.</summary>
+    internal async Task<bool> DeclineAsync(CandidateRow row)
+    {
+        row.IsBusy = true;
+        row.State = Strings.Text("CandidateDeclining");
+        try
+        {
+            var result = await _service.DeclineOneAsync(row.Candidate, row.Text, CancellationToken.None).ConfigureAwait(true);
+            if (result is { Declined: > 0 })
+            {
+                Candidates.Remove(row);
+                OnPropertyChanged(nameof(HasCandidates));
+                DeclineAllCommand.NotifyCanExecuteChanged();
+                ResultText = Strings.Text("VacationDeclinedOneFormat", row.Subject);
+                _ = LoadRecentAsync();
+                return true;
+            }
+
+            row.State = Strings.CandidateOpen;
+            ResultText = result is null
+                ? Strings.VacationStatusSkipped(Strings.Health(AdapterState.Unreachable))
+                : Strings.Text("VacationDeclineFailedFormat", row.Subject, result.ErrorCode ?? "–");
+            return false;
+        }
+        catch (Exception ex) when (ex is IOException or SqliteException or OutlookException or InvalidOperationException)
+        {
+            row.State = Strings.CandidateOpen;
+            ResultText = Strings.Text("VacationDeclineFailedFormat", row.Subject, ex.Message);
+            return false;
+        }
+        finally
+        {
+            row.IsBusy = false;
+        }
+    }
 
     private VacationDeclineSettings Build() => new()
     {
@@ -248,14 +336,18 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
             {
                 var start = TimeZoneInfo.ConvertTime(c.Start, _service.Zone);
                 Candidates.Add(new CandidateRow(
+                    this,
+                    c,
                     c.Subject ?? "–",
                     string.Create(CultureInfo.InvariantCulture, $"{c.Organizer} · {start:dd.MM. HH:mm}"),
-                    c.State?.LastAsked is not null ? Strings.CandidateAsked : c.State?.Reported == true ? Strings.CandidateReported : Strings.CandidateOpen));
+                    c.State?.LastAsked is not null ? Strings.CandidateAsked : c.State?.Reported == true ? Strings.CandidateReported : Strings.CandidateOpen,
+                    _service.Preview(Build(), c)?.Text ?? string.Empty));
             }
 
             _previewCandidate = scan.Candidates.OrderBy(c => c.Start).FirstOrDefault();
             OnPropertyChanged(nameof(HasPeriods));
             OnPropertyChanged(nameof(HasCandidates));
+            DeclineAllCommand.NotifyCanExecuteChanged();
             UpdatePreview();
         }
 
