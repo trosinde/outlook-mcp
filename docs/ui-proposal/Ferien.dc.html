@@ -73,7 +73,7 @@ a{color:#005FB8}a:hover{color:#003E92}
       <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
         <div style="display: flex; flex-direction: column; gap: 4px">
           <h1 style="margin: 0; font-size: 28px; font-weight: 600">Ferien-Absage</h1>
-          <span style="font-size: 13.5px; color: #5C5C5C">Sagt Einladungen anderer in Ihren Ferien ab. Eigene Termine werden nie angefasst.</span>
+          <span style="font-size: 13.5px; color: #5C5C5C">Sagt Einladungen anderer in Ihren Ferien ab. Eigene Termine werden nie angefasst. «Jetzt prüfen» speichert vorher.</span>
         </div>
         <div style="display: flex; gap: 8px; align-items: center"><button class="btn" type="button">Jetzt prüfen</button><button class="btn btnp" type="button">Speichern</button></div>
       </header>
@@ -115,10 +115,19 @@ Viele Grüsse
             <div style="display: flex; justify-content: space-between; font-size: 13.5px"><span>23.12.2027–31.12.2027</span><span class="fn">#ferien</span></div>
           </section>
           <section class="card" aria-label="Kandidaten" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
-            <h2 class="h2">Einladungen in den Ferien</h2>
-            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Review]</span><span class="fn">[Max Muster] · 14.07. 10:00</span></div><span class="pill y">wartet</span></div>
-            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Weekly Team]</span><span class="fn">[Organisator] · 2 Termine der Serie</span></div><span class="pill g">abgesagt</span></div>
-            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Kick-off]</span><span class="fn">[Organisator] · 21.07. 09:00</span></div><span class="pill n">abgelehnt</span></div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h2 class="h2">Einladungen in den Ferien</h2><button class="btn btnp" type="button" style="height: 28px; padding: 0 10px; font-size: 13px">Alle absagen</button></div>
+            <span class="fn">Jede Einladung bekommt ihren Text. «Absagen» sendet ihn sofort, in jedem Modus, nicht bei «Nur lesen».</span>
+            <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #F0F0F0; padding-top: 8px">
+              <div style="display: flex; justify-content: space-between; gap: 6px; align-items: center"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Review]</span><span class="fn">[Max Muster] · 14.07. 10:00</span></div><div style="display: flex; gap: 4px; flex-shrink: 0"><button class="btn" type="button" aria-pressed="true" style="height: 26px; padding: 0 8px; font-size: 12.5px; background: #EBEBEB">Text</button><button class="btn" type="button" style="height: 26px; padding: 0 8px; font-size: 12.5px">Absagen</button></div></div>
+              <textarea class="inp" aria-label="Absagetext für Review" style="height: 112px; padding: 6px 8px; font-size: 12px; line-height: 1.4; resize: none">Hallo [Max],
+
+vielen Dank für die Einladung zu «[Review]» am 14.07.2027 10:00. Leider kann ich den Termin nicht wahrnehmen, da ich vom 12.07.2027 bis 23.07.2027 in den Ferien bin.
+
+Viele Grüsse
+[Erika Beispiel]</textarea>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 6px; align-items: center; border-top: 1px solid #F0F0F0; padding-top: 8px"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Weekly Team]</span><span class="fn">[Organisator] · 19.07. 09:00</span></div><div style="display: flex; gap: 4px; flex-shrink: 0"><button class="btn" type="button" style="height: 26px; padding: 0 8px; font-size: 12.5px">Text</button><button class="btn" type="button" style="height: 26px; padding: 0 8px; font-size: 12.5px">Absagen</button></div></div>
+            <div style="display: flex; justify-content: space-between; gap: 6px; align-items: center; border-top: 1px solid #F0F0F0; padding-top: 8px"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13.5px">[Kick-off]</span><span class="fn">[Organisator] · 21.07. 09:00</span></div><div style="display: flex; gap: 4px; flex-shrink: 0; align-items: center"><span class="fn">wird abgesagt …</span><button class="btn" type="button" disabled style="height: 26px; padding: 0 8px; font-size: 12.5px; opacity: .45">Absagen</button></div></div>
           </section>
           <section class="card" aria-label="Vorschau" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
             <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Vorschau</h2><a href="Protokoll.dc.html" style="font-size: 13px">Letzte Absagen im Protokoll</a></div>
