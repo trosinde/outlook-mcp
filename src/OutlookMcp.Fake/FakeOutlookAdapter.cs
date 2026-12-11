@@ -127,7 +127,8 @@ public sealed partial class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapte
             {
                 return Task.FromResult(new CalendarItem(
                     hit.Summary, hit.Source.Attendees, hit.Source.Body, BodyFormat.Text, hit.Source.UserIsOrganizer,
-                    hit.Source.UserIsOrganizer ? AttendeeResponse.Organizer : hit.Source.MyResponse));
+                    hit.Source.UserIsOrganizer ? AttendeeResponse.Organizer : hit.Source.MyResponse,
+                    hit.Source.OrganizerName, hit.Source.IsCanceled));
             }
         }
 

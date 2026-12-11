@@ -83,13 +83,19 @@ The text comes from a template with placeholders. Click a placeholder below the 
 | Placeholder | Becomes |
 |---|---|
 | `{organizer}` | Display name of the organizer |
-| `{organizer_first_name}` | First name of the organizer (first word; for "Muster, Max" the word after the comma) |
+| `{organizer_first_name}`, `{organizer_last_name}` | First and last name of the organizer |
 | `{subject}` | Subject of the invitation |
 | `{start}` | Start of the invitation, e.g. `14.07.2027 10:00` |
 | `{vacation_start}`, `{vacation_end}` | First and last day of the vacation period |
 | `{return_date}` | First weekday after the vacation |
-| `{my_name}` | Display name of your account |
+| `{my_name}` | Your first and last name, e.g. `Erika Beispiel` |
+| `{my_first_name}`, `{my_last_name}` | Your first or last name, e.g. for a signature with the first name only |
 | `{invitation_excerpt}` | The first 300 characters of the invitation text |
+
+First and last names come from your company's address book (Exchange), whatever the display name looks like – also
+for names like "Muster Max Department". For organizers outside the address book (external senders) they are guessed:
+"Muster, Max" by the comma, a mail address "max.muster@…" by its parts, otherwise the first and the last word. Check
+the text under **Text** before you decline an external invitation.
 
 Unknown placeholders stay in the text as written; the page warns about them. **Preview** shows the text for the
 first invitation found.

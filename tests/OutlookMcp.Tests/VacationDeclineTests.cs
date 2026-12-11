@@ -24,7 +24,7 @@ public sealed class VacationDeclineTests : IDisposable
     public VacationDeclineTests()
     {
         _store = new SqliteVacationHandledStore(Path.Combine(_dir, "audit.db"));
-        _main = _world.Add(new FakeAccount(new MailAccount("main", "Erika Beispiel", "erika@example.com", AccountKind.Exchange, IsDefault: true)));
+        _main = _world.Add(new FakeAccount(new MailAccount("main", "Erika Beispiel", "erika@example.com", AccountKind.Exchange, IsDefault: true, Owner: new PersonName("Erika", "Beispiel"))));
 
         // Vacation Monday 30.11. to Friday 11.12.2026.
         _main.Appointments.Add(new FakeAppointment
@@ -111,6 +111,37 @@ public sealed class VacationDeclineTests : IDisposable
         Assert.Equal(3, result.Scan!.Candidates.Count);
         Assert.Equal(0, result.Declined + result.Reported);
         Assert.Empty(_audit.Entries);
+    }
+
+    [Fact]
+    public async Task Candidates_carry_the_names_from_the_directory()
+    {
+        _main.Appointments.Add(new FakeAppointment
+        {
+            Subject = "Planung", Start = Local(12, 7, 10), End = Local(12, 7, 11), IsMeeting = true, UserIsOrganizer = false,
+            Organizer = "Muster Max Abteilung", OrganizerName = new PersonName("Max", "Muster"),
+        });
+
+        var scan = await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct);
+
+        var planung = scan.Candidates.Single(c => c.Subject == "Planung");
+        Assert.Equal(new PersonName("Max", "Muster"), planung.OrganizerName);
+        Assert.Equal(new PersonName("Erika", "Beispiel"), planung.Me);
+        Assert.StartsWith("Hallo Max,", Runner().Render(Settings.VacationDecline, planung).Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Meetings_the_organizer_cancelled_are_not_listed()
+    {
+        _main.Appointments.Add(new FakeAppointment
+        {
+            Subject = "Abgesagt: Shopfloor", Start = Local(12, 8, 10), End = Local(12, 8, 11), IsMeeting = true, UserIsOrganizer = false,
+            Organizer = "Max Muster", IsCanceled = true,
+        });
+
+        var scan = await Scanner().ScanAsync(Settings.VacationDecline, _store, Ct);
+
+        Assert.DoesNotContain(scan.Candidates, c => c.Subject == "Abgesagt: Shopfloor");
     }
 
     [Fact]

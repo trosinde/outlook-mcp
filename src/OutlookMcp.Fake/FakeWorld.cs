@@ -138,6 +138,12 @@ public sealed class FakeAppointment
 
     public string? Organizer { get; init; }
 
+    /// <summary>Organizer's names as the directory would give them.</summary>
+    public PersonName? OrganizerName { get; init; }
+
+    /// <summary>The organizer cancelled the meeting (Outlook: received and cancelled).</summary>
+    public bool IsCanceled { get; init; }
+
     public bool IsMeeting { get; init; }
 
     /// <summary>False for invitations from someone else.</summary>

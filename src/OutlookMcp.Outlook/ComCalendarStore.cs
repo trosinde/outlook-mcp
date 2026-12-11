@@ -75,9 +75,32 @@ internal sealed class ComCalendarStore(OutlookConnection outlook) : ICalendarSto
             }
 
             var organizer = IsOrganizer(item);
+            var status = (int)item.MeetingStatus;
             return new CalendarItem(Summary(item, storeId), attendees, (string)item.Body, BodyFormat.Text, organizer,
-                organizer ? AttendeeResponse.Organizer : MyResponse((int)item.ResponseStatus));
+                organizer ? AttendeeResponse.Organizer : MyResponse((int)item.ResponseStatus),
+                organizer ? null : OrganizerName(item, scope),
+                status is 5 or 7); // olMeetingCanceled, olMeetingReceivedAndCanceled
         }, cancellationToken);
+
+    /// <summary>Organizer's first and last name from the Exchange address book; null for external organizers.</summary>
+    private static PersonName? OrganizerName(dynamic item, ComScope scope)
+    {
+        try
+        {
+            dynamic? entry = item.GetOrganizer();
+            if ((object?)entry is null)
+            {
+                return null;
+            }
+
+            scope.Track(entry);
+            return OutlookFolders.DirectoryName(entry, scope);
+        }
+        catch (COMException ex) when (!OutlookConnection.IsDisconnected(ex))
+        {
+            return null;
+        }
+    }
 
     public Task<IReadOnlyList<AttendeeAvailability>> GetAvailabilityAsync(AvailabilityQuery query, CancellationToken cancellationToken)
     {
