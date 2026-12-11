@@ -11,5 +11,5 @@
 ## 3. Docs and close
 
 - [x] 3.1 Manual, CHANGELOG
-- [ ] 3.2 CI green; owner checks on his computer
-- [ ] 3.3 After the merge: `openspec archive add-vacation-manual-decline`
+- [x] 3.2 CI green; owner checks on his computer
+- [x] 3.3 After the merge: `openspec archive add-vacation-manual-decline`
