@@ -17,6 +17,10 @@ declines (request 2026-12-11).
 - The requirement "Reject: the occurrence is not offered again" becomes "not offered again unless the owner chooses
   Offer again".
 
+- Fix (owner report 2026-12-11): after Check now in mode Ask or Automatic the page kept listing invitations the run had
+  just declined; Decline on them failed (Outlook had removed them) or would have declined twice. A run now lists only
+  what is still open, and a manual Decline never sends twice.
+
 ## Out of scope
 
 - Resetting occurrences that failed three times (outcome Failed) or that were declined.

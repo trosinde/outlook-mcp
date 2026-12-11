@@ -37,3 +37,15 @@ Each row in Rejected SHALL have Offer again. Offer again SHALL forget the reject
 #### Scenario: Read only
 - **WHEN** Read only is on and the owner clicks Offer again
 - **THEN** the occurrence is listed as an invitation, Decline stays disabled and nothing is sent
+
+### Requirement: The list shows only open invitations
+
+After a check the page SHALL list only invitations that are still open; ones the check declined or gave up on SHALL not be listed, and the result line SHALL still count them as found. Decline on an invitation that was declined meanwhile SHALL send nothing and SHALL remove it from the list.
+
+#### Scenario: Check now in mode Automatic
+- **WHEN** the mode is Automatic and Check now declines two invitations
+- **THEN** the result line counts both as found and declined, and neither is listed with a Decline button
+
+#### Scenario: Declined meanwhile
+- **WHEN** an invitation was declined by a check while it was still shown on the page and the user clicks Decline on it
+- **THEN** no second decline is sent and the invitation leaves the list

@@ -455,7 +455,7 @@ internal sealed partial class VacationDeclineViewModel : ObservableObject, IDisp
 
         var read = _lastProgress?.AppointmentsRead ?? 0;
         var entries = _lastProgress?.VacationEntries ?? 0;
-        var text = Strings.VacationResult(Time(_service.LastScan), read, entries, scan.Periods.Count, scan.Candidates.Count);
+        var text = Strings.VacationResult(Time(_service.LastScan), read, entries, scan.Periods.Count, result.Found);
         if (entries == 0)
         {
             text += " " + Strings.VacationResultNoRules;

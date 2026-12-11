@@ -95,7 +95,7 @@ public sealed class VacationDeclineTests : IDisposable
         var result = await Runner().RunAsync(Settings, Ct, progress);
 
         var declining = progress.Items.Where(p => p.Phase == VacationScanPhase.Declining).ToList();
-        Assert.Equal(result.Scan!.Candidates.Count, declining[^1].Total);
+        Assert.Equal(result.Found, declining[^1].Total);
         Assert.Equal(declining[^1].Total, declining[^1].Done);
         Assert.Equal(VacationScanPhase.Reading, progress.Items[0].Phase);
     }
@@ -214,6 +214,45 @@ public sealed class VacationDeclineTests : IDisposable
         Assert.Equal([1, 2], series.RemovedOccurrences.Order());
         Assert.Contains(_main.Appointments, a => a.Subject == "Eigenes Meeting");
         Assert.Contains(_main.Appointments, a => a.Subject == "Nachtschicht");
+    }
+
+    [Fact]
+    public async Task A_run_lists_only_what_is_still_open_afterwards()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Automatic;
+
+        var result = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal(3, result.Declined);
+        Assert.Equal(3, result.Found);
+        Assert.Empty(result.Scan!.Candidates); // declined in this run: not listed for "Decline" again
+    }
+
+    [Fact]
+    public async Task A_run_in_mode_ask_lists_rejected_ones_under_rejected_and_keeps_unanswered_ones()
+    {
+        Settings.VacationDecline.Mode = VacationMode.Ask;
+        _approver.Answer = p => new VacationAnswer(p.Candidate.Subject == "Review" ? ApprovalAnswer.Denied : ApprovalAnswer.TimedOut);
+
+        var result = await Runner().RunAsync(Settings, Ct);
+
+        Assert.Equal("Review", Assert.Single(result.Scan!.Rejected).Subject);
+        Assert.Equal(["Weekly Team", "Weekly Team"], result.Scan.Candidates.Select(c => c.Subject));
+        Assert.All(result.Scan.Candidates, c => Assert.NotNull(c.State?.LastAsked));
+    }
+
+    [Fact]
+    public async Task Manual_decline_of_an_invitation_declined_meanwhile_sends_nothing_again()
+    {
+        var listed = await Runner().RunAsync(Settings, Ct, scanWhenOff: true);
+        var review = listed.Scan!.Candidates.Single(c => c.Subject == "Review");
+        await Runner().DeclineOneAsync(Settings, review, null, Ct);
+
+        var again = await Runner().DeclineOneAsync(Settings, review, null, Ct); // stale page: same row clicked again
+
+        Assert.Equal(1, again.Declined);
+        Assert.Single(_world.Outbox, o => o == "decline:Review");
+        Assert.Single(_audit.Entries);
     }
 
     [Fact]
@@ -418,9 +457,10 @@ public sealed class VacationDeclineTests : IDisposable
     [Fact]
     public async Task Offer_again_never_undoes_a_decline()
     {
+        var listed = await Runner().RunAsync(Settings, Ct, scanWhenOff: true);
+        var review = listed.Scan!.Candidates.Single(c => c.Subject == "Review");
         Settings.VacationDecline.Mode = VacationMode.Automatic;
-        var run = await Runner().RunAsync(Settings, Ct);
-        var review = run.Scan!.Candidates.Single(c => c.Subject == "Review");
+        await Runner().RunAsync(Settings, Ct);
         _audit.Entries.Clear();
 
         Assert.False(await Runner().OfferAgainAsync(review, Ct));

@@ -240,7 +240,7 @@ internal sealed partial class VacationDeclineService(
             }
 
             DeclinedToday = await store.CountDeclinedSinceAsync(LocalMidnight(), cancellationToken).ConfigureAwait(false);
-            LogRun(logger, result.Status, result.Mode, result.Scan?.Candidates.Count ?? 0, result.Declined, result.Reported, result.Rejected, result.Failed);
+            LogRun(logger, result.Status, result.Mode, result.Found, result.Declined, result.Reported, result.Rejected, result.Failed);
         }
         catch (Exception ex) when (ex is SqliteException or IOException or OutlookException or InvalidOperationException)
         {
@@ -328,8 +328,8 @@ internal sealed partial class VacationDeclineService(
             root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Vacation helper run: {Status}, mode {Mode}, {Candidates} candidates, {Declined} declined, {Reported} reported, {Rejected} rejected, {Failed} failed")]
-    private static partial void LogRun(ILogger logger, VacationRunStatus status, VacationMode mode, int candidates, int declined, int reported, int rejected, int failed);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Vacation helper run: {Status}, mode {Mode}, {Found} found, {Declined} declined, {Reported} reported, {Rejected} rejected, {Failed} failed")]
+    private static partial void LogRun(ILogger logger, VacationRunStatus status, VacationMode mode, int found, int declined, int reported, int rejected, int failed);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Vacation helper run failed")]
     private static partial void LogRunFailed(ILogger logger, Exception exception);

@@ -87,6 +87,41 @@ public sealed class VacationPageTests : IAsyncDisposable
         after.Dispose();
     }
 
+    [Fact]
+    public async Task Decline_on_the_page_removes_the_invitation_from_the_list()
+    {
+        await _service.StartAsync(Ct);
+        _service.TriggerNow();
+        await WaitAsync(() => _service.LastResult?.Scan is not null);
+        var page = new VacationDeclineViewModel(_settings, _service, _ui, NullLogger.Instance);
+        var row = page.Candidates.Single(c => c.Subject == "Kick-off");
+
+        await row.DeclineCommand.ExecuteAsync(null);
+
+        Assert.Equal("Declined: Kick-off.", page.ResultText);
+        Assert.DoesNotContain(page.Candidates, c => c.Subject == "Kick-off");
+        var after = new VacationDeclineViewModel(_settings, _service, _ui, NullLogger.Instance);
+        Assert.DoesNotContain(after.Candidates, c => c.Subject == "Kick-off");
+        Assert.Contains(after.Candidates, c => c.Subject == "Review");
+        page.Dispose();
+        after.Dispose();
+    }
+
+    [Fact]
+    public async Task After_a_run_in_mode_automatic_declined_invitations_are_not_listed()
+    {
+        _settings.Update(s => s.VacationDecline.Mode = VacationMode.Automatic);
+        await _service.StartAsync(Ct);
+        _service.TriggerNow();
+        await WaitAsync(() => _service.LastResult?.Scan is not null);
+
+        var page = new VacationDeclineViewModel(_settings, _service, _ui, NullLogger.Instance);
+
+        Assert.Equal(2, _service.LastResult!.Declined);
+        Assert.Empty(page.Candidates);
+        page.Dispose();
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _service.StopAsync(CancellationToken.None);
