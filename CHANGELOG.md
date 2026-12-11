@@ -5,6 +5,8 @@ come from the Git tag.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-11
+
 ### Fixed
 - Screenshots in the manual and the README show the vacation page with **Decline** and **Decline all**; the
   footer shows the released version.
@@ -126,7 +128,8 @@ come from the Git tag.
 - `OutlookMcpManager.exe` with tray icon, one instance per user, pipe for the own user only, MCP server and file log.
 - Tray menu "Start with Windows" (HKCU\…\Run) and "Exit".
 
-[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/trosinde/outlook-mcp/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/trosinde/outlook-mcp/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/trosinde/outlook-mcp/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/trosinde/outlook-mcp/compare/v0.4.0...v0.5.0
