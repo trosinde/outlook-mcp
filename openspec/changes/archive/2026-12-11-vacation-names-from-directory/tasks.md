@@ -11,5 +11,5 @@
 ## 3. Docs and close
 
 - [x] 3.1 Manual (placeholder table), CHANGELOG
-- [ ] 3.2 CI green; owner checks with his calendar
-- [ ] 3.3 After the merge: `openspec archive vacation-names-from-directory`
+- [x] 3.2 CI green; owner checks with his calendar
+- [x] 3.3 After the merge: `openspec archive vacation-names-from-directory`
