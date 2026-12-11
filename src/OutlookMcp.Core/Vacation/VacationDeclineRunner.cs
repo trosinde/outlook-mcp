@@ -133,6 +133,26 @@ public sealed class VacationDeclineRunner(
         return result;
     }
 
+    /// <summary>
+    /// "Decline" on the page: declines one listed invitation now, in any mode, with the text the user sees
+    /// (null = template). Counts as approved by the user; refused while Read only is on.
+    /// </summary>
+    public async Task<VacationRunResult> DeclineOneAsync(AppSettings settings, VacationCandidate candidate, string? text, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(candidate);
+        var vacation = settings.VacationDecline;
+        var result = new VacationRunResult(VacationRunStatus.Done, vacation.Mode, null, AdapterState.Ready);
+        if (settings.ReadOnly)
+        {
+            return result with { ErrorCode = ErrorCodes.DeniedByPolicy };
+        }
+
+        var rendered = Render(vacation, candidate).Text;
+        var final = string.IsNullOrWhiteSpace(text) ? rendered : text;
+        return await DeclineAsync(candidate, vacation, final, "manual", Edited(rendered, final), ApprovalSource.User, result, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>The decline text for a candidate, also used for the page preview.</summary>
     public RenderedText Render(VacationDeclineSettings settings, VacationCandidate candidate)
     {

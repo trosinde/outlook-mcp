@@ -293,4 +293,11 @@
   <data name="TrayRestart" xml:space="preserve"><value>Restart</value></data>
   <data name="ApprovalViewInWindow" xml:space="preserve"><value>View in window</value></data>
   <data name="OverviewNoClients" xml:space="preserve"><value>No client connected.</value></data>
+  <data name="VacationDeclineAll" xml:space="preserve"><value>Decline all</value></data>
+  <data name="VacationDeclineHint" xml:space="preserve"><value>Each invitation gets the text shown under “Text”. Decline sends it now – whatever the mode, not in Read only.</value></data>
+  <data name="VacationShowText" xml:space="preserve"><value>Text</value></data>
+  <data name="VacationDeclineOne" xml:space="preserve"><value>Decline</value></data>
+  <data name="CandidateDeclining" xml:space="preserve"><value>Declining …</value></data>
+  <data name="VacationDeclinedOneFormat" xml:space="preserve"><value>Declined: {0}.</value></data>
+  <data name="VacationDeclineFailedFormat" xml:space="preserve"><value>Not declined: {0} ({1}).</value></data>
 </root>

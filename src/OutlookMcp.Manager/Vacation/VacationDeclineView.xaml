@@ -203,20 +203,39 @@
           <TextBlock Text="{x:Static res:Strings.VacationCandidates}" Style="{StaticResource Section}" />
           <Border Style="{StaticResource Card}">
             <StackPanel>
+              <!-- Each invitation with the text it would get; "Decline" sends it now, in any mode (not in Read only). -->
+              <DockPanel Margin="0,0,0,6" Visibility="{Binding HasCandidates, Converter={StaticResource Visible}}">
+                <Button DockPanel.Dock="Right" Content="{res:Text VacationDeclineAll}" Command="{Binding DeclineAllCommand}"
+                        Style="{DynamicResource AccentButtonStyle}" AutomationProperties.AutomationId="DeclineAll" />
+                <TextBlock Text="{res:Text VacationDeclineHint}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,12,0" />
+              </DockPanel>
               <ItemsControl ItemsSource="{Binding Candidates}" AutomationProperties.AutomationId="Candidates">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Grid Margin="0,3">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                      </Grid.ColumnDefinitions>
+                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Padding="0,6">
                       <StackPanel>
-                        <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.7" />
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <StackPanel>
+                            <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.7" />
+                          </StackPanel>
+                          <TextBlock Grid.Column="1" Text="{Binding State}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" Margin="8,0" />
+                          <ToggleButton Grid.Column="2" Content="{res:Text VacationShowText}" IsChecked="{Binding IsExpanded}" Margin="0,0,8,0"
+                                        VerticalAlignment="Center" AutomationProperties.Name="{Binding Subject}" />
+                          <Button Grid.Column="3" Content="{res:Text VacationDeclineOne}" Command="{Binding DeclineCommand}" VerticalAlignment="Center"
+                                  AutomationProperties.AutomationId="DeclineOne" AutomationProperties.Name="{Binding Subject}" />
+                        </Grid>
+                        <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90"
+                                 MaxHeight="240" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0" AutomationProperties.AutomationId="CandidateText"
+                                 Visibility="{Binding IsExpanded, Converter={StaticResource Visible}}" />
                       </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{Binding State}" FontSize="12" Opacity="0.8" VerticalAlignment="Center" Margin="8,0,0,0" />
-                    </Grid>
+                    </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

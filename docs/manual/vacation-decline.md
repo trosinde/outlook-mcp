@@ -65,6 +65,16 @@ it found, for example “Checked at 19:41: 214 appointments read, 2 match a vaca
 says so – check the category or tag of your vacation entries. In mode **Off**, **Check now** still lists the periods
 and invitations it finds, but declines nothing. If Outlook is not ready, the line says why.
 
+**Check now** saves the page first, so it always runs with the mode and rules you see.
+
+### Decline by hand
+
+Every invitation in the list shows the decline it would get: click **Text** to see it and change it for this
+invitation only. **Decline** sends it now, **Decline all** sends all of them, one after the other. This works in every
+mode – also in **Off** or **Report only**, if you want to confirm each decline yourself – and counts as approved by
+you. A declined invitation leaves the list and appears under the last declines. With **Read only** on, both buttons are
+disabled.
+
 ## Decline template
 
 The text comes from a template with placeholders. Click a placeholder below the text box to insert it at the cursor.
