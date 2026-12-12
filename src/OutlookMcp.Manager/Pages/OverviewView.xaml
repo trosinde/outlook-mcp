@@ -73,6 +73,29 @@
         </Border>
       </UniformGrid>
 
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{res:Text OverviewConnect}" Command="{Binding OpenClientsCommand}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+        <TextBlock Text="{res:Text OverviewClients}" Style="{StaticResource Section}" />
+      </DockPanel>
+      <Border Style="{StaticResource Card}">
+        <ItemsControl ItemsSource="{Binding Clients}" Focusable="False" AutomationProperties.AutomationId="Clients">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel Margin="0,4,16,4">
+                <ContentPresenter DockPanel.Dock="Right" Content="{Binding Status}" ContentTemplate="{StaticResource PillTemplate}" VerticalAlignment="Center" />
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Detail}" Style="{StaticResource Hint}" FontSize="12" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
       <TextBlock Text="{res:Text OverviewClientsToday}" Style="{StaticResource Section}" />
       <Border Style="{StaticResource Card}">
         <TextBlock Text="{Binding ClientsToday}" TextWrapping="Wrap" />

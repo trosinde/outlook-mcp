@@ -119,12 +119,14 @@ internal sealed class Fixture : IAsyncDisposable
         var clientDir = Path.Combine(_dir, "profile");
         var clients = new ClientSetupService(new ClientEnvironment(Path.Combine(clientDir, "Roaming"), clientDir, Environment.BridgeExePath));
         clients.WriteClaudeDesktop();
+        clients.WriteVsCode();
+        clients.WriteOpenCode();
         var updates = UpdateService.Create();
         var autostart = new AutostartManager(new MemoryAutostart());
         return new MainViewModel(
             new OverviewViewModel(Health, server, new McpSession(new ToolRegistry()), Approvals, Settings, Audit, _source, clients, Ui, TimeProvider.System, new NoWindowProvider()),
             new AccountsViewModel(Settings, _source, Health),
-            new ClientsViewModel(clients, Environment),
+            new ClientsViewModel(clients, Environment, isInstalled: true),
             new PermissionsViewModel(Settings, new PolicyEngine(() => Settings.Current), Ui),
             new LogViewModel(Audit, TimeProvider.System),
             new VacationDeclineViewModel(Settings, Vacation, Ui, NullLogger.Instance),
