@@ -30,6 +30,41 @@ within 30 seconds after the cause is fixed.
 
 - Check the path in the client configuration: it must point to `OutlookMcp.exe`, not to the Manager.
 - After moving the portable folder, register the client again.
+- Look at the status on the page **MCP clients**, see [Outlook MCP Manager](manager.md#mcp-clients).
+
+### OpenCode: entry on both levels
+
+> ““outlook” is under “mcp” and under “mcp” → “servers” – keep one”
+
+**Cause:** `opencode.json` has the entry `outlook` twice: directly under `mcp` (OpenCode 1.x) and under `mcp` →
+`servers` (OpenCode 2.x). The OpenCode side shows “check”.
+
+**Action:** keep the level of your OpenCode version (`opencode --version`) and delete the other entry, or **Copy
+prompt** and paste it into OpenCode.
+
+### Copilot CLI not found
+
+> “Copilot CLI (“copilot”) not found on PATH – copy the command or write the file.”
+
+**Cause:** the command `copilot` is not on the search path (`PATH`).
+
+**Action:** **Write to config** writes the entry without the CLI; or **Copy command** and run it in a terminal where
+`copilot` works.
+
+### Claude Code not found
+
+> “Claude Code CLI (“claude”) not found. Copy the command and run it in a terminal.”
+
+**Cause:** the command `claude` is not on the search path (`PATH`).
+
+**Action:** **Copy command** and run it in a terminal where `claude` works.
+
+### File faulty
+
+**Cause:** the configuration file of the client is not valid JSON. The yellow box on the side names the line.
+
+**Action:** correct the file, or restore a backup (`<file>.outlook-mcp-backup-<time>` next to it). The Manager does not
+write into a faulty file.
 
 ## The Manager does not start
 

@@ -51,8 +51,9 @@ Windows** off and on, so it points to the new folder too.
 
 The client always starts `OutlookMcp.exe`. It starts the Manager by itself if it is not running.
 
-The easy way: open the Manager (tray icon → **Open manager**), page **MCP clients**, and click **Register** on your
-client. On the first start the window opens there by itself. The manual way:
+The easy way: open the Manager (tray icon → **Open manager**), page **MCP clients**, and use the card of your tool –
+Claude, GitHub Copilot or OpenCode, see [MCP clients](manager.md#mcp-clients). On the first start the window opens
+there by itself. The manual way:
 
 **Claude Code** (path of the setup; for the portable zip use your folder):
 
@@ -60,7 +61,8 @@ client. On the first start the window opens there by itself. The manual way:
 claude mcp add outlook --scope user -- "%LOCALAPPDATA%\OutlookMcp\current\OutlookMcp.exe"
 ```
 
-**Claude Desktop, OpenCode, VS Code** and other clients with a JSON configuration:
+**Claude Desktop** and other clients with the key `mcpServers` (VS Code, Copilot CLI and OpenCode use a slightly
+different entry: copy it from the page **MCP clients**):
 
 ```json
 {

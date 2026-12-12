@@ -13,7 +13,7 @@ updated by the owner.
 |---|---|---|---|---|
 | `Main.dc.html` | 1 · Übersicht | Overview | `Pages/OverviewView.xaml` | done (`add-main-window`) |
 | `Konten.dc.html` | 2 · Konten | Accounts | `Pages/AccountsView.xaml` | done (`add-main-window`) |
-| `Clients.dc.html` | 3 · MCP clients, tool cards (English; same artboard as AzDO MCP, the template of the family) | MCP clients | `Pages/ClientsView.xaml` (banner, no wizard) | planned (`unify-client-setup`) |
+| `Clients.dc.html` | 3 · MCP clients, tool cards (English; same artboard as AzDO MCP, the template of the family) | MCP clients | `Pages/ClientsView.xaml` (banner, no wizard) | done (`unify-client-setup`) |
 | `Tools.dc.html` | 4 · Tools & Rechte | Tools & permissions | `Pages/PermissionsView.xaml` | done (`add-main-window`) |
 | `Protokoll.dc.html` | 5 · Protokoll | Log | `Pages/LogView.xaml` | done (`add-main-window`) |
 | `Einstellungen.dc.html` | 6 · Einstellungen | Settings | `Pages/SettingsView.xaml` | done (`add-main-window`) |
@@ -55,7 +55,7 @@ Checked against `openspec/specs/` and the decisions; the gaps were filled in the
 | Overview: moved folder → hint with "register clients again" (ui) | 10 | ✓ added |
 | Overview: error state "Outlook not reachable" (tray: red) | 10 | ✓ added |
 | Accounts: mail and calendar visibility, default sender, connection test, shared mailboxes hidden (ui, permissions) | 2 | ✓ |
-| MCP clients: Claude Code, Claude Desktop, OpenCode, VS Code; register with backup; restore (ui) | 3 | ✓ |
+| MCP clients: Claude, GitHub Copilot, OpenCode as CLI and Desktop; write with backup; remove (ui, client-setup) | 3 | ✓ replaced 2026-12-12 |
 | First start: settings created, MCP clients page offers Claude Code (deployment) | 9 | ✓ added |
 | Tools & permissions: Allowed / Ask / Blocked per group, read only, timeout, session exceptions (ui, permissions) | 4 | ✓ |
 | Tools & permissions: override **per tool** in every group (permissions) | 4 | ✓ added: expand a group, "differs" badge, ↺ back to the group |

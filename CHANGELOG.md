@@ -5,6 +5,24 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Added
+- MCP clients: GitHub Copilot CLI – write to `~/.copilot/mcp-config.json`, copy the `copilot mcp add` command, setup
+  prompt.
+- MCP clients: OpenCode on Windows in addition to WSL (switch **Windows | WSL**). The format of the file is detected
+  (1.x: under `mcp`, 2.x: under `mcp` → `servers`) and the entry is written on that level; other servers are never
+  moved. “check” when the entry is on both levels.
+- MCP clients: VS Code workspace file (`.vscode/mcp.json`), **Copy path**, and a note that the path of the portable
+  version changes when its folder is moved.
+- Overview: list of all clients with “active”, “set up” or “not set up” and **Connect**.
+
+### Changed
+- MCP clients: three cards – Claude, GitHub Copilot, OpenCode – each with a toggle between CLI and Desktop and a status
+  dot on both halves, the same page as in the other MCP servers. The setup prompt can be read on the page
+  (**Show prompt**), and each side shows a test question instead of the list “Try it”.
+- **Register** is now called **Run** (Claude Code), **Write to config** or **User mcp.json** (VS Code).
+- An entry `outlook` that starts another program no longer counts as set up, and **Remove** leaves it alone.
+- A moved program folder is reported on the Overview only; **Register again** there also covers Copilot CLI and OpenCode.
+
 ## [0.5.6] - 2026-12-11
 
 ### Added

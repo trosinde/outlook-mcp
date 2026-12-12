@@ -67,7 +67,7 @@ Einrichtungsassistenten: beim ersten Start öffnet sich die Seite MCP clients mi
 |---|---|
 | Overview | Zustand von Outlook und Server, verbundene Clients, Aufrufe heute, Fehler in 24 h, offene Freigaben, Hinweise mit Aktion |
 | Accounts | Sichtbarkeit pro Postfach für Mail und Kalender, Standard-Absender, Verbindungstest |
-| MCP clients | Eintragen per Klick mit Sicherungskopie (Claude Code, Claude Desktop, VS Code), Snippet und Prompt für OpenCode |
+| MCP clients | Eine Karte pro Werkzeug (Claude, GitHub Copilot, OpenCode) mit Umschalter CLI/Desktop: Eintragen per Klick mit Sicherungskopie oder per Prompt; OpenCode in WSL nur zum Kopieren |
 | Tools & permissions | Stufe pro Gruppe und Tool, Nur lesen, Timeout, Ausnahmen der Sitzung |
 | Log | Alle Aufrufe mit Filter, Details und CSV-Export |
 | Vacation decline | Ferien-Absage |

@@ -50,8 +50,8 @@ Before each decline in mode **Ask**, a pop-up shows the invitation and lets you 
 
 - **Overview** – Outlook state, connected clients, calls and errors today, open approvals, hints what to do
 - **Accounts** – which mailboxes and calendars the AI may see, and the default sender
-- **MCP clients** – register Claude Code, Claude Desktop or VS Code with one click (with a backup of the client's
-  file), or copy a ready prompt for OpenCode
+- **MCP clients** – one card each for Claude, GitHub Copilot and OpenCode, CLI or Desktop: set up with one click (with
+  a backup of the client's file) or copy a ready prompt, also for OpenCode in WSL
 - **Tools & permissions** – Allowed, Ask or Blocked per group and per tool, Read only, approval timeout
 - **Log** – every call with filters, details and CSV export
 - **Vacation decline** – rules, mode, decline template and the invitations found in your vacation
@@ -59,7 +59,7 @@ Before each decline in mode **Ask**, a pop-up shows the invitation and lets you 
 
 | | |
 |---|---|
-| <img src="docs/assets/feature-clients.png" width="420" alt="Page MCP clients: Claude Code, Claude Desktop, VS Code and OpenCode with their registration state and the buttons Register, Remove and Copy prompt"> | **MCP clients** – register your assistant with one click. A backup of the client's file is made first; other entries stay as they are. |
+| <img src="docs/assets/feature-clients.png" width="420" alt="Page MCP clients: one card each for Claude, GitHub Copilot and OpenCode with a toggle between CLI and Desktop, status, entry and setup prompt"> | **MCP clients** – register your assistant with one click. A backup of the client's file is made first; other entries stay as they are. |
 | <img src="docs/assets/feature-permissions.png" width="420" alt="Page Tools &amp; permissions: groups with Allowed, Ask or Blocked, one group expanded with its single tools, Read only and the approval timeout"> | **Tools & permissions** – Allowed, Ask or Blocked per group, a single tool differently where you need it. |
 
 ### Always in sight
@@ -92,8 +92,8 @@ More examples:
    [newest release](https://github.com/trosinde/outlook-mcp/releases/latest) and start it with a double-click. No
    admin prompt appears; the Manager then starts in the notification area of the taskbar.
 2. **Start classic Outlook** – the new Outlook has no interface for other programs.
-3. **Connect your assistant** – on the first start the Manager opens the page **MCP clients**: click **Register**
-   for Claude Code, Claude Desktop or VS Code. Or by hand, for example Claude Code:
+3. **Connect your assistant** – on the first start the Manager opens the page **MCP clients**: click **Run**
+   for Claude Code or **Write to config** for Claude Desktop, Copilot CLI and OpenCode. Or by hand, for example Claude Code:
 
    ```powershell
    claude mcp add outlook --scope user -- "%LOCALAPPDATA%\OutlookMcp\current\OutlookMcp.exe"
