@@ -23,6 +23,8 @@ product name, server name, program path, secrets and test question are those of 
 - **Overview** lists all clients with "active", "set up" or "not set up" and the link "Connect".
 - **Remove** and the welcome banner stay; the banner is a card above the tool cards.
 
+Owner approval 2026-12-12, including the deviations in `design.md`; archive in the same pull request.
+
 ## Capabilities
 
 ### New Capabilities
