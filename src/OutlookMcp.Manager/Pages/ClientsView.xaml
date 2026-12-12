@@ -125,20 +125,60 @@
                 <StackPanel>
                   <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="16,10">
                     <DockPanel>
-                      <!-- Content directly in the button: the Fluent toggle template ignores ContentTemplate. -->
+                      <!-- Content directly in the button: the Fluent toggle template ignores ContentTemplate. It also does not pass its text colour on, hence the triggers. -->
                       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <RadioButton Style="{DynamicResource {x:Type ToggleButton}}" IsChecked="{Binding IsCli, Mode=TwoWay}"
                                      AutomationProperties.Name="{Binding Cli.Name}" AutomationProperties.HelpText="{Binding Cli.Status.Text}">
                           <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding Cli.Status.Tone, Converter={StaticResource ToneBrush}}" />
-                            <TextBlock Text="{Binding Cli.Name}" VerticalAlignment="Center" />
+                            <Ellipse Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding Cli.Status.Tone, Converter={StaticResource ToneBrush}}">
+                              <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                  <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCli}" Value="True">
+                                      <Setter Property="Stroke" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    </DataTrigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding Cli.Name}" VerticalAlignment="Center">
+                              <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                  <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCli}" Value="True">
+                                      <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    </DataTrigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </TextBlock.Style>
+                            </TextBlock>
                           </StackPanel>
                         </RadioButton>
                         <RadioButton Style="{DynamicResource {x:Type ToggleButton}}" IsChecked="{Binding IsDesktop, Mode=TwoWay}"
                                      AutomationProperties.Name="{Binding Desktop.Name}" AutomationProperties.HelpText="{Binding Desktop.Status.Text}">
                           <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding Desktop.Status.Tone, Converter={StaticResource ToneBrush}}" />
-                            <TextBlock Text="{Binding Desktop.Name}" VerticalAlignment="Center" />
+                            <Ellipse Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding Desktop.Status.Tone, Converter={StaticResource ToneBrush}}">
+                              <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                  <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDesktop}" Value="True">
+                                      <Setter Property="Stroke" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    </DataTrigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding Desktop.Name}" VerticalAlignment="Center">
+                              <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                  <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDesktop}" Value="True">
+                                      <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    </DataTrigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </TextBlock.Style>
+                            </TextBlock>
                           </StackPanel>
                         </RadioButton>
                       </StackPanel>
