@@ -219,9 +219,9 @@ public sealed class ClientSetupFamilyTests : IDisposable
     public void Written_files_contain_no_secret()
     {
         var s = Setup();
-        foreach (var path in new[] { s.WriteClaudeDesktop().Path, s.WriteCopilotCli().Path, s.WriteVsCode().Path, s.WriteOpenCode().Path })
+        string[] paths = [s.WriteClaudeDesktop().Path, s.WriteCopilotCli().Path, s.WriteVsCode().Path, s.WriteOpenCode().Path];
+        foreach (var text in paths.Select(File.ReadAllText))
         {
-            var text = File.ReadAllText(path);
             Assert.DoesNotContain("@", text, StringComparison.Ordinal);
             Assert.DoesNotContain("http", text, StringComparison.Ordinal);
             Assert.DoesNotContain("env", text, StringComparison.Ordinal);

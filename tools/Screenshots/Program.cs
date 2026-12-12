@@ -111,7 +111,7 @@ internal static partial class Program
             }
 
             await SettleAsync();
-            shots[key] = await RenderDetachedAsync(window, key switch { PageKey.Log => 1400, PageKey.Vacation => 1240, _ => 1120 }, key switch { PageKey.Vacation => 1200, PageKey.Clients => 1260, PageKey.Overview => 800, _ => 760 }, Path.Combine(images, file));
+            shots[key] = await RenderDetachedAsync(window, key switch { PageKey.Log => 1400, PageKey.Vacation => 1240, _ => 1120 }, key switch { PageKey.Vacation => 1200, PageKey.Clients => 1320, PageKey.Overview => 800, _ => 760 }, Path.Combine(images, file));
         }
 
         window.AllowClose = true;
@@ -148,7 +148,7 @@ internal static partial class Program
             (Framed(popupShot, "Vacation decline"), 1220, 400)), Path.Combine(assets, "hero.png"));
         Save(Compose(560, 460, (Framed(dialogShot, "Approval required"), 40, 40)), Path.Combine(assets, "feature-approval.png"));
         Save(Compose(1300, 1160, (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30)), Path.Combine(assets, "feature-vacation.png"));
-        Save(Compose(1180, 1320, (Framed(shots[PageKey.Clients], "Outlook MCP Manager – MCP clients"), 30, 30)), Path.Combine(assets, "feature-clients.png"));
+        Save(Compose(1180, 1380, (Framed(shots[PageKey.Clients], "Outlook MCP Manager – MCP clients"), 30, 30)), Path.Combine(assets, "feature-clients.png"));
         Save(Compose(1180, 820, (Framed(shots[PageKey.Permissions], "Outlook MCP Manager – Tools & permissions"), 30, 30)), Path.Combine(assets, "feature-permissions.png"));
         Save(Compose(620, 560, (Framed(popupShot, "Vacation decline"), 30, 30)), Path.Combine(assets, "feature-ask.png"));
         Save(Compose(360, 440, (Shadowed(trayShot), 30, 30)), Path.Combine(assets, "feature-tray.png"));
