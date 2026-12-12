@@ -5,19 +5,21 @@ copied on 2026-12-10 after the completeness check below was filled in the canvas
 layout in `canvas.json`). Names, addresses and numbers in
 square brackets are placeholders. The artboards keep their **German** texts; since decision 0018 the application is
 English only, so the English labels below are authoritative. The canvas stays the source of truth (CLAUDE.md); a
-change to it comes in as an OpenSpec change and is copied here again.
+change to it comes in as an OpenSpec change and is copied here again. Exception: artboard 3 was replaced here first
+(change `unify-client-setup`, 2026-12-12), from `ClientsTools.dc.html` of trosinde/AzDO-mcp; the canvas still has to be
+updated by the owner.
 
 | Artboard | Content | English page / element | Planned WPF view | State |
 |---|---|---|---|---|
 | `Main.dc.html` | 1 · Übersicht | Overview | `Pages/OverviewView.xaml` | done (`add-main-window`) |
 | `Konten.dc.html` | 2 · Konten | Accounts | `Pages/AccountsView.xaml` | done (`add-main-window`) |
-| `Clients.dc.html` | 3 · MCP-Clients | MCP clients | `Pages/ClientsView.xaml` (banner, no wizard) | done (`add-main-window`) |
+| `Clients.dc.html` | 3 · MCP clients, tool cards (English; same artboard as AzDO MCP, the template of the family) | MCP clients | `Pages/ClientsView.xaml` (banner, no wizard) | planned (`unify-client-setup`) |
 | `Tools.dc.html` | 4 · Tools & Rechte | Tools & permissions | `Pages/PermissionsView.xaml` | done (`add-main-window`) |
 | `Protokoll.dc.html` | 5 · Protokoll | Log | `Pages/LogView.xaml` | done (`add-main-window`) |
 | `Einstellungen.dc.html` | 6 · Einstellungen | Settings | `Pages/SettingsView.xaml` | done (`add-main-window`) |
 | `Tray.dc.html` | 7 · Tray-Menü | Tray menu and icon | `Tray/TrayMenuWindow.xaml` | done |
 | `Freigabe.dc.html` | 8 · Freigabe-Dialog mit Toast | Approval dialog and toast | `Approvals/ApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (M3; "View in window" with the whole text in `add-main-window`) |
-| `Erststart.dc.html` | 9 · Erster Start | MCP clients page on first start (welcome banner, "Register Claude Code") | `Pages/ClientsView.xaml` (banner, no wizard) | done (`add-main-window`) |
+| `Erststart.dc.html` | 9 · Erster Start | MCP clients page on first start (welcome banner, "Register Claude Code"). Only the banner is current; it sits above the tool cards of artboard 3 | `Pages/ClientsView.xaml` (banner, no wizard) | done (`add-main-window`) |
 | `Zustaende.dc.html` | 10 · Übersicht: Störung und Hinweise | Overview with "Outlook not reachable", "New Outlook detected", "Program folder moved → Register clients again" | `Pages/OverviewView.xaml` | done (`add-main-window`) |
 | `Ferien.dc.html` | 11 · Ferien-Absage | Page "Vacation decline" (mode, rules, template, periods, candidates) | `Vacation/VacationDeclineView.xaml` (page of the main window); section "Rejected by you" with **Offer again** added by `reset-rejected-declines`, not in the canvas | done |
 | `FerienFreigabe.dc.html` | 12 · Ferien-Absage: Freigabe | Approval pop-up with editable decline text, toast | `Approvals/VacationApprovalWindow.xaml`, `Approvals/ToastNotifier.cs` | done (`add-vacation-decline`) |
