@@ -5,6 +5,8 @@ come from the Git tag.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-12
+
 ### Added
 - MCP clients: GitHub Copilot CLI – write to `~/.copilot/mcp-config.json`, copy the `copilot mcp add` command, setup
   prompt.
@@ -177,7 +179,8 @@ come from the Git tag.
 - `OutlookMcpManager.exe` with tray icon, one instance per user, pipe for the own user only, MCP server and file log.
 - Tray menu "Start with Windows" (HKCU\…\Run) and "Exit".
 
-[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.5.6...HEAD
+[Unreleased]: https://github.com/trosinde/outlook-mcp/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/trosinde/outlook-mcp/compare/v0.5.6...v0.6.0
 [0.5.6]: https://github.com/trosinde/outlook-mcp/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/trosinde/outlook-mcp/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/trosinde/outlook-mcp/compare/v0.5.3...v0.5.4

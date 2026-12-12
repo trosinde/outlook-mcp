@@ -20,6 +20,6 @@
 ## 4. Docs and close
 
 - [x] 4.1 Manual `manager.md` and `troubleshooting.md`, README, CHANGELOG, UI proposal README
-- [ ] 4.2 Build, all tests, licences and `openspec validate --all --strict` green
-- [ ] 4.3 Screenshots rendered by `screenshots.yml` and committed
+- [x] 4.2 Build, all tests, licences and `openspec validate --all --strict` green
+- [x] 4.3 Screenshots rendered by `screenshots.yml` and committed
 - [ ] 4.4 Try Copilot CLI and OpenCode 1.x/2.x on a real machine (owner)
