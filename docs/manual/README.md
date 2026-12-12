@@ -1,8 +1,8 @@
 # Outlook MCP Server – Manual
 
 For users of the Outlook MCP Server (`OutlookMcp.exe`) and the tray app **Outlook MCP Manager**
-(`OutlookMcpManager.exe`). It gives MCP clients such as Claude Code, Claude Desktop, OpenCode and VS Code controlled
-access to classic Outlook on your own computer: mails, categories and calendar. No administrator rights, no cloud
+(`OutlookMcpManager.exe`). It gives MCP clients such as Claude Code, Claude Desktop, GitHub Copilot CLI, VS Code and
+OpenCode controlled access to classic Outlook on your own computer: mails, categories and calendar. No administrator rights, no cloud
 service, nothing leaves your computer except what your MCP client sends to its AI.
 
 | Chapter | Contents |

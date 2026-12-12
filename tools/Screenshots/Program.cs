@@ -30,8 +30,8 @@ internal static partial class Program
     public static int Main(string[] args)
     {
         var root = Path.GetFullPath(args.Length > 0 ? args[0] : ".");
-        var images = Path.Combine(root, "docs", "manual", "images");
-        var assets = Path.Combine(root, "docs", "assets");
+        var images = Path.Join(root, "docs", "manual", "images");
+        var assets = Path.Join(root, "docs", "assets");
         if (!Directory.Exists(images) || !Directory.Exists(assets))
         {
             Console.Error.WriteLine($"docs/manual/images or docs/assets not found below {root}.");
@@ -111,7 +111,7 @@ internal static partial class Program
             }
 
             await SettleAsync();
-            shots[key] = await RenderDetachedAsync(window, key switch { PageKey.Log => 1400, PageKey.Vacation => 1240, _ => 1120 }, key == PageKey.Vacation ? 1200 : 760, Path.Combine(images, file));
+            shots[key] = await RenderDetachedAsync(window, key switch { PageKey.Log => 1400, PageKey.Vacation => 1240, _ => 1120 }, key switch { PageKey.Vacation => 1200, PageKey.Clients => 1320, PageKey.Overview => 800, _ => 760 }, Path.Join(images, file));
         }
 
         window.AllowClose = true;
@@ -124,7 +124,7 @@ internal static partial class Program
         var prompt = new VacationPrompt(Guid.NewGuid(), candidate, text, DateTimeOffset.UtcNow.AddSeconds(107));
         var popup = VacationApprovalWindow.Open(new VacationApprovalViewModel(prompt, fx.Approvals, TimeProvider.System, ui));
         await SettleAsync();
-        var popupShot = await RenderDetachedAsync(popup, 560, null, Path.Combine(images, "vacation-approval.png"));
+        var popupShot = await RenderDetachedAsync(popup, 560, null, Path.Join(images, "vacation-approval.png"));
         popup.CloseQuietly();
 
         // Approval dialog of an MCP tool.
@@ -132,26 +132,26 @@ internal static partial class Program
             "Angebot Projekt X", "Hallo Max, anbei das Angebot für Projekt X wie besprochen …", DateTimeOffset.UtcNow.AddSeconds(107));
         var dialog = ApprovalWindow.Open(new ApprovalViewModel(request, fx.Approvals, TimeProvider.System, ui));
         await SettleAsync();
-        var dialogShot = await RenderDetachedAsync(dialog, 480, null, Path.Combine(images, "approval.png"));
+        var dialogShot = await RenderDetachedAsync(dialog, 480, null, Path.Join(images, "approval.png"));
         dialog.CloseQuietly();
 
         // Tray menu: the real TrayMenuWindow with placeholder data.
         var tray = fx.Tray();
         var menuWindow = new TrayMenuWindow { DataContext = tray };
         await SettleAsync();
-        var trayShot = await RenderDetachedAsync(menuWindow, 340, null, Path.Combine(images, "tray.png"));
+        var trayShot = await RenderDetachedAsync(menuWindow, 340, null, Path.Join(images, "tray.png"));
         menuWindow.Close();
 
         // README pictures (docs/assets): the same views on a light background, as in the other MCP servers.
         Save(Compose(1820, 1000,
             (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30),
-            (Framed(popupShot, "Vacation decline"), 1220, 400)), Path.Combine(assets, "hero.png"));
-        Save(Compose(560, 460, (Framed(dialogShot, "Approval required"), 40, 40)), Path.Combine(assets, "feature-approval.png"));
-        Save(Compose(1300, 1160, (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30)), Path.Combine(assets, "feature-vacation.png"));
-        Save(Compose(1180, 820, (Framed(shots[PageKey.Clients], "Outlook MCP Manager – MCP clients"), 30, 30)), Path.Combine(assets, "feature-clients.png"));
-        Save(Compose(1180, 820, (Framed(shots[PageKey.Permissions], "Outlook MCP Manager – Tools & permissions"), 30, 30)), Path.Combine(assets, "feature-permissions.png"));
-        Save(Compose(620, 560, (Framed(popupShot, "Vacation decline"), 30, 30)), Path.Combine(assets, "feature-ask.png"));
-        Save(Compose(360, 440, (Shadowed(trayShot), 30, 30)), Path.Combine(assets, "feature-tray.png"));
+            (Framed(popupShot, "Vacation decline"), 1220, 400)), Path.Join(assets, "hero.png"));
+        Save(Compose(560, 460, (Framed(dialogShot, "Approval required"), 40, 40)), Path.Join(assets, "feature-approval.png"));
+        Save(Compose(1300, 1160, (Framed(pageShot, "Outlook MCP Manager – Vacation decline"), 30, 30)), Path.Join(assets, "feature-vacation.png"));
+        Save(Compose(1180, 1420, (Framed(shots[PageKey.Clients], "Outlook MCP Manager – MCP clients"), 30, 30)), Path.Join(assets, "feature-clients.png"));
+        Save(Compose(1180, 820, (Framed(shots[PageKey.Permissions], "Outlook MCP Manager – Tools & permissions"), 30, 30)), Path.Join(assets, "feature-permissions.png"));
+        Save(Compose(620, 560, (Framed(popupShot, "Vacation decline"), 30, 30)), Path.Join(assets, "feature-ask.png"));
+        Save(Compose(360, 440, (Shadowed(trayShot), 30, 30)), Path.Join(assets, "feature-tray.png"));
     }
 
     /// <summary>A rendered view inside a simple window frame with a title bar and a shadow.</summary>

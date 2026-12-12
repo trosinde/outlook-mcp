@@ -87,10 +87,13 @@ public sealed class ClientSetupTests : IDisposable
     }
 
     [Fact]
-    public void OpenCode_is_never_detected()
+    public void OpenCode_in_WSL_is_never_detected()
     {
         Assert.False(Setup().Detect(ClientKind.OpenCodeWsl).IsConfigured);
-        Assert.Equal(4, Setup().DetectAll().Count);
+        Assert.Null(Setup().RemoveEntry(ClientKind.OpenCodeWsl));
+        Assert.Equal(
+            [ClientKind.ClaudeCode, ClientKind.ClaudeDesktop, ClientKind.CopilotCli, ClientKind.VsCode, ClientKind.OpenCode],
+            Setup().DetectAll().Select(s => s.Kind));
     }
 
     [Fact]
@@ -101,7 +104,7 @@ public sealed class ClientSetupTests : IDisposable
         {
             Assert.Contains("outlook", setup.Snippet(kind), StringComparison.Ordinal);
             Assert.Contains("outlook", setup.Prompt(kind), StringComparison.Ordinal);
-            Assert.StartsWith("Paste into ", ClientSetupService.PromptTarget(kind), StringComparison.Ordinal);
+            Assert.NotEmpty(ClientSetupService.PromptTarget(kind));
         }
 
         Assert.Equal($"claude mcp add --scope user outlook -- \"{Exe}\"", setup.ClaudeCodeCommand);
@@ -115,7 +118,8 @@ public sealed class ClientSetupTests : IDisposable
 
     [Theory]
     [InlineData(ClientKind.ClaudeCode, "claude-code")]
-    [InlineData(ClientKind.OpenCodeWsl, "opencode")]
+    [InlineData(ClientKind.OpenCode, "opencode")]
+    [InlineData(ClientKind.CopilotCli, "github-copilot-cli")]
     [InlineData(ClientKind.ClaudeDesktop, "claude-ai")]
     [InlineData(ClientKind.VsCode, "Visual Studio Code")]
     public void Handshake_names_match_their_client(ClientKind kind, string name)

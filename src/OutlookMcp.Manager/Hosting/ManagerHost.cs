@@ -85,7 +85,10 @@ internal static class ManagerHost
 
         builder.Services.AddSingleton<OverviewViewModel>();
         builder.Services.AddSingleton<AccountsViewModel>();
-        builder.Services.AddSingleton<ClientsViewModel>();
+        builder.Services.AddSingleton(sp => new ClientsViewModel(
+            sp.GetRequiredService<ClientSetupService>(),
+            environment,
+            sp.GetRequiredService<UpdateService>().IsInstalled));
         builder.Services.AddSingleton<PermissionsViewModel>();
         builder.Services.AddSingleton<LogViewModel>();
         builder.Services.AddSingleton(sp => new VacationDeclineViewModel(

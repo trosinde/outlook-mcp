@@ -22,6 +22,9 @@ internal sealed record OverviewHint(string Text, TrayTone Tone, string? ActionTe
     public bool HasAction => Action is not null;
 }
 
+/// <summary>One client in the list "Clients": active, set up or not set up.</summary>
+internal sealed record OverviewClient(ClientKind Kind, string Name, string Detail, TrayPill Status);
+
 /// <summary>Page Overview (artboard 1 and 10): status, key figures, clients seen today and hints.</summary>
 internal sealed partial class OverviewViewModel : ObservableObject, IPage
 {
@@ -103,6 +106,9 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
 
     public ObservableCollection<OverviewHint> Hints { get; } = [];
 
+    /// <summary>Every client of the page MCP clients, whether set up or not.</summary>
+    public ObservableCollection<OverviewClient> Clients { get; } = [];
+
     public void OnShown()
     {
         RefreshLive();
@@ -179,7 +185,14 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
             Hints.Add(new OverviewHint(Strings.Health(s), TrayTone.Error));
         }
 
-        var moved = _clients.DetectAll().Where(c => c.PointsElsewhere(_clients.ExePath)).ToList();
+        var states = _clients.DetectAll();
+        Clients.Clear();
+        foreach (var client in states)
+        {
+            Clients.Add(RowOf(client, _session.ActiveClients));
+        }
+
+        var moved = states.Where(c => c.PointsElsewhere(_clients.ExePath)).ToList();
         if (moved.Count > 0)
         {
             Hints.Add(new OverviewHint(
@@ -203,6 +216,13 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
         }
     }
 
+    internal static OverviewClient RowOf(ClientState client, IReadOnlyList<string> connected) =>
+        connected.Any(name => ClientSetupService.Matches(client.Kind, name))
+            ? new(client.Kind, client.Name, Strings.Text("OverviewClientConnected"), new TrayPill(Strings.Text("OverviewClientActive"), TrayTone.Ok))
+            : client.IsConfigured
+                ? new(client.Kind, client.Name, Strings.Text("OverviewClientIdle"), new TrayPill(Strings.Text("ClientStatusSetUp"), TrayTone.Ok))
+                : new(client.Kind, client.Name, Strings.Text("ClientStatusNotSetUp"), new TrayPill(Strings.Text("ClientStatusNotSetUp"), TrayTone.Neutral));
+
     /// <summary>Writes every entry that points to another folder again (ui spec: moved folder).</summary>
     [RelayCommand]
     private async Task RegisterAgainAsync()
@@ -215,6 +235,12 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
                 {
                     case ClientKind.ClaudeDesktop:
                         _clients.WriteClaudeDesktop();
+                        break;
+                    case ClientKind.CopilotCli:
+                        _clients.WriteCopilotCli();
+                        break;
+                    case ClientKind.OpenCode:
+                        _clients.WriteOpenCode();
                         break;
                     case ClientKind.VsCode:
                         _clients.WriteVsCode();
@@ -234,6 +260,9 @@ internal sealed partial class OverviewViewModel : ObservableObject, IPage
 
         BuildHints();
     }
+
+    [RelayCommand]
+    private void OpenClients() => _window.Value.Show(PageKey.Clients);
 
     [RelayCommand]
     private void OpenPermissions() => _window.Value.Show(PageKey.Permissions);

@@ -28,7 +28,8 @@ trosinde/SonarQube-mcp, trosinde/polarion-mcp (OpenSpec change `align-with-mcp-f
 ## Way of working
 - Every change starts as an OpenSpec change under `openspec/changes/<name>/` (proposal, design, tasks, spec deltas).
 - Code only after the owner approved the change. Then feature branch, pull request, stop.
-- Before every PR: `openspec validate --all --strict`. After the merge: `openspec archive <change>`.
+- Before every PR: `openspec validate --all --strict`. `openspec archive <change>` is the last commit of the same PR,
+  once CI is green; owner tasks that are still open stay unticked and are named in the PR.
 - Everything in Core: test first, then the implementation.
 - Decide open points of the specification and record them in `docs/decisions/NNNN-<title>.md`.
 - No secrets, no `bin/`, `obj/`, `publish/`, `artifacts/` in the repository.

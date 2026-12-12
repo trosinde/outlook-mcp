@@ -188,32 +188,61 @@
   <data name="AccountKind_DataFile" xml:space="preserve"><value>Data file (read only)</value></data>
   <data name="AccountKind_Shared" xml:space="preserve"><value>Shared mailbox</value></data>
   <data name="AccountKind_Other" xml:space="preserve"><value>Other</value></data>
-  <data name="ClientsIntro" xml:space="preserve"><value>Register the server in your AI clients. Every change makes a backup copy of the client's file first and changes only the entry “outlook”.</value></data>
+  <data name="ClientsTitle" xml:space="preserve"><value>Connect MCP clients</value></data>
+  <data name="ClientsIntroStarts" xml:space="preserve"><value>Each client starts</value></data>
+  <data name="ClientsIntro" xml:space="preserve"><value>itself. Pick CLI or Desktop per tool and copy the setup prompt into it – the tool adds the server to its own configuration. Account data and mail addresses stay in your user profile, never in a client configuration.</value></data>
   <data name="ClientsWelcomeTitle" xml:space="preserve"><value>Welcome to Outlook MCP Manager</value></data>
   <data name="ClientsWelcomeText" xml:space="preserve"><value>Settings are created and classic Outlook is checked. One step is left: register the server in your AI client. Start with Claude Code, or use one of the cards below.</value></data>
   <data name="ClientsRegisterClaudeCode" xml:space="preserve"><value>Register Claude Code</value></data>
   <data name="ClientsLater" xml:space="preserve"><value>Later</value></data>
-  <data name="ClientsProgram" xml:space="preserve"><value>Program the clients start:</value></data>
-  <data name="ClientsRegister" xml:space="preserve"><value>Register</value></data>
+  <data name="ClientsProgram" xml:space="preserve"><value>Program</value></data>
+  <data name="ClientsPathNote" xml:space="preserve"><value>The path stays the same after updates. Every change makes a backup of the client file first.</value></data>
+  <data name="ClientsPathNotePortable" xml:space="preserve"><value>Portable: the path changes when the folder is moved – then add the server again. Every change makes a backup of the client file first.</value></data>
+  <data name="ClientsCopyPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="ClientsBadgeCli" xml:space="preserve"><value>CLI</value></data>
+  <data name="ClientsBadgeDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="ClientsRunsIn" xml:space="preserve"><value>OpenCode runs in</value></data>
+  <data name="ClientsRunsInWindows" xml:space="preserve"><value>OpenCode runs in Windows</value></data>
+  <data name="ClientsRunsInWsl" xml:space="preserve"><value>OpenCode runs in WSL</value></data>
+  <data name="ClientsEntry" xml:space="preserve"><value>Entry</value></data>
+  <data name="ClientsLocationClaudeCode" xml:space="preserve"><value>User scope · registered with the claude command line</value></data>
+  <data name="ClientsLocationWslFormat" xml:space="preserve"><value>{0} (in WSL) · the Manager cannot write into WSL</value></data>
+  <data name="ClientsOpenCodeDesktop" xml:space="preserve"><value>No config of its own: uses the configuration of the OpenCode server it connects to (Windows or WSL).</value></data>
+  <data name="ClientsRun" xml:space="preserve"><value>Run</value></data>
+  <data name="ClientsCopyCommand" xml:space="preserve"><value>Copy command</value></data>
+  <data name="ClientsWrite" xml:space="preserve"><value>Write to config</value></data>
+  <data name="ClientsWriteUser" xml:space="preserve"><value>User mcp.json</value></data>
+  <data name="ClientsWriteWorkspace" xml:space="preserve"><value>Workspace .vscode/mcp.json …</value></data>
+  <data name="ClientsPickWorkspace" xml:space="preserve"><value>Choose workspace folder</value></data>
+  <data name="ClientsCopyJson" xml:space="preserve"><value>Copy JSON</value></data>
+  <data name="ClientsCopyConfigPath" xml:space="preserve"><value>Copy config path</value></data>
   <data name="ClientsRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="ClientsSetupPrompt" xml:space="preserve"><value>Setup prompt</value></data>
+  <data name="ClientsShowPrompt" xml:space="preserve"><value>Show prompt</value></data>
+  <data name="ClientsHidePrompt" xml:space="preserve"><value>Hide prompt</value></data>
   <data name="ClientsCopyPrompt" xml:space="preserve"><value>Copy prompt</value></data>
-  <data name="ClientsCopySnippet" xml:space="preserve"><value>Copy</value></data>
-  <data name="ClientsTryIt" xml:space="preserve"><value>Try it – ask your client for example:</value></data>
   <data name="ClientsCopied" xml:space="preserve"><value>Copied to the clipboard.</value></data>
-  <data name="ClientsRegisteredClaudeCode" xml:space="preserve"><value>Registered in Claude Code (user scope). Start a new Claude Code session; /mcp shows “outlook”.</value></data>
-  <data name="ClientsWrittenFormat" xml:space="preserve"><value>{0}: entry written to {1}. Restart the client.</value></data>
-  <data name="ClientsWrittenBackupFormat" xml:space="preserve"><value>{0}: entry written to {1}, backup {2}. Restart the client.</value></data>
-  <data name="ClientsRemovedFormat" xml:space="preserve"><value>{0}: entry removed (backup {1}).</value></data>
+  <data name="ClientsAddedClaudeCode" xml:space="preserve"><value>Added to Claude Code (user scope). Start a new Claude Code session; /mcp shows “outlook”.</value></data>
+  <data name="ClientsAddedFormat" xml:space="preserve"><value>Added to {0}. Restart the client so it loads the server.</value></data>
+  <data name="ClientsAddedBackupFormat" xml:space="preserve"><value>Added to {0}. Backup: {1}. Restart the client so it loads the server.</value></data>
+  <data name="ClientsNotAddedFormat" xml:space="preserve"><value>Not added. {0}</value></data>
+  <data name="ClientsFileUnchangedFormat" xml:space="preserve"><value>The file was not changed. {0}</value></data>
+  <data name="ClientsRemovedClaudeCode" xml:space="preserve"><value>Removed from Claude Code (user scope).</value></data>
+  <data name="ClientsRemovedFormat" xml:space="preserve"><value>Removed from {0}. Backup: {1}. Restart the client.</value></data>
+  <data name="ClientsNotRemovedFormat" xml:space="preserve"><value>Not removed. {0}</value></data>
   <data name="ClientsFailedFormat" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="ClientStatusRegistered" xml:space="preserve"><value>Registered</value></data>
-  <data name="ClientStatusNotRegistered" xml:space="preserve"><value>Not registered</value></data>
-  <data name="ClientStatusMoved" xml:space="preserve"><value>Old folder</value></data>
-  <data name="ClientStatusManual" xml:space="preserve"><value>Set up in WSL</value></data>
-  <data name="ClientStatusProblemFormat" xml:space="preserve"><value>File unreadable: {0}</value></data>
-  <data name="ClientDescription_ClaudeCode" xml:space="preserve"><value>Registered with the claude command line in your user scope.</value></data>
-  <data name="ClientDescription_ClaudeDesktop" xml:space="preserve"><value>Entry in claude_desktop_config.json. Restart Claude Desktop afterwards.</value></data>
-  <data name="ClientDescription_VsCode" xml:space="preserve"><value>Entry in your VS Code user mcp.json, used by GitHub Copilot in agent mode.</value></data>
-  <data name="ClientDescription_OpenCodeWsl" xml:space="preserve"><value>OpenCode runs in WSL; its file cannot be written from Windows. Copy the snippet or the prompt.</value></data>
+  <data name="ClientStatusSetUp" xml:space="preserve"><value>set up</value></data>
+  <data name="ClientStatusSetUpFormat" xml:space="preserve"><value>set up · {0}</value></data>
+  <data name="ClientStatusNotSetUp" xml:space="preserve"><value>not set up</value></data>
+  <data name="ClientStatusCheck" xml:space="preserve"><value>check</value></data>
+  <data name="ClientStatusFaulty" xml:space="preserve"><value>File faulty</value></data>
+  <data name="ClientStatusCopy" xml:space="preserve"><value>copy to set up</value></data>
+  <data name="ClientStatusOpenCodeDesktop" xml:space="preserve"><value>uses OpenCode config</value></data>
+  <data name="OverviewClients" xml:space="preserve"><value>Clients</value></data>
+  <data name="OverviewConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="OverviewClientActive" xml:space="preserve"><value>active</value></data>
+  <data name="OverviewClientConnected" xml:space="preserve"><value>connected</value></data>
+  <data name="OverviewClientIdle" xml:space="preserve"><value>set up · not connected</value></data>
   <data name="PermissionsIntro" xml:space="preserve"><value>Allowed runs at once, Ask shows a dialog and a toast, Blocked hides the tool from the clients. Changes apply immediately.</value></data>
   <data name="PermissionsReadOnly" xml:space="preserve"><value>Read only</value></data>
   <data name="PermissionsReadOnlyHint" xml:space="preserve"><value>Blocks every tool that changes something, whatever its level. The vacation helper then only reports.</value></data>
