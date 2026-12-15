@@ -95,7 +95,7 @@ internal sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanInstallUpdate))]
-    private Task InstallUpdateAsync() => Updates.ApplyAsync();
+    private Task InstallUpdateAsync() => Updates.ConfirmAndApplyAsync();
 
     private bool CanInstallUpdate() => Updates.CanApply;
 }

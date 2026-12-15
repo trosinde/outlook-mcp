@@ -145,6 +145,10 @@
   <data name="Open" xml:space="preserve"><value>Open</value></data>
   <data name="SavedMessage" xml:space="preserve"><value>Saved.</value></data>
   <data name="UpdatePortable" xml:space="preserve"><value>Updates: portable version – download new versions from GitHub</value></data>
+  <data name="UpdateConfirmTitle" xml:space="preserve"><value>Update available</value></data>
+  <data name="UpdateConfirmFormat" xml:space="preserve"><value>Outlook MCP {0} is available (installed: {1}).
+
+Update now? Running server instances are stopped and the Manager restarts in the tray. Your AI clients start the server again on their next call.</value></data>
   <data name="UpdateChecking" xml:space="preserve"><value>Updates: checking …</value></data>
   <data name="UpdateUpToDate" xml:space="preserve"><value>Updates: up to date</value></data>
   <data name="UpdateAvailableFormat" xml:space="preserve"><value>Update available ({0})</value></data>
