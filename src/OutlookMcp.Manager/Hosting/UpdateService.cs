@@ -1,5 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Hosting;
+using System.Windows;
+using OutlookMcp.Core.Hosting;
+using OutlookMcp.Core.Updates;
 using OutlookMcp.Manager.Resources;
 using Velopack;
 using Velopack.Sources;
@@ -38,7 +41,7 @@ internal sealed partial class UpdateService : ObservableObject
     {
         try
         {
-            var manager = new UpdateManager(new GithubSource("https://github.com/trosinde/outlook-mcp", null, false));
+            var manager = new UpdateManager(new GithubSource("https://github.com/trosinde/outlook-mcp", null, UpdatePolicy.IncludePrereleases(McpSession.ServerVersion.Split('+')[0])));
             return new UpdateService(manager.IsInstalled && !manager.IsPortable ? manager : null);
         }
 #pragma warning disable CA1031 // Dev build or broken install: run without updates rather than not at all.
@@ -101,6 +104,27 @@ internal sealed partial class UpdateService : ObservableObject
     }
 
     /// <summary>Downloads, applies and restarts. Only after the user clicked "Install update".</summary>
+    /// <summary>
+    /// Footer and Settings: asks first (family update standard); nothing is downloaded when the user says no.
+    /// Velopack stops the bridges running from the install folder before it swaps the files; the Manager comes back
+    /// in the tray and the AI clients start the bridge again on their next call.
+    /// </summary>
+    public async Task ConfirmAndApplyAsync(CancellationToken ct = default)
+    {
+        if (!CanApply)
+        {
+            return;
+        }
+
+        var answer = MessageBox.Show(
+            Strings.Text("UpdateConfirmFormat", AvailableVersion, McpSession.ServerVersion.Split('+')[0]),
+            Strings.Text("UpdateConfirmTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer == MessageBoxResult.Yes)
+        {
+            await ApplyAsync(ct).ConfigureAwait(true);
+        }
+    }
+
     public async Task ApplyAsync(CancellationToken ct = default)
     {
         if (_manager is null || _pending is null || State != UpdateState.Available)
@@ -139,7 +163,7 @@ internal sealed class UpdateCheck(UpdateService updates, Platform.UiDispatcher u
             ui.Post(() => _ = updates.CheckAsync(stoppingToken));
             try
             {
-                await Task.Delay(TimeSpan.FromHours(6), time, stoppingToken).ConfigureAwait(false);
+                await Task.Delay(UpdatePolicy.CheckInterval, time, stoppingToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

@@ -90,8 +90,10 @@ Closing the window only hides it; the server keeps running. Every setting can be
 ![Page Settings: start with Windows, retention, log level, version and updates](images/page-settings.png)
 
 The footer shows whether this is the user installation or the portable zip, the version and the update state. The
-installed version checks GitHub for a new release at start and every 6 hours; **Install update** downloads it, keeps
-settings and audit log and restarts the Manager. The portable zip does not update itself: download the new zip from
+installed version checks GitHub for a new release at start and every 6 hours. A prerelease installation (for example
+2.1.0-rc.1) also gets newer prereleases, a regular one only regular releases. **Install update** first asks; after
+**Yes** the running server instances are stopped, the update is installed with settings and audit log kept, and the
+Manager restarts in the tray. Your AI clients start the server again on their next call. The portable zip does not update itself: download the new zip from
 the releases page.
 
 ## MCP clients

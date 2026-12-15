@@ -142,7 +142,7 @@ internal sealed partial class SettingsViewModel : ObservableObject, IPage
     private Task CheckUpdateAsync() => Updates.CheckAsync();
 
     [RelayCommand(CanExecute = nameof(CanInstallUpdate))]
-    private Task InstallUpdateAsync() => Updates.ApplyAsync();
+    private Task InstallUpdateAsync() => Updates.ConfirmAndApplyAsync();
 
     private bool CanInstallUpdate() => Updates.CanApply;
 
