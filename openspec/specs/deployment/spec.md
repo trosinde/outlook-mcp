@@ -137,7 +137,7 @@ Audit database and technical log SHALL live in %LOCALAPPDATA%\OutlookMcpData, ne
 
 ### Requirement: Update from the window
 
-The installed Manager SHALL check the GitHub releases for a newer version at start and every 6 hours, SHALL show the result in the footer and on Settings, and SHALL install it on request and restart in the tray. Before installing it SHALL ask with a yes/no question that names the new and the installed version; on No nothing SHALL be downloaded. A prerelease installation (version with `-`) SHALL also consider prereleases; a regular installation SHALL NOT. The portable version SHALL only link to the release page.
+The installed Manager SHALL check the GitHub releases for a newer version at start and every 6 hours, SHALL show the result in the footer and on Settings, and SHALL install it on request after a yes/no question and restart in the tray. A prerelease installation SHALL also consider prereleases. The portable version SHALL only link to the release page.
 
 #### Scenario: New version
 - **WHEN** a newer release exists and the user clicks Install update and confirms
