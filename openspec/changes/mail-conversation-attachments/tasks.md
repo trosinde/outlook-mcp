@@ -27,11 +27,16 @@
 
 - [ ] 4.1 Tests first: audit entry lists file name, size, path and whether text was extracted; neither audit nor technical log contains attachment text – green
 
-## 5. Documentation and decision
+## 5. Safe delete of own appointments
 
-- [ ] 5.1 `docs/manual/tools.md` and README: new fields, new tool, allowed folders, note on `last_modified` – manual builds in CI
-- [ ] 5.2 `docs/decisions/0024-loeschen-eigener-termine.md` (German): per-tool override «allow» for `outlook_calendar_delete_safe`, alternatives rejected – file present
-- [ ] 5.3 `openspec validate --all --strict` green; CI `Build and test (Windows)` and `OpenSpec validate` green on the PR
+- [ ] 5.1 Tests (Core): `outlook_calendar_delete_safe` refuses a received invitation (other organizer) and an own meeting with only a resource or optional attendee; nothing is deleted in both cases; the existing test for own meetings with attendees stays – green
+- [ ] 5.2 Outlook test with the temporary PST: own appointment without attendees is deleted, own meeting with an attendee (`max.muster@example.com`, not sent) is refused and still present – green
+
+## 6. Documentation and decision
+
+- [ ] 6.1 `docs/manual/tools.md` and README: new fields, new tool, allowed folders, note on `last_modified` – manual builds in CI
+- [ ] 6.2 `docs/decisions/0024-loeschen-eigener-termine.md` (German): per-tool override «allow» for `outlook_calendar_delete_safe`, alternatives rejected – file present
+- [ ] 6.3 `openspec validate --all --strict` green; CI `Build and test (Windows)` and `OpenSpec validate` green on the PR
 
 ## Workflow follow-up
 
