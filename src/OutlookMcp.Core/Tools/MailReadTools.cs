@@ -62,7 +62,8 @@ internal sealed class MailReadTools(ToolEnvironment env)
 
         var page = await env.Adapter.Mail.ListAsync(query, cancellationToken).ConfigureAwait(false);
         var items = page.Items.Select(m => new MailSummaryOut(
-            m.Id, m.Subject, AddressOut.From(m.From), m.Received is { } r ? env.Local(r) : null, m.IsRead, m.Categories, m.HasAttachments)).ToList();
+            m.Id, m.Subject, AddressOut.From(m.From), m.Received is { } r ? env.Local(r) : null, m.IsRead, m.Categories, m.HasAttachments,
+            m.ConversationId, m.LastModified is { } changed ? env.Local(changed) : null)).ToList();
         return new MailListOut(target.DisplayName, query.Folder, items, page.HasMore, TimeZones.Name(env.Zone));
     });
 
@@ -95,7 +96,8 @@ internal sealed class MailReadTools(ToolEnvironment env)
             s.Id, s.Subject, AddressOut.From(s.From),
             [.. mail.To.Select(AddressOut.From)], [.. mail.Cc.Select(AddressOut.From)],
             s.Received is { } r ? env.Local(r) : null, s.IsRead, s.Categories, mail.Importance, mail.ConversationTopic,
-            mail.Attachments, body, truncated, TimeZones.Name(env.Zone));
+            mail.Attachments, body, truncated, TimeZones.Name(env.Zone),
+            s.ConversationId, s.LastModified is { } changed ? env.Local(changed) : null);
     });
 
     [McpServerTool(Name = "outlook_mail_list_categories", Title = "List categories", ReadOnly = true, Idempotent = true, OpenWorld = false)]

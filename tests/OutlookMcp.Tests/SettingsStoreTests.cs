@@ -25,6 +25,56 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void New_file_has_no_attachment_folder_and_asks_before_saving_attachments()
+    {
+        var settings = new SettingsStore(File, _time).Load();
+
+        Assert.Empty(settings.AllowedAttachmentFolders);
+        Assert.Equal(RightLevel.Ask, settings.Rights.Tools[ToolInfos.SaveAttachments]);
+        var json = JsonNode.Parse(System.IO.File.ReadAllText(File))!;
+        Assert.Empty(json["allowed_attachment_folders"]!.AsArray());
+        Assert.Equal("ask", json["rights"]!["tools"]![ToolInfos.SaveAttachments]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void Schema_2_file_gets_the_folder_list_and_the_default_level_but_keeps_its_own()
+    {
+        Directory.CreateDirectory(_dir);
+        System.IO.File.WriteAllText(File, """{ "schema_version": 2, "rights": { "groups": {}, "tools": { "outlook_mail_send": "allowed" } }, "later": 1 }""");
+
+        var settings = new SettingsStore(File, _time).Load();
+
+        Assert.Empty(settings.AllowedAttachmentFolders);
+        Assert.Equal(RightLevel.Ask, settings.Rights.Tools[ToolInfos.SaveAttachments]);
+        Assert.Equal(RightLevel.Allowed, settings.Rights.Tools["outlook_mail_send"]);
+        var json = JsonNode.Parse(System.IO.File.ReadAllText(File))!;
+        Assert.Equal(3, json["schema_version"]!.GetValue<int>());
+        Assert.Equal(1, json["later"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void Owner_choice_for_saving_attachments_survives_the_migration()
+    {
+        Directory.CreateDirectory(_dir);
+        System.IO.File.WriteAllText(File, """{ "schema_version": 2, "rights": { "tools": { "outlook_mail_save_attachments": "allowed" } } }""");
+
+        var settings = new SettingsStore(File, _time).Load();
+
+        Assert.Equal(RightLevel.Allowed, settings.Rights.Tools[ToolInfos.SaveAttachments]);
+    }
+
+    [Fact]
+    public void Allowed_folders_are_saved_and_read_back()
+    {
+        var store = new SettingsStore(File, _time);
+        store.Load();
+
+        store.Update(s => s.AllowedAttachmentFolders = [Path.Combine(_dir, "daten")]);
+
+        Assert.Equal([Path.Combine(_dir, "daten")], new SettingsStore(File, _time).Load().AllowedAttachmentFolders);
+    }
+
+    [Fact]
     public void Update_is_saved_and_read_back()
     {
         var store = new SettingsStore(File, _time);
@@ -100,7 +150,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.True(settings.VacationDecline.UsesDefaultTemplate);
         Assert.Equal(90, settings.VacationDecline.LookAheadDays);
         Assert.Equal(15, settings.VacationDecline.IntervalMinutes);
-        Assert.Equal(2, JsonNode.Parse(System.IO.File.ReadAllText(File))!["schema_version"]!.GetValue<int>());
+        Assert.Equal(AppSettings.CurrentSchemaVersion, JsonNode.Parse(System.IO.File.ReadAllText(File))!["schema_version"]!.GetValue<int>());
     }
 
     [Fact]

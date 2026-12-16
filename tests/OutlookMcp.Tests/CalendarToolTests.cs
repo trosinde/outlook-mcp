@@ -144,7 +144,7 @@ public sealed class CalendarToolTests : IAsyncDisposable
     [Fact]
     public void Catalog_lists_exactly_the_spec_names()
     {
-        Assert.Equal(8, ToolCatalog.ReadToolNames.Count);
+        Assert.Equal(9, ToolCatalog.ReadToolNames.Count);
         Assert.All(ToolCatalog.ReadToolNames, n => Assert.Matches("^outlook_(mail|calendar)_[a-z_]+$", n));
     }
 

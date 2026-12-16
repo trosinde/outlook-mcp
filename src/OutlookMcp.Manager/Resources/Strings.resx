@@ -322,6 +322,13 @@ Update now? Running server instances are stopped and the Manager restarts in the
   <data name="SettingsSettingsFolder" xml:space="preserve"><value>Settings</value></data>
   <data name="SettingsDataFolder" xml:space="preserve"><value>Audit log and logs</value></data>
   <data name="SettingsLogs" xml:space="preserve"><value>Logs</value></data>
+  <data name="SettingsAttachmentFolders" xml:space="preserve"><value>Allowed attachment folders</value></data>
+  <data name="SettingsAttachmentFoldersHint" xml:space="preserve"><value>outlook_mail_save_attachments writes only into these folders and their subfolders. Local folders only. Changes apply at once.</value></data>
+  <data name="SettingsAttachmentFoldersEmpty" xml:space="preserve"><value>No folder allowed: the AI cannot save attachments.</value></data>
+  <data name="SettingsAttachmentFoldersAdd" xml:space="preserve"><value>Add folder…</value></data>
+  <data name="SettingsAttachmentFoldersRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="SettingsAttachmentFoldersPick" xml:space="preserve"><value>Folder for saved attachments</value></data>
+  <data name="SettingsAttachmentFoldersLocalOnly" xml:space="preserve"><value>Network folders are not allowed. Choose a local folder.</value></data>
   <data name="SettingsNoAdmin" xml:space="preserve"><value>Everything stays in your user profile; nothing needs administrator rights. All texts are English.</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>Restart</value></data>
   <data name="ApprovalViewInWindow" xml:space="preserve"><value>View in window</value></data>

@@ -12,7 +12,15 @@ internal sealed record AddressOut(string? Name, string? Address)
 internal sealed record AccountOut(string Id, string Name, string? Email, AccountKind Type, bool IsDefault);
 
 internal sealed record MailSummaryOut(
-    string Id, string? Subject, AddressOut? From, DateTimeOffset? Received, bool IsRead, IReadOnlyList<string> Categories, bool HasAttachments);
+    string Id,
+    string? Subject,
+    AddressOut? From,
+    DateTimeOffset? Received,
+    bool IsRead,
+    IReadOnlyList<string> Categories,
+    bool HasAttachments,
+    string? ConversationId,
+    DateTimeOffset? LastModified);
 
 internal sealed record MailListOut(string Account, string Folder, IReadOnlyList<MailSummaryOut> Items, bool HasMore, string TimeZone);
 
@@ -30,7 +38,9 @@ internal sealed record MailOut(
     IReadOnlyList<MailAttachment> Attachments,
     string? Body,
     bool BodyTruncated,
-    string TimeZone);
+    string TimeZone,
+    string? ConversationId,
+    DateTimeOffset? LastModified);
 
 internal sealed record CategoryOut(string Name, string Color, string? ShortcutKey, bool InMasterList, int? Count);
 

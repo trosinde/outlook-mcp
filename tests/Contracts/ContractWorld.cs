@@ -12,6 +12,11 @@ public static class ContractData
     public const string CategoryColor = "red";
     public const string OrphanCategory = "MCP Test Waise";
 
+    /// <summary>Attachment of mail "Contract A1": file name and text.</summary>
+    public const string AttachmentName = "notiz.txt";
+
+    public const string AttachmentText = "Kontrakt Anhang";
+
     /// <summary>
     /// Mails in <see cref="ContractWorld.MailFolder"/>, oldest first: subject, minutes before seed time, read, category.
     /// Minutes, because Outlook stamps the received time itself (the COM fixture waits a minute between mails).

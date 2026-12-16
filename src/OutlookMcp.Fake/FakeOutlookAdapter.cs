@@ -79,6 +79,28 @@ public sealed partial class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapte
         throw OutlookException.NotFound("Mail");
     }
 
+    public async Task SaveAttachmentsAsync(string id, IReadOnlyList<AttachmentTarget> targets, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        Guard();
+        var (_, mail) = FindMail(id);
+        foreach (var target in targets)
+        {
+            if (target.Index < 0 || target.Index >= mail.Attachments.Count)
+            {
+                throw OutlookException.NotFound("Attachment");
+            }
+
+            var attachment = mail.Attachments[target.Index];
+            var bytes = mail.AttachmentContent.TryGetValue(attachment.Name, out var content) ? content : new byte[attachment.Size];
+            var file = new FileStream(target.Path, FileMode.CreateNew, FileAccess.Write);
+            await using (file.ConfigureAwait(false))
+            {
+                await file.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+            }
+        }
+    }
+
     public Task<IReadOnlyList<Category>> ListAsync(string? accountId, string? folder, bool includeCounts, CancellationToken cancellationToken)
     {
         Guard();
@@ -166,7 +188,8 @@ public sealed partial class FakeOutlookAdapter(FakeWorld world) : IOutlookAdapte
     }
 
     private static MailSummary Summary(FakeAccount account, FakeMail m) =>
-        new(m.Id, account.Info.Id, m.Subject, m.From, m.Received, m.IsRead, m.Categories, m.Attachments.Count > 0);
+        new(m.Id, account.Info.Id, m.Subject, m.From, m.Received, m.IsRead, m.Categories, m.Attachments.Count > 0,
+            m.ConversationId, m.LastModified ?? m.Received);
 
     private FakeAccount Account(string? id) =>
         (id is null ? World.Accounts.FirstOrDefault(a => a.Info.IsDefault) : World.Accounts.FirstOrDefault(a => a.Info.Id == id))

@@ -61,6 +61,8 @@ public sealed record MailQuery
     public int Offset { get; init; }
 }
 
+/// <param name="ConversationId">Outlook's conversation id; replies in the same thread share it. Null when the item has none.</param>
+/// <param name="LastModified">Last change of the item, including the read flag and categories.</param>
 public sealed record MailSummary(
     string Id,
     string AccountId,
@@ -69,7 +71,9 @@ public sealed record MailSummary(
     DateTimeOffset? Received,
     bool IsRead,
     IReadOnlyList<string> Categories,
-    bool HasAttachments);
+    bool HasAttachments,
+    string? ConversationId = null,
+    DateTimeOffset? LastModified = null);
 
 public enum BodyFormat
 {
@@ -78,6 +82,9 @@ public enum BodyFormat
 }
 
 public sealed record MailAttachment(string Name, long Size);
+
+/// <summary>One attachment to save: its position in <see cref="MailMessage.Attachments"/> and the full file path Core chose.</summary>
+public sealed record AttachmentTarget(int Index, string Path);
 
 public sealed record MailMessage(
     MailSummary Summary,

@@ -9,6 +9,8 @@
     <PackageReference Include="ReverseMarkdown" />
     <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="PdfPig" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="OutlookMcp.Tests" />

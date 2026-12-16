@@ -54,7 +54,9 @@ internal sealed partial class AdapterHost(
         try
         {
             _adapter = Load(name, AppContext.BaseDirectory, new AdapterContext(loggerFactory, TimeProvider.System));
-            var env = new ToolEnvironment(_adapter, TimeZoneInfo.Local, TimeProvider.System, new SettingsAccountVisibility(() => settings.Current));
+            var env = new ToolEnvironment(
+                _adapter, TimeZoneInfo.Local, TimeProvider.System, new SettingsAccountVisibility(() => settings.Current),
+                () => settings.Current.AllowedAttachmentFolders);
             var gate = new ToolGate(env, policy, approvals, audit, () => settings.Current, loggerFactory.CreateLogger<ToolGate>());
             _tools = ToolCatalog.Create(env, gate);
             Publish();

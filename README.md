@@ -122,7 +122,9 @@ It also works without installing: extract `OutlookMcp-<version>-portable.zip` in
 
 Done:
 
-- **MCP server** – 24 tools for mails, categories, calendar and free/busy of classic Outlook
+- **MCP server** – 25 tools for mails, categories, calendar and free/busy of classic Outlook
+- **Attachments** – save the attachments of a mail into folders you allow and read their text (txt, md, csv, docx,
+  xlsx, pptx, pdf); every mail shows its conversation id and last change
 - **Permissions and approvals** – “Allowed”, “Ask”, “Blocked” per tool, approval by dialog and toast, Read only
 - **Tray manager** – Outlook state in colour, approvals, autostart, restart
 - **Vacation decline** – invitations in your vacation declined after rules, with your text

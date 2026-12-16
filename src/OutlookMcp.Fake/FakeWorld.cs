@@ -5,6 +5,11 @@ namespace OutlookMcp.Fake;
 /// <summary>The data the fake adapter serves. Tests build it freely; <see cref="CreateDemo"/> is the default for process tests.</summary>
 public sealed class FakeWorld
 {
+    /// <summary>Attachment of the demo mail "Anfrage 1".</summary>
+    public const string DemoAttachment = "angebot.txt";
+
+    public const string DemoAttachmentText = "Angebot 4711: 3 Waagen, Lieferung bis Ende Monat.";
+
     public List<FakeAccount> Accounts { get; } = [];
 
     /// <summary>Free/busy of other people by address.</summary>
@@ -53,6 +58,9 @@ public sealed class FakeWorld
                 Categories = i % 2 == 0 ? ["Kunde"] : i == 7 ? ["Alt"] : [],
                 Body = $"<p>Hallo, das ist <b>Anfrage {i}</b>.</p>",
                 BodyFormat = BodyFormat.Html,
+                ConversationId = $"C0NV{i:D2}",
+                Attachments = i == 1 ? [new MailAttachment(DemoAttachment, DemoAttachmentText.Length)] : [],
+                AttachmentContent = i == 1 ? new(StringComparer.OrdinalIgnoreCase) { [DemoAttachment] = System.Text.Encoding.UTF8.GetBytes(DemoAttachmentText) } : [],
             });
         }
 
@@ -117,7 +125,24 @@ public sealed class FakeMail
 
     public IReadOnlyList<MailAttachment> Attachments { get; init; } = [];
 
+    /// <summary>Content of attachments by name; an attachment without content is saved as <see cref="MailAttachment.Size"/> zero bytes.</summary>
+    public Dictionary<string, byte[]> AttachmentContent { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+
     public FollowUp? FollowUp { get; set; }
+
+    /// <summary>Thread id like Outlook's ConversationID; replies share it.</summary>
+    public string? ConversationId { get; set; }
+
+    /// <summary>Last change; raised by every change through the fake writers. Default: the received time.</summary>
+    public DateTimeOffset? LastModified { get; set; }
+
+    /// <summary>Raises <see cref="LastModified"/> strictly, even when two changes fall on the same clock tick.</summary>
+    public void Touch()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var before = LastModified ?? Received ?? DateTimeOffset.MinValue;
+        LastModified = now > before ? now : before.AddTicks(1);
+    }
 }
 
 public sealed class FakeAppointment

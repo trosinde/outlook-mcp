@@ -15,8 +15,13 @@ public sealed class FakeContractFixture
         account.MasterCategories.Add(new Category(ContractData.Category, ContractData.CategoryColor, null, true, null));
         foreach (var (subject, minutesAgo, isRead, category, body) in ContractData.Mails)
         {
+            var attachment = subject == "Contract A1";
             account.Mails.Add(new FakeMail
             {
+                Attachments = attachment ? [new MailAttachment(ContractData.AttachmentName, ContractData.AttachmentText.Length)] : [],
+                AttachmentContent = attachment
+                    ? new(StringComparer.OrdinalIgnoreCase) { [ContractData.AttachmentName] = System.Text.Encoding.UTF8.GetBytes(ContractData.AttachmentText) }
+                    : [],
                 Folder = "Contract/Mails",
                 Subject = subject,
                 Received = seed.AddMinutes(-minutesAgo),

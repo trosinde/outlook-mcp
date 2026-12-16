@@ -23,17 +23,37 @@ public class PolicyTests
     [InlineData("outlook_calendar_decline", RightLevel.Ask)]
     [InlineData("outlook_calendar_delete", RightLevel.Ask)]
     [InlineData("outlook_calendar_delete_safe", RightLevel.Ask)]
+    [InlineData("outlook_mail_save_attachments", RightLevel.Ask)]
     public void Defaults_follow_spec_section_4(string tool, RightLevel expected)
     {
         Assert.Equal(expected, Engine().Level(tool));
     }
 
     [Fact]
-    public void All_24_tools_have_a_group()
+    public void All_25_tools_have_a_group()
     {
-        Assert.Equal(24, ToolInfos.All.Count);
-        Assert.Equal(24, ToolInfos.All.Select(t => t.Name).Distinct().Count());
-        Assert.Equal(8, ToolInfos.All.Count(t => !t.Changes));
+        Assert.Equal(25, ToolInfos.All.Count);
+        Assert.Equal(25, ToolInfos.All.Select(t => t.Name).Distinct().Count());
+        Assert.Equal(9, ToolInfos.All.Count(t => !t.Changes));
+    }
+
+    [Fact]
+    public void Saving_attachments_asks_by_default_even_when_mail_reading_is_allowed_and_stays_in_read_only()
+    {
+        _settings.Rights.Groups[ToolGroup.MailRead] = RightLevel.Allowed;
+        _settings.ReadOnly = true;
+
+        Assert.Equal(RightLevel.Ask, Engine().Level(ToolInfos.SaveAttachments));
+        Assert.True(Engine().IsOffered(ToolInfos.SaveAttachments));
+        Assert.Equal(ToolGroup.MailRead, ToolInfos.Get(ToolInfos.SaveAttachments).Group);
+    }
+
+    [Fact]
+    public void Owner_can_allow_saving_attachments()
+    {
+        _settings.Rights.Tools[ToolInfos.SaveAttachments] = RightLevel.Allowed;
+
+        Assert.Equal(PolicyDecision.Allowed, Engine().Decide(ToolInfos.SaveAttachments));
     }
 
     [Fact]

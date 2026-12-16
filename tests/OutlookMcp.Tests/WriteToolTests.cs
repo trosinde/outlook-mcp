@@ -187,14 +187,37 @@ public sealed class WriteToolTests : IAsyncDisposable
         Assert.Equal(["decline:Einladung Kunde", "cancel:Teamrunde"], _h.World.Outbox);
     }
 
+    [Theory]
+    [InlineData(AttendeeType.Resource)]
+    [InlineData(AttendeeType.Optional)]
+    public void Own_meeting_with_only_a_room_or_an_optional_attendee_affects_others(AttendeeType type)
+    {
+        var item = new CalendarItem(Summary(isMeeting: true), [new Attendee("Max Muster", "max.muster@example.com", type, AttendeeResponse.None)], "", BodyFormat.Text);
+
+        Assert.True(item.OthersAffected);
+    }
+
+    [Fact]
+    public void Own_appointment_without_attendees_affects_nobody()
+    {
+        Assert.False(new CalendarItem(Summary(isMeeting: false), [], "", BodyFormat.Text).OthersAffected);
+        Assert.True(new CalendarItem(Summary(isMeeting: true), [], "", BodyFormat.Text, UserIsOrganizer: false).OthersAffected);
+    }
+
+    private static CalendarItemSummary Summary(bool isMeeting) =>
+        new("x", "acc", "Fokus", ToolHarness.Now, ToolHarness.Now.AddHours(1), false, null, null, isMeeting, false, BusyStatus.Busy, []);
+
     [Fact]
     public async Task Delete_safe_refuses_meetings_with_others_and_deletes_own_appointments()
     {
         var code = await _h.ErrorCodeAsync("outlook_calendar_delete_safe", new() { ["id"] = Appointment("Teamrunde") + "#0" });
+        var invitation = await _h.ErrorCodeAsync("outlook_calendar_delete_safe", new() { ["id"] = Appointment("Einladung Kunde") });
         await _h.OkAsync("outlook_calendar_delete_safe", new() { ["id"] = Appointment("Fokuszeit") });
 
         Assert.Equal(ErrorCodes.InvalidArgument, code);
+        Assert.Equal(ErrorCodes.InvalidArgument, invitation);
         Assert.Contains(Main.Appointments, a => a.Subject == "Teamrunde");
+        Assert.Contains(Main.Appointments, a => a.Subject == "Einladung Kunde");
         Assert.DoesNotContain(Main.Appointments, a => a.Subject == "Fokuszeit");
     }
 

@@ -33,20 +33,25 @@ public sealed partial class FakeOutlookAdapter : IMailWriter, ICalendarWriter
         Guard();
         var (_, mail) = FindMail(id);
         mail.Categories = Change(mail.Categories, add, remove);
+        mail.Touch();
         return Task.FromResult(mail.Categories);
     }
 
     public Task SetFollowUpAsync(string id, FollowUp flag, CancellationToken cancellationToken)
     {
         Guard();
-        FindMail(id).Mail.FollowUp = flag;
+        var mail = FindMail(id).Mail;
+        mail.FollowUp = flag;
+        mail.Touch();
         return Task.CompletedTask;
     }
 
     public Task ClearFollowUpAsync(string id, CancellationToken cancellationToken)
     {
         Guard();
-        FindMail(id).Mail.FollowUp = null;
+        var mail = FindMail(id).Mail;
+        mail.FollowUp = null;
+        mail.Touch();
         return Task.CompletedTask;
     }
 
@@ -64,7 +69,11 @@ public sealed partial class FakeOutlookAdapter : IMailWriter, ICalendarWriter
     {
         Guard();
         var (account, mail) = FindMail(id);
-        account.Mails.Add(new FakeMail { Folder = "Sent Items", Subject = "AW: " + mail.Subject, Body = bodyHtml, BodyFormat = BodyFormat.Html, IsRead = true, Received = DateTimeOffset.UtcNow });
+        account.Mails.Add(new FakeMail
+        {
+            Folder = "Sent Items", Subject = "AW: " + mail.Subject, Body = bodyHtml, BodyFormat = BodyFormat.Html, IsRead = true,
+            Received = DateTimeOffset.UtcNow, ConversationId = mail.ConversationId,
+        });
         World.Outbox.Add($"reply:{mail.Subject}");
         return Task.FromResult(new SentInfo(account.Info.Id, account.Info.EmailAddress));
     }
