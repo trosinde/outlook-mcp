@@ -128,7 +128,7 @@ public sealed class GateTests : IAsyncDisposable
         var direct = await _h.Gate.RunAsync("outlook_mail_delete", null, "x", _ => throw new InvalidOperationException("must not run"), TestContext.Current.CancellationToken);
 
         Assert.DoesNotContain("outlook_mail_delete", tools);
-        Assert.Equal(23, tools.Count);
+        Assert.Equal(24, tools.Count);
         Assert.True(direct.IsError);
         Assert.Equal(ApprovalSource.DeniedByPolicy, _h.Audit.Entries.Single().Approval);
     }

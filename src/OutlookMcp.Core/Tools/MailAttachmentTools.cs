@@ -48,8 +48,9 @@ internal sealed class MailAttachmentTools(ToolEnvironment env)
         await env.EnsureVisibleAsync(mail.Summary.AccountId, calendar: false, cancellationToken).ConfigureAwait(false);
 
         var wanted = names is { Length: > 0 } ? new HashSet<string>(names.Where(n => !string.IsNullOrWhiteSpace(n)), StringComparer.OrdinalIgnoreCase) : null;
-        var results = new List<SavedAttachmentOut>();
-        var targets = new List<(AttachmentTarget Target, MailAttachment Attachment)>();
+        // One slot per answer line, in the order of the mail's attachments; names that are not attached come last.
+        var results = new List<SavedAttachmentOut?>();
+        var targets = new List<(AttachmentTarget Target, MailAttachment Attachment, int Slot)>();
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var folderCreated = false;
         for (var i = 0; i < mail.Attachments.Count; i++)
@@ -73,7 +74,8 @@ internal sealed class MailAttachmentTools(ToolEnvironment env)
             }
 
             var path = AttachmentTargetPolicy.UniquePath(folder, AttachmentTargetPolicy.SafeFileName(attachment.Name), taken);
-            targets.Add((new AttachmentTarget(i, path), attachment));
+            targets.Add((new AttachmentTarget(i, path), attachment, results.Count));
+            results.Add(null);
         }
 
         if (wanted is not null)
@@ -89,21 +91,21 @@ internal sealed class MailAttachmentTools(ToolEnvironment env)
             await env.Adapter.Mail.SaveAttachmentsAsync(mail.Summary.Id, [.. targets.Select(t => t.Target)], cancellationToken).ConfigureAwait(false);
         }
 
-        foreach (var (target, attachment) in targets)
+        foreach (var (target, attachment, slot) in targets)
         {
             var file = new FileInfo(target.Path);
             var size = file.Exists ? file.Length : attachment.Size;
             if (!extract_text || !AttachmentTextExtractor.IsSupported(target.Path))
             {
-                results.Add(new SavedAttachmentOut(attachment.Name, target.Path, size, null, false, null));
+                results[slot] = new SavedAttachmentOut(attachment.Name, target.Path, size, null, false, null);
                 continue;
             }
 
             var text = await env.TextExtractor.ExtractAsync(target.Path, max_chars, cancellationToken).ConfigureAwait(false);
-            results.Add(new SavedAttachmentOut(attachment.Name, target.Path, size, text.Text, text.Truncated, text.Failed ? "text_failed" : null));
+            results[slot] = new SavedAttachmentOut(attachment.Name, target.Path, size, text.Text, text.Truncated, text.Failed ? "text_failed" : null);
         }
 
-        return new SaveAttachmentsOut(mail.Summary.Id, folder, results);
+        return new SaveAttachmentsOut(mail.Summary.Id, folder, [.. results.OfType<SavedAttachmentOut>()]);
     });
 }
 
