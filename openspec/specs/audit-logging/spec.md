@@ -65,3 +65,11 @@ Offer again on the vacation page SHALL be logged like a helper action with mode 
 #### Scenario: Offer again
 - **WHEN** the owner chooses Offer again for a rejected invitation
 - **THEN** the log shows client Vacation decline, the subject, mode offer_again, result reset and approved by user
+
+### Requirement: Saved attachments are audited without content
+
+Every call of outlook_mail_save_attachments SHALL be audited like other calls; the audit entry SHALL list per attachment its file name, size, target path and whether text was extracted. Attachment content and extracted text MUST NOT be stored in the audit log or the technical log.
+
+#### Scenario: PDF saved
+- **WHEN** a PDF attachment is saved and its text returned
+- **THEN** the audit entry names the file, size and path, and neither log contains the text
