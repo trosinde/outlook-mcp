@@ -4,83 +4,86 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:OutlookMcp.Manager.Resources"
         Title="{x:Static res:Strings.ApprovalTitle}"
-        Width="{Binding WindowWidth, Mode=OneWay}" SizeToContent="Height" ResizeMode="CanResizeWithGrip"
+        Width="{Binding WindowWidth, Mode=OneWay}" SizeToContent="Height" MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}" ResizeMode="CanResizeWithGrip"
         WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True"
         FocusManager.FocusedElement="{Binding ElementName=DenyButton}">
   <!-- UI template screen 8 "approval dialog". Logic lives in ApprovalViewModel. -->
-  <Grid Margin="24,20,24,20">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
-    </Grid.RowDefinitions>
-
-    <TextBlock Grid.Row="0" AutomationProperties.AutomationId="Headline" Text="{Binding Headline}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16" />
-
-    <Grid Grid.Row="1" Margin="0,0,0,12">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="90" />
-        <ColumnDefinition Width="*" />
-      </Grid.ColumnDefinitions>
+  <!-- Never taller than the screen: the content scrolls when it does not fit. -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <Grid Margin="24,20,24,20">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
-      <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.ApprovalTool}" Opacity="0.7" Margin="0,3" />
-      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Tool}" FontFamily="Cascadia Mono, Consolas" Margin="0,3" />
-      <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.ApprovalFrom}" Opacity="0.7" Margin="0,3" />
-      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Account}" TextWrapping="Wrap" Margin="0,3" />
-      <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.ApprovalTo}" Opacity="0.7" Margin="0,3" />
-      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding To}" TextWrapping="Wrap" Margin="0,3" />
-      <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static res:Strings.ApprovalCc}" Opacity="0.7" Margin="0,3" />
-      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Cc}" TextWrapping="Wrap" Margin="0,3" />
-      <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static res:Strings.ApprovalSubject}" Opacity="0.7" Margin="0,3" />
-      <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Subject}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,3" />
-    </Grid>
 
-    <Border Grid.Row="2" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,12"
-            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
-      <Border.Style>
-        <Style TargetType="Border">
-          <Style.Triggers>
-            <DataTrigger Binding="{Binding HasText}" Value="False">
-              <Setter Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-          </Style.Triggers>
-        </Style>
-      </Border.Style>
-      <Grid>
-        <TextBlock Text="{Binding TextStart}" TextWrapping="Wrap" MaxHeight="120" TextTrimming="CharacterEllipsis"
-                   Visibility="{Binding IsDetailed, Converter={StaticResource Hidden}}" />
-        <TextBox Text="{Binding FullText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Height="360" BorderThickness="0"
-                 VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="FullText" Background="Transparent"
-                 Visibility="{Binding IsDetailed, Converter={StaticResource Visible}}" />
+      <TextBlock Grid.Row="0" AutomationProperties.AutomationId="Headline" Text="{Binding Headline}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+      <Grid Grid.Row="1" Margin="0,0,0,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="90" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.ApprovalTool}" Opacity="0.7" Margin="0,3" />
+        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Tool}" FontFamily="Cascadia Mono, Consolas" Margin="0,3" />
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.ApprovalFrom}" Opacity="0.7" Margin="0,3" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Account}" TextWrapping="Wrap" Margin="0,3" />
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static res:Strings.ApprovalTo}" Opacity="0.7" Margin="0,3" />
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding To}" TextWrapping="Wrap" Margin="0,3" />
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static res:Strings.ApprovalCc}" Opacity="0.7" Margin="0,3" />
+        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Cc}" TextWrapping="Wrap" Margin="0,3" />
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static res:Strings.ApprovalSubject}" Opacity="0.7" Margin="0,3" />
+        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Subject}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,3" />
       </Grid>
-    </Border>
 
-    <CheckBox Grid.Row="3" AutomationProperties.AutomationId="SessionCheckBox" Content="{x:Static res:Strings.ApprovalSession}" IsChecked="{Binding AllowForSession}" Margin="0,0,0,16" />
+      <Border Grid.Row="2" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,12"
+              BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+              Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+        <Border.Style>
+          <Style TargetType="Border">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding HasText}" Value="False">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <Grid>
+          <TextBlock Text="{Binding TextStart}" TextWrapping="Wrap" MaxHeight="120" TextTrimming="CharacterEllipsis"
+                     Visibility="{Binding IsDetailed, Converter={StaticResource Hidden}}" />
+          <TextBox Text="{Binding FullText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Height="360" BorderThickness="0"
+                   VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="FullText" Background="Transparent"
+                   Visibility="{Binding IsDetailed, Converter={StaticResource Visible}}" />
+        </Grid>
+      </Border>
 
-    <Grid Grid.Row="4">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-        <ColumnDefinition Width="Auto" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Grid.Column="0" Text="{Binding Remaining}" VerticalAlignment="Center" Opacity="0.7" />
-      <Button Grid.Column="1" AutomationProperties.AutomationId="ViewInWindowButton" Content="{res:Text ApprovalViewInWindow}" Command="{Binding ViewInWindowCommand}"
-              Margin="0,0,8,0" Visibility="{Binding HasText, Converter={StaticResource Visible}}" />
-      <Button x:Name="DenyButton" AutomationProperties.AutomationId="DenyButton" Grid.Column="2" Content="{x:Static res:Strings.ApprovalDeny}" Command="{Binding DenyCommand}"
-              MinWidth="110" Margin="0,0,8,0" IsCancel="True" />
-      <Button x:Name="ApproveButton" AutomationProperties.AutomationId="ApproveButton" Grid.Column="3" Content="{x:Static res:Strings.ApprovalApprove}" Command="{Binding ApproveCommand}"
-              MinWidth="110" Style="{DynamicResource AccentButtonStyle}" />
+      <CheckBox Grid.Row="3" AutomationProperties.AutomationId="SessionCheckBox" Content="{x:Static res:Strings.ApprovalSession}" IsChecked="{Binding AllowForSession}" Margin="0,0,0,16" />
+
+      <Grid Grid.Row="4">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Grid.Column="0" Text="{Binding Remaining}" VerticalAlignment="Center" Opacity="0.7" />
+        <Button Grid.Column="1" AutomationProperties.AutomationId="ViewInWindowButton" Content="{res:Text ApprovalViewInWindow}" Command="{Binding ViewInWindowCommand}"
+                Margin="0,0,8,0" Visibility="{Binding HasText, Converter={StaticResource Visible}}" />
+        <Button x:Name="DenyButton" AutomationProperties.AutomationId="DenyButton" Grid.Column="2" Content="{x:Static res:Strings.ApprovalDeny}" Command="{Binding DenyCommand}"
+                MinWidth="110" Margin="0,0,8,0" IsCancel="True" />
+        <Button x:Name="ApproveButton" AutomationProperties.AutomationId="ApproveButton" Grid.Column="3" Content="{x:Static res:Strings.ApprovalApprove}" Command="{Binding ApproveCommand}"
+                MinWidth="110" Style="{DynamicResource AccentButtonStyle}" />
+      </Grid>
     </Grid>
-  </Grid>
+  </ScrollViewer>
 </Window>
