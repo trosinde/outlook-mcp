@@ -21,6 +21,9 @@ public static class ErrorCodes
     /// <summary>COM adapter: Outlook did not answer in time (for example a modal dialog is open).</summary>
     public const string OutlookBusy = "OUTLOOK_BUSY";
 
+    /// <summary>outlook_mail_save_attachments: the target folder is not below an allowed attachment folder.</summary>
+    public const string TargetNotAllowed = "TARGET_NOT_ALLOWED";
+
     public static IReadOnlyList<string> All { get; } =
     [
         OutlookNotRunning,
@@ -31,5 +34,6 @@ public static class ErrorCodes
         InvalidArgument,
         SecurityPrompt,
         OutlookBusy,
+        TargetNotAllowed,
     ];
 }

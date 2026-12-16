@@ -1,9 +1,17 @@
+using OutlookMcp.Core.Attachments;
 using OutlookMcp.Core.Stores;
 
 namespace OutlookMcp.Core.Tools;
 
 /// <summary>What every tool needs: the active adapter, the local time zone and the visibility rules.</summary>
-public sealed class ToolEnvironment(IOutlookAdapter adapter, TimeZoneInfo zone, TimeProvider time, AccountVisibility visibility)
+/// <param name="allowedAttachmentFolders">Current «Allowed attachment folders»; read on every call, so changes need no restart.</param>
+public sealed class ToolEnvironment(
+    IOutlookAdapter adapter,
+    TimeZoneInfo zone,
+    TimeProvider time,
+    AccountVisibility visibility,
+    Func<IReadOnlyList<string>>? allowedAttachmentFolders = null,
+    IAttachmentTextExtractor? textExtractor = null)
 {
     public IOutlookAdapter Adapter { get; } = adapter;
 
@@ -12,6 +20,10 @@ public sealed class ToolEnvironment(IOutlookAdapter adapter, TimeZoneInfo zone, 
     public TimeProvider Time { get; } = time;
 
     public AccountVisibility Visibility { get; } = visibility;
+
+    public IReadOnlyList<string> AllowedAttachmentFolders => allowedAttachmentFolders?.Invoke() ?? [];
+
+    public IAttachmentTextExtractor TextExtractor { get; } = textExtractor ?? new AttachmentTextExtractor();
 
     public DateTimeOffset Now => TimeZoneInfo.ConvertTime(Time.GetUtcNow(), Zone);
 

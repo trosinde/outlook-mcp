@@ -10,7 +10,7 @@ namespace OutlookMcp.Core.Configuration;
 /// </summary>
 public sealed class AppSettings
 {
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
     public const int DefaultApprovalTimeoutSeconds = 120;
     public const int DefaultAuditRetentionDays = 30;
 
@@ -41,6 +41,12 @@ public sealed class AppSettings
     /// <summary>Vacation helper (schema 2); missing in older files means Off with the default rule and template.</summary>
     public VacationDeclineSettings VacationDecline { get; set; } = new();
 
+    /// <summary>
+    /// «Allowed attachment folders» (schema 3): absolute local folders outlook_mail_save_attachments may write to, with their
+    /// subfolders. Empty = the tool writes nothing.
+    /// </summary>
+    public List<string> AllowedAttachmentFolders { get; set; } = [];
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
 
@@ -52,8 +58,8 @@ public sealed class RightsSettings
     /// <summary>Level per group; missing groups use the spec default.</summary>
     public Dictionary<ToolGroup, RightLevel> Groups { get; set; } = [];
 
-    /// <summary>Optional level per tool, overriding its group.</summary>
-    public Dictionary<string, RightLevel> Tools { get; set; } = [];
+    /// <summary>Optional level per tool, overriding its group. A new file starts with the catalog's per-tool defaults.</summary>
+    public Dictionary<string, RightLevel> Tools { get; set; } = new(ToolInfos.DefaultOverrides);
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }

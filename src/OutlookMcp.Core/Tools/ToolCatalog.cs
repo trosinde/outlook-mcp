@@ -7,12 +7,14 @@ namespace OutlookMcp.Core.Tools;
 /// <summary>Builds the tools the active adapter can do and puts them into the shared registry.</summary>
 public static class ToolCatalog
 {
+    /// <summary>Tools that change nothing in Outlook; the ones still offered in read-only mode.</summary>
     public static IReadOnlyList<string> ReadToolNames { get; } =
     [
         "outlook_mail_list_accounts",
         "outlook_mail_list",
         "outlook_mail_list_categories",
         "outlook_mail_get",
+        Policy.ToolInfos.SaveAttachments, // changes nothing in Outlook, so read-only keeps it
         "outlook_calendar_list",
         "outlook_calendar_get",
         "outlook_calendar_check_availability",
@@ -32,7 +34,7 @@ public static class ToolCatalog
     public static IReadOnlyList<McpServerTool> Create(ToolEnvironment env)
     {
         ArgumentNullException.ThrowIfNull(env);
-        object[] targets = [new MailReadTools(env), new CalendarReadTools(env), new MailWriteTools(env), new CalendarWriteTools(env)];
+        object[] targets = [new MailReadTools(env), new MailAttachmentTools(env), new CalendarReadTools(env), new MailWriteTools(env), new CalendarWriteTools(env)];
         var tools = new List<McpServerTool>();
         foreach (var target in targets)
         {

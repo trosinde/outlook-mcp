@@ -123,6 +123,44 @@ public abstract class StoreContractTests(ContractWorld? world, string? skipReaso
         Assert.Equal([ContractData.Category], mail.Summary.Categories);
     }
 
+    [Fact]
+    public async Task List_and_get_carry_the_same_conversation_id_and_a_change_time()
+    {
+        var listed = (await ListAsync()).Items.Single(m => m.Subject == "Contract A2");
+
+        var mail = await W.Adapter.Mail.GetAsync(listed.Id, Ct);
+
+        Assert.Equal(listed.ConversationId, mail.Summary.ConversationId);
+        Assert.NotNull(listed.LastModified);
+        Assert.Equal(listed.LastModified, mail.Summary.LastModified);
+    }
+
+    [Fact]
+    public async Task Attachment_is_saved_to_the_given_path_and_the_mail_stays_unchanged()
+    {
+        var listed = (await ListAsync()).Items.Single(m => m.Subject == "Contract A1");
+        var mail = await W.Adapter.Mail.GetAsync(listed.Id, Ct);
+        var index = mail.Attachments.ToList().FindIndex(a => a.Name == ContractData.AttachmentName);
+        var folder = Path.Combine(Path.GetTempPath(), "contract-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var path = Path.Combine(folder, "saved.txt");
+
+            await W.Adapter.Mail.SaveAttachmentsAsync(listed.Id, [new AttachmentTarget(index, path)], Ct);
+
+            Assert.True(index >= 0);
+            Assert.Equal(ContractData.AttachmentText, File.ReadAllText(path));
+            var after = await W.Adapter.Mail.GetAsync(listed.Id, Ct);
+            Assert.Equal(mail.Summary.LastModified, after.Summary.LastModified);
+            Assert.Equal(mail.Summary.IsRead, after.Summary.IsRead);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("does-not-exist")]
     [InlineData("o1:00:00")]

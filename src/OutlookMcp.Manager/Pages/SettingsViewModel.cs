@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -15,7 +16,8 @@ using OutlookMcp.Manager.Resources;
 namespace OutlookMcp.Manager.Pages;
 
 /// <summary>
-/// Page Settings (artboard 6): start with Windows, audit retention, log level, version and update, data folders.
+/// Page Settings (artboard 6): start with Windows, audit retention, log level, version and update, data folders, and the
+/// allowed attachment folders of outlook_mail_save_attachments (change mail-conversation-attachments).
 /// No language choice: everything is English (decision 0018).
 /// </summary>
 internal sealed partial class SettingsViewModel : ObservableObject, IPage
@@ -76,6 +78,9 @@ internal sealed partial class SettingsViewModel : ObservableObject, IPage
     [ObservableProperty]
     public partial string Message { get; private set; } = string.Empty;
 
+    /// <summary>«Allowed attachment folders»: the only places outlook_mail_save_attachments writes to.</summary>
+    public ObservableCollection<string> AttachmentFolders { get; } = [];
+
     public void OnShown() => Load();
 
     private void Load()
@@ -85,6 +90,12 @@ internal sealed partial class SettingsViewModel : ObservableObject, IPage
         StartWithWindows = _autostart.GetState(_environment.ExecutablePath) == AutostartState.On;
         RetentionDays = current.AuditRetentionDays;
         LogLevel = LogLevels.FirstOrDefault(l => string.Equals(l.Value, current.LogLevel?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? LogLevels[1];
+        AttachmentFolders.Clear();
+        foreach (var folder in current.AllowedAttachmentFolders)
+        {
+            AttachmentFolders.Add(folder);
+        }
+
         DebugText = current.DebugUntil is { } until
             ? Strings.Text("SettingsDebugUntilFormat", TimeZoneInfo.ConvertTime(until, TimeZoneInfo.Local).ToString("g", CultureInfo.CurrentCulture))
             : Strings.Text("SettingsDebugHint");
@@ -136,6 +147,39 @@ internal sealed partial class SettingsViewModel : ObservableObject, IPage
         var days = Math.Clamp(RetentionDays, 1, 3650);
         RetentionDays = days;
         Save(s => s.AuditRetentionDays = days);
+    }
+
+    [RelayCommand]
+    private void AddAttachmentFolder()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = Strings.Text("SettingsAttachmentFoldersPick") };
+        if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.FolderName))
+        {
+            return;
+        }
+
+        var folder = Path.GetFullPath(dialog.FolderName);
+        if (folder.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            Message = Strings.Text("SettingsAttachmentFoldersLocalOnly");
+            return;
+        }
+
+        if (AttachmentFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        Save(s => s.AllowedAttachmentFolders = [.. s.AllowedAttachmentFolders, folder]);
+    }
+
+    [RelayCommand]
+    private void RemoveAttachmentFolder(string? folder)
+    {
+        if (folder is not null)
+        {
+            Save(s => s.AllowedAttachmentFolders = [.. s.AllowedAttachmentFolders.Where(f => !string.Equals(f, folder, StringComparison.OrdinalIgnoreCase))]);
+        }
     }
 
     [RelayCommand]

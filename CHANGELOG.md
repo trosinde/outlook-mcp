@@ -5,6 +5,16 @@ come from the Git tag.
 
 ## [Unreleased]
 
+### Added
+- `outlook_mail_save_attachments`: saves the attachments of a mail into a folder listed under **Settings → Allowed
+  attachment folders** and returns the text of txt, md, csv, docx, xlsx, pptx and pdf files. Asks for approval until
+  you allow it; stays available in read-only mode. New error code `TARGET_NOT_ALLOWED`.
+- `outlook_mail_list` and `outlook_mail_get` return `conversation_id` and `last_modified`.
+
+### Changed
+- Settings file schema 3: `allowed_attachment_folders` (empty) and a per-tool level «Ask» for
+  `outlook_mail_save_attachments` are added to existing files.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

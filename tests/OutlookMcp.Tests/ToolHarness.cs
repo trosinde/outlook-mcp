@@ -37,7 +37,7 @@ internal sealed class ToolHarness : IAsyncDisposable
         World = world ?? FakeWorld.CreateDemo(time);
         Adapter = new FakeOutlookAdapter(World);
         IOutlookAdapter adapter = capabilities is { } c ? new LimitedAdapter(Adapter, c) : Adapter;
-        Environment = new ToolEnvironment(adapter, Zone, time, new SettingsAccountVisibility(() => Settings));
+        Environment = new ToolEnvironment(adapter, Zone, time, new SettingsAccountVisibility(() => Settings), () => Settings.AllowedAttachmentFolders);
         Policy = new PolicyEngine(() => Settings);
         Gate = new ToolGate(Environment, Policy, Approvals, Audit, () => Settings);
         Tools = ToolCatalog.Create(Environment, Gate);

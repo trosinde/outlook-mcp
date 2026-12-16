@@ -1,6 +1,6 @@
 # Tools
 
-The server offers 24 tools. Names follow the specification (section 4) and never change.
+The server offers 25 tools. Names follow the specification (section 4) and never change.
 
 ## Permissions and approvals
 
@@ -8,7 +8,7 @@ Every call goes through one gate: permission → approval → execution → log.
 
 | Group | Tools | Default |
 |---|---|---|
-| Read mail | list_accounts, list, list_categories, get | Allowed |
+| Read mail | list_accounts, list, list_categories, get, save_attachments² | Allowed |
 | Change mail | create_draft, set_category, set_followup, clear_followup | Allowed |
 | Send mail | send, reply | Ask |
 | Delete mail | delete | Ask |
@@ -18,6 +18,9 @@ Every call goes through one gate: permission → approval → execution → log.
 | Delete calendar | delete, delete_safe | Ask |
 
 ¹ `update` asks as soon as other attendees are affected (your own meeting with attendees, or an invitation from someone else).
+
+² `save_attachments` has its own default **Ask**, because it writes files to disk. It changes nothing in Outlook, so it
+stays available in read-only mode. You can set it to Allowed on the page Tools & permissions.
 
 - **Allowed** runs at once. **Ask** opens the approval dialog and a Windows toast; without an answer after 120 seconds
   (configurable) the call ends with `DENIED_BY_USER`. **Blocked** tools are not offered at all.
@@ -56,6 +59,7 @@ A failed call returns a tool result with `isError: true` and this content:
 | `OUTLOOK_BUSY` | Outlook did not answer within 30 seconds (e.g. an open dialog). |
 | `DENIED_BY_POLICY` | The tool is blocked in the settings. |
 | `DENIED_BY_USER` | The approval was rejected or expired. Nothing was executed. |
+| `TARGET_NOT_ALLOWED` | `outlook_mail_save_attachments`: the target folder is not inside an allowed attachment folder, or no folder is allowed. Nothing was written. |
 
 ## outlook_mail_list_accounts
 
@@ -84,7 +88,11 @@ No parameters. Answer: a list of
 | `limit`, `offset` | 50, 0 | |
 
 Answer: `account`, `folder`, `items[]` (`id`, `subject`, `from{name,address}`, `received`, `is_read`, `categories[]`,
-`has_attachments`), `has_more`, `time_zone`.
+`has_attachments`, `conversation_id`, `last_modified`), `has_more`, `time_zone`.
+
+- `conversation_id`: Outlook's conversation id; replies in the same thread share it. Left out when the item has none.
+- `last_modified`: last change of the mail in local time. It changes with **any** change, also when the mail is only
+  read or a category is set. Compare it as "something changed", not as "new content".
 
 **The five newest mails of a category:** `category=<name>`, `folder=inbox`, `limit=5`.
 
@@ -97,8 +105,33 @@ Answer: `account`, `folder`, `items[]` (`id`, `subject`, `from{name,address}`, `
 | `max_body_chars` | 20000 | longer bodies are cut, `body_truncated: true` |
 
 Answer: `id`, `subject`, `from`, `to[]`, `cc[]`, `received`, `is_read`, `categories[]`, `importance`
-(`low`/`normal`/`high`), `conversation_topic`, `attachments[]` (`name`, `size`), `body` (Markdown), `body_truncated`,
-`time_zone`.
+(`low`/`normal`/`high`), `conversation_topic`, `conversation_id`, `last_modified`, `attachments[]` (`name`, `size`),
+`body` (Markdown), `body_truncated`, `time_zone`.
+
+## outlook_mail_save_attachments (Ask until you allow it)
+
+Saves the attachments of one mail into a local folder and returns their text. The mail is not changed.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `id` | – (required) | from `outlook_mail_list` |
+| `target_folder` | – (required) | Absolute local folder at or below an entry of **Settings → Allowed attachment folders**. Created if missing. |
+| `names` | all | Only these attachment names (case-insensitive) |
+| `extract_text` | `true` | Return the text of supported files |
+| `max_chars` | 20000 | Longest text per file (1 to 200000); longer texts are cut, `text_truncated: true` |
+
+Answer: `id`, `target_folder` (resolved full path), `attachments[]` (`name`, `path`, `size`, `text`, `text_truncated`,
+`skipped_reason`).
+
+- Text comes from `.txt`, `.md`, `.csv`, `.docx`, `.xlsx`, `.pptx` and `.pdf`. Other files are saved with `text: null`.
+  No Office program is started and no macro runs; scanned PDFs without a text layer give no text.
+- `skipped_reason`: `too_large` (over 25 MB, not saved), `not_found` (a name in `names` is not attached),
+  `text_failed` (saved, but the text could not be read).
+- File names are reduced to a plain name (no path parts, no device names such as `CON`). An existing file is never
+  overwritten: the new one is saved as `offer (2).pdf`.
+- The folder is checked after resolving `..`, links and junctions. Network paths are refused. With an empty list of
+  allowed folders every call ends with `TARGET_NOT_ALLOWED`.
+- The audit log names each file, its size, path and whether text was extracted, never the text.
 
 ## outlook_mail_list_categories
 

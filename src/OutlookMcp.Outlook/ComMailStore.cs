@@ -14,6 +14,12 @@ internal sealed class ComMailStore(OutlookConnection outlook) : IMailStore, ICat
     private const string SmtpAddress = "http://schemas.microsoft.com/mapi/proptag/0x39FE001F";
     private const string DeliveryTime = "http://schemas.microsoft.com/mapi/proptag/0x0E060040";
 
+    /// <summary>PR_CONVERSATION_ID (binary); the same value Outlook shows as MailItem.ConversationID.</summary>
+    private const string ConversationIdProperty = "http://schemas.microsoft.com/mapi/proptag/0x30130102";
+
+    /// <summary>PR_LAST_MODIFICATION_TIME; by schema name Outlook returns UTC in tables and the property accessor.</summary>
+    private const string LastModifiedProperty = "http://schemas.microsoft.com/mapi/proptag/0x30080040";
+
     private static readonly string[] Colors =
     [
         "none", "red", "orange", "peach", "yellow", "green", "teal", "olive", "blue", "purple", "maroon", "steel", "dark_steel",
@@ -41,7 +47,7 @@ internal sealed class ComMailStore(OutlookConnection outlook) : IMailStore, ICat
             dynamic table = scope.Track(filter is null ? folder.GetTable() : folder.GetTable(filter, 0));
             dynamic columns = scope.Track(table.Columns);
             columns.RemoveAll();
-            foreach (var column in new[] { "EntryID", "Subject", Received, "SenderName", SenderSmtp, "SenderEmailAddress", "UnRead", "Categories", HasAttachment })
+            foreach (var column in new[] { "EntryID", "Subject", Received, "SenderName", SenderSmtp, "SenderEmailAddress", "UnRead", "Categories", HasAttachment, ConversationIdProperty, LastModifiedProperty })
             {
                 columns.Add(column);
             }
@@ -76,7 +82,9 @@ internal sealed class ComMailStore(OutlookConnection outlook) : IMailStore, ICat
                     received,
                     v[6] is bool unread && !unread,
                     OutlookFolders.SplitCategories(v[7]),
-                    v[8] is bool has && has));
+                    v[8] is bool has && has,
+                    ConversationHex(v[9]),
+                    Utc(v[10])));
             }
 
             var more = items.Count > query.Limit;
@@ -131,11 +139,56 @@ internal sealed class ComMailStore(OutlookConnection outlook) : IMailStore, ICat
                 Utc(Property(item, DeliveryTime)),
                 !(bool)item.UnRead,
                 OutlookFolders.SplitCategories((string)item.Categories),
-                attachments.Count > 0);
+                attachments.Count > 0,
+                ConversationHex(Property(item, ConversationIdProperty)),
+                Utc(Property(item, LastModifiedProperty)));
             return new MailMessage(
                 summary, to, cc, html ? (string)item.HTMLBody : (string)item.Body, html ? BodyFormat.Html : BodyFormat.Text,
                 attachments, (string)item.ConversationTopic, ((int)item.Importance) switch { 0 => "low", 2 => "high", _ => "normal" });
         }, cancellationToken);
+
+    public Task SaveAttachmentsAsync(string id, IReadOnlyList<AttachmentTarget> targets, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        return outlook.RunAsync(session =>
+        {
+            if (!OutlookIds.TryParseItem(id, out var storeId, out var entryId, out _))
+            {
+                throw OutlookException.NotFound("Mail");
+            }
+
+            using var scope = new ComScope();
+            dynamic item = Item(session, scope, entryId, storeId, "Mail");
+            dynamic files = scope.Track(item.Attachments);
+            var count = (int)files.Count;
+            foreach (var target in targets)
+            {
+                if (target.Index < 0 || target.Index >= count)
+                {
+                    throw OutlookException.NotFound("Attachment");
+                }
+
+                // Core checked the folder and chose a file name that does not exist yet; never overwrite.
+                if (File.Exists(target.Path))
+                {
+                    throw OutlookException.Invalid("The target file exists already; nothing was overwritten.");
+                }
+
+                dynamic attachment = scope.Track(files.Item(target.Index + 1));
+                attachment.SaveAsFile(target.Path);
+            }
+
+            return true; // the mail itself is not saved, so it stays unchanged
+        }, cancellationToken);
+    }
+
+    /// <summary>Hex form of PR_CONVERSATION_ID, as MailItem.ConversationID shows it; tables may return bytes or a hex string.</summary>
+    internal static string? ConversationHex(object? value) => value switch
+    {
+        byte[] { Length: > 0 } bytes => Convert.ToHexString(bytes),
+        string { Length: > 0 } text => text.ToUpperInvariant(),
+        _ => null,
+    };
 
     public Task<IReadOnlyList<Category>> ListAsync(string? accountId, string? folder, bool includeCounts, CancellationToken cancellationToken) =>
         outlook.RunAsync<IReadOnlyList<Category>>(session =>

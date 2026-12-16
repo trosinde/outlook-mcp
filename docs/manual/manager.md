@@ -77,7 +77,7 @@ Closing the window only hides it; the server keeps running. Every setting can be
 | **Tools & permissions** | **Allowed**, **Ask** or **Blocked** per group; expand a group to set a single tool differently (badge “differs”, ↺ back to the group). **Read only**, the approval timeout (10–3600 s) and the tools allowed for this session. |
 | **Log** | All calls and helper actions, newest first. Filter by text, tool, client, result (OK, errors, denied) and period; details of the selected entry; **Export CSV**. No mail text is stored. |
 | **Vacation decline** | The [vacation helper](vacation-decline.md). |
-| **Settings** | Start with Windows, how long audit entries are kept, log level (Debug ends after 24 hours), version, **Check for updates** and **Install update**, the folders of program, settings and logs. |
+| **Settings** | Start with Windows, how long audit entries are kept, log level (Debug ends after 24 hours), version, **Check for updates** and **Install update**, the folders of program, settings and logs, and **Allowed attachment folders** (the only folders `outlook_mail_save_attachments` may write to; empty by default). |
 
 ![Page Overview: Outlook and server state, calls and errors, open approvals, visible accounts, clients seen today](images/page-overview.png)
 

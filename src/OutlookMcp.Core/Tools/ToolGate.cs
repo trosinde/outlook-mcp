@@ -46,8 +46,14 @@ public sealed partial class ToolGate(
             (result, source) = (ToolResults.Error(ex.Code, ex.Message), ApprovalSource.Policy);
         }
 
+        var parameters = args.ForAudit();
+        if (tool == ToolInfos.SaveAttachments && result.IsError != true)
+        {
+            parameters = WithSavedFiles(parameters, result);
+        }
+
         var entry = new AuditEntry(
-            env.Time.GetUtcNow(), client, tool, args.ForAudit(), ResultCode(result), source,
+            env.Time.GetUtcNow(), client, tool, parameters, ResultCode(result), source,
             (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         try
         {
@@ -163,6 +169,15 @@ public sealed partial class ToolGate(
             account = (await env.ResolveAccountAsync(args.String("account"), calendar, cancellationToken).ConfigureAwait(false)).DisplayName;
         }
 
+        if (tool == ToolInfos.SaveAttachments)
+        {
+            // Nobody receives anything: the dialog names the folder and the files instead of recipients.
+            to = [];
+            cc = [];
+            var names = args.Strings("names");
+            text = $"Save {(names.Count == 0 ? "all attachments" : string.Join(", ", names))} to {args.String("target_folder")}";
+        }
+
         var start = text is { Length: > TextStartLength } ? text[..TextStartLength] + " …" : text;
         return new ApprovalRequest(Guid.NewGuid(), tool, client, account, to, cc, subject, start, expires, text);
     }
@@ -185,6 +200,43 @@ public sealed partial class ToolGate(
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
         {
             return "error";
+        }
+    }
+
+    /// <summary>
+    /// Audit of outlook_mail_save_attachments: per attachment its file name, size, path and whether text was extracted.
+    /// Never the text itself (audit-logging spec).
+    /// </summary>
+    internal static string WithSavedFiles(string parameters, CallToolResult result)
+    {
+        try
+        {
+            var text = result.Content.OfType<TextContentBlock>().FirstOrDefault()?.Text;
+            if (text is null || System.Text.Json.Nodes.JsonNode.Parse(parameters) is not System.Text.Json.Nodes.JsonObject audit)
+            {
+                return parameters;
+            }
+
+            using var answer = JsonDocument.Parse(text);
+            var saved = new System.Text.Json.Nodes.JsonArray();
+            foreach (var file in answer.RootElement.GetProperty("attachments").EnumerateArray())
+            {
+                saved.Add(new System.Text.Json.Nodes.JsonObject
+                {
+                    ["name"] = file.GetProperty("name").GetString(),
+                    ["size"] = file.TryGetProperty("size", out var size) ? size.GetInt64() : 0,
+                    ["path"] = file.TryGetProperty("path", out var path) ? path.GetString() : null,
+                    ["text_extracted"] = file.TryGetProperty("text", out var content) && content.ValueKind == JsonValueKind.String,
+                    ["skipped_reason"] = file.TryGetProperty("skipped_reason", out var reason) ? reason.GetString() : null,
+                });
+            }
+
+            audit["saved"] = saved;
+            return audit.ToJsonString();
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
+        {
+            return parameters;
         }
     }
 

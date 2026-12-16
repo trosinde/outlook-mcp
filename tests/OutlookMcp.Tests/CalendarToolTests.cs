@@ -138,13 +138,14 @@ public sealed class CalendarToolTests : IAsyncDisposable
         Assert.Contains("outlook_mail_list", tools);
         Assert.DoesNotContain("outlook_calendar_list", tools);
         Assert.DoesNotContain("outlook_mail_list_categories", tools);
-        Assert.Equal(3, tools.Count);
+        Assert.Contains("outlook_mail_save_attachments", tools);
+        Assert.Equal(4, tools.Count);
     }
 
     [Fact]
     public void Catalog_lists_exactly_the_spec_names()
     {
-        Assert.Equal(8, ToolCatalog.ReadToolNames.Count);
+        Assert.Equal(9, ToolCatalog.ReadToolNames.Count);
         Assert.All(ToolCatalog.ReadToolNames, n => Assert.Matches("^outlook_(mail|calendar)_[a-z_]+$", n));
     }
 

@@ -106,19 +106,40 @@ public sealed class SettingsStore
 
     /// <summary>
     /// Schema 0 (no version) had no other differences. Schema 2 adds vacation_decline; a file without it gets the
-    /// defaults (mode Off, default rule and template) on deserialization, so the step only raises the version.
+    /// defaults (mode Off, default rule and template) on deserialization. Schema 3 adds allowed_attachment_folders (empty)
+    /// and stores the catalog's per-tool defaults (outlook_mail_save_attachments: ask) unless the file already has a level
+    /// for that tool.
     /// </summary>
     internal static bool Migrate(JsonObject node)
     {
         var version = node["schema_version"]?.GetValue<int>() ?? 0;
-        if (version > AppSettings.CurrentSchemaVersion)
+        if (version >= AppSettings.CurrentSchemaVersion)
         {
-            return false; // newer file: read what we know, keep the rest in Extra
+            return false; // current or newer file: read what we know, keep the rest in Extra
         }
 
-        if (version == AppSettings.CurrentSchemaVersion)
+        if (version < 3)
         {
-            return false;
+            node["allowed_attachment_folders"] ??= new JsonArray();
+            if (node["rights"] is not JsonObject rights)
+            {
+                rights = new JsonObject();
+                node["rights"] = rights;
+            }
+
+            if (rights["tools"] is not JsonObject tools)
+            {
+                tools = new JsonObject();
+                rights["tools"] = tools;
+            }
+
+            foreach (var (tool, level) in Policy.ToolInfos.DefaultOverrides)
+            {
+                if (!tools.ContainsKey(tool))
+                {
+                    tools[tool] = JsonNamingPolicy.SnakeCaseLower.ConvertName(level.ToString());
+                }
+            }
         }
 
         node["schema_version"] = AppSettings.CurrentSchemaVersion;

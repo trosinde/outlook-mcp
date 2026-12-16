@@ -79,6 +79,42 @@
           </StackPanel>
         </Grid>
       </Border>
+      <TextBlock Text="{res:Text SettingsAttachmentFolders}" Style="{StaticResource Section}" />
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="{res:Text SettingsAttachmentFoldersHint}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <TextBlock Text="{res:Text SettingsAttachmentFoldersEmpty}" Margin="0,0,0,8">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding AttachmentFolders.Count}" Value="0">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <ItemsControl ItemsSource="{Binding AttachmentFolders}" AutomationProperties.AutomationId="AttachmentFolders">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,2">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+                  <Button Grid.Column="1" Content="{res:Text SettingsAttachmentFoldersRemove}" Margin="8,0,0,0"
+                          Command="{Binding DataContext.RemoveAttachmentFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                          CommandParameter="{Binding}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="{res:Text SettingsAttachmentFoldersAdd}" Command="{Binding AddAttachmentFolderCommand}" HorizontalAlignment="Left"
+                  Margin="0,8,0,0" AutomationProperties.AutomationId="AddAttachmentFolder" />
+        </StackPanel>
+      </Border>
       <TextBlock Text="{res:Text SettingsNoAdmin}" Style="{StaticResource Hint}" Margin="0,12,0,0" />
     </StackPanel>
   </ScrollViewer>

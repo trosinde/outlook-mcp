@@ -8,6 +8,12 @@ public interface IMailStore
     Task<Page<MailSummary>> ListAsync(MailQuery query, CancellationToken cancellationToken);
 
     Task<MailMessage> GetAsync(string id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Writes the attachments of mail <paramref name="id"/> to the given paths. Core has checked every path; the adapter writes
+    /// nowhere else and changes nothing on the mail.
+    /// </summary>
+    Task SaveAttachmentsAsync(string id, IReadOnlyList<AttachmentTarget> targets, CancellationToken cancellationToken);
 }
 
 public interface ICategoryStore

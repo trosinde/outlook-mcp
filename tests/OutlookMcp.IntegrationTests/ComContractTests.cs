@@ -82,6 +82,14 @@ public sealed class ComContractFixture : IAsyncLifetime
             dynamic accessor = mail.PropertyAccessor;
             accessor.SetProperty(MessageFlags, isRead ? 1 : 0); // received, not a draft; read bit
             accessor.SetProperty(DeliveryTime, seed.AddMinutes(-minutesAgo).UtcDateTime);
+            if (subject == "Contract A1")
+            {
+                var file = Path.Combine(Path.GetDirectoryName(_pst)!, ContractData.AttachmentName);
+                File.WriteAllText(file, ContractData.AttachmentText);
+                mail.Attachments.Add(file);
+                File.Delete(file);
+            }
+
             mail.Save();
         }
 

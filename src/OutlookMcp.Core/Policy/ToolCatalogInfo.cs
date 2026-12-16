@@ -20,10 +20,11 @@ public enum ToolGroup
     CalendarDelete,
 }
 
-/// <param name="Changes">True for every tool that changes something; read-only blocks these.</param>
-public sealed record ToolInfo(string Name, ToolGroup Group, bool Changes);
+/// <param name="Changes">True for every tool that changes something in Outlook; read-only blocks these.</param>
+/// <param name="DefaultOverride">Level a new or migrated settings file stores for this tool alone; null = same as its group.</param>
+public sealed record ToolInfo(string Name, ToolGroup Group, bool Changes, RightLevel? DefaultOverride = null);
 
-/// <summary>The 24 tools of spec section 4 with their group. Names never change (R12).</summary>
+/// <summary>The 25 tools of spec section 4 with their group. Names never change (R12).</summary>
 public static class ToolInfos
 {
     public static IReadOnlyList<ToolInfo> All { get; } =
@@ -32,6 +33,7 @@ public static class ToolInfos
         new("outlook_mail_list", ToolGroup.MailRead, false),
         new("outlook_mail_list_categories", ToolGroup.MailRead, false),
         new("outlook_mail_get", ToolGroup.MailRead, false),
+        new(SaveAttachments, ToolGroup.MailRead, false, RightLevel.Ask), // writes files to disk: asks until the owner allows it
         new("outlook_mail_create_draft", ToolGroup.MailChange, true),
         new("outlook_mail_set_category", ToolGroup.MailChange, true),
         new("outlook_mail_set_followup", ToolGroup.MailChange, true),
@@ -67,6 +69,12 @@ public static class ToolInfos
         ToolGroup.MailSend or ToolGroup.MailDelete or ToolGroup.CalendarSend or ToolGroup.CalendarDelete => RightLevel.Ask,
         _ => RightLevel.Allowed,
     };
+
+    public const string SaveAttachments = "outlook_mail_save_attachments";
+
+    /// <summary>Per-tool levels a fresh settings file starts with (design D4 of change mail-conversation-attachments).</summary>
+    public static IEnumerable<KeyValuePair<string, RightLevel>> DefaultOverrides =>
+        All.Where(t => t.DefaultOverride is not null).Select(t => KeyValuePair.Create(t.Name, t.DefaultOverride!.Value));
 
     /// <summary>outlook_calendar_update asks whenever other attendees are affected (spec section 4).</summary>
     public const string CalendarUpdate = "outlook_calendar_update";

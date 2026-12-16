@@ -9,15 +9,18 @@ public sealed class MailToolTests : IAsyncDisposable
     private readonly ToolHarness _h = new();
 
     [Fact]
-    public async Task All_24_tools_are_offered_and_reading_ones_are_marked_read_only()
+    public async Task All_25_tools_are_offered_and_reading_ones_are_marked_read_only()
     {
         var client = await _h.ConnectAsync();
 
         var tools = await client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(ToolCatalog.AllToolNames.Order(), tools.Select(t => t.Name).Order());
-        Assert.Equal(24, tools.Count);
-        Assert.All(tools.Where(t => ToolCatalog.ReadToolNames.Contains(t.Name)), t => Assert.True(t.ProtocolTool.Annotations?.ReadOnlyHint));
+        Assert.Equal(25, tools.Count);
+        // Saving attachments changes nothing in Outlook but writes files, so it is not marked read-only.
+        Assert.All(tools.Where(t => ToolCatalog.ReadToolNames.Contains(t.Name) && t.Name != "outlook_mail_save_attachments"),
+            t => Assert.True(t.ProtocolTool.Annotations?.ReadOnlyHint));
+        Assert.False(tools.Single(t => t.Name == "outlook_mail_save_attachments").ProtocolTool.Annotations?.ReadOnlyHint);
         Assert.All(tools.Where(t => t.Name is "outlook_mail_send" or "outlook_mail_delete" or "outlook_calendar_cancel"),
             t => Assert.True(t.ProtocolTool.Annotations?.DestructiveHint));
     }
@@ -191,6 +194,42 @@ public sealed class MailToolTests : IAsyncDisposable
 
         _h.World.FailWith = null;
         await _h.OkAsync("outlook_mail_list");
+    }
+
+    [Fact]
+    public async Task List_and_get_return_conversation_id_and_change_time_in_local_time()
+    {
+        var list = await _h.OkAsync("outlook_mail_list", new() { ["limit"] = 1 });
+        var item = list.GetProperty("items")[0];
+        var mail = await _h.OkAsync("outlook_mail_get", new() { ["id"] = item.GetProperty("id").GetString(), ["include_body"] = false });
+
+        Assert.Equal("C0NV01", item.GetProperty("conversation_id").GetString());
+        Assert.Equal("2026-11-12T08:00:00+01:00", item.GetProperty("last_modified").GetString());
+        Assert.Equal("C0NV01", mail.GetProperty("conversation_id").GetString());
+        Assert.Equal(item.GetProperty("last_modified").GetString(), mail.GetProperty("last_modified").GetString());
+    }
+
+    [Fact]
+    public async Task Category_change_raises_last_modified()
+    {
+        var id = _h.World.Accounts[0].Mails.Single(m => m.Subject == "Anfrage 3").Id;
+        var before = (await _h.OkAsync("outlook_mail_get", new() { ["id"] = id, ["include_body"] = false })).GetProperty("last_modified").GetDateTimeOffset();
+
+        await _h.OkAsync("outlook_mail_set_category", new() { ["id"] = id, ["add"] = new[] { "Intern" } });
+
+        var after = (await _h.OkAsync("outlook_mail_get", new() { ["id"] = id, ["include_body"] = false })).GetProperty("last_modified").GetDateTimeOffset();
+        Assert.True(after > before, $"{after:o} is not later than {before:o}");
+    }
+
+    [Fact]
+    public async Task Reply_keeps_the_conversation_id()
+    {
+        var original = _h.World.Accounts[0].Mails.Single(m => m.Subject == "Anfrage 2");
+
+        await _h.OkAsync("outlook_mail_reply", new() { ["id"] = original.Id, ["body"] = "Danke." });
+
+        var sent = await _h.OkAsync("outlook_mail_list", new() { ["folder"] = "sent", ["subject_contains"] = "AW: Anfrage 2" });
+        Assert.Equal(original.ConversationId, sent.GetProperty("items")[0].GetProperty("conversation_id").GetString());
     }
 
     public ValueTask DisposeAsync() => _h.DisposeAsync();
